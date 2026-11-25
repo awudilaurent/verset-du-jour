@@ -9,7 +9,8 @@ export const APPLICATION = 5 * FPS;
 export const CTA = 3.5 * FPS;
 export const MARGE_VOIX = Math.round(0.3 * FPS); // silence avant chaque prise de parole
 
-export type Piste = {src: string; duree: number}; // durée en secondes
+export type Segment = {texte: string; debut: number; fin: number}; // une phrase, en secondes
+export type Piste = {src: string; duree: number; segments?: Segment[]}; // durée en secondes
 export type Voix = {accroche: Piste; reference: Piste; verset: Piste; application: Piste; cta: Piste};
 
 export const decoupe = (texte: string) => texte.split(/\s+/).filter(Boolean);
@@ -38,18 +39,26 @@ export const calculer = (texte: string, voix?: Voix | null) => {
   const dureeAccroche = Math.max(ACCROCHE, MARGE_VOIX + img(voix.accroche.duree) + 15);
   const debutVerset = dureeAccroche;
   const debutReference = MARGE_VOIX; // relatif au début de la section verset
-  const debutMots = debutReference + img(voix.reference.duree) + 6;
+  const debutMots = debutReference + img(voix.reference.duree) + Math.round(0.6 * FPS); // respiration après la référence
   const dureeMots = img(voix.verset.duree);
 
-  // Répartit l'apparition des mots selon leur longueur (et les pauses de ponctuation)
-  const poids = mots.map((m) => m.length + 2 + (/[,;:.!?]$/.test(m) ? 6 : 0));
-  const totalPoids = poids.reduce((a, b) => a + b, 0);
-  let cumul = 0;
-  const departs = poids.map((p) => {
-    const d = debutMots + Math.round((cumul / totalPoids) * dureeMots * 0.95);
-    cumul += p;
-    return d;
-  });
+  // Les mots apparaissent au rythme de la voix : chaque phrase est révélée pendant qu'elle est prononcée
+  const segs = voix.verset.segments ?? [];
+  const parSegment = segs.map((s) => decoupe(s.texte));
+  const alignes = segs.length > 0 && parSegment.reduce((a, m) => a + m.length, 0) === mots.length;
+  const fenetres = alignes
+    ? segs.map((s, k) => ({mots: parSegment[k], debut: s.debut, fin: s.fin}))
+    : [{mots, debut: 0, fin: voix.verset.duree}];
+  const departs: number[] = [];
+  for (const w of fenetres) {
+    const poids = w.mots.map((m) => m.length + 2);
+    const total = poids.reduce((a, b) => a + b, 0);
+    let cumul = 0;
+    for (const p of poids) {
+      departs.push(debutMots + Math.round((w.debut + (cumul / total) * (w.fin - w.debut) * 0.92) * FPS));
+      cumul += p;
+    }
+  }
   const finRevelation = debutMots + dureeMots;
 
   const debutApplication = debutVerset + finRevelation + PAUSE_VERSET_VOIX;

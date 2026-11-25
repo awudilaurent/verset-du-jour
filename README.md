@@ -9,7 +9,7 @@ Chaque jour, le projet génère une vidéo verticale (1080×1920, 20 à 30 s) :
 
 Une **voix off** lit chaque partie (question, référence, verset, application, appel), et les mots du verset apparaissent au rythme de la voix.
 
-Tout est gratuit : Remotion (gratuit pour un particulier ou une équipe de 3 personnes maximum), fonds générés en code, voix [Piper](https://github.com/OHF-Voice/piper1-gpl) (synthèse vocale hors ligne, sans API ni abonnement), Louis Segond 1910 (domaine public), GitHub Actions et l'API YouTube.
+Tout est gratuit : Remotion (gratuit pour un particulier ou une équipe de 3 personnes maximum), fonds générés en code, voix neuronales via [edge-tts](https://github.com/rany2/edge-tts) (sans clé ni abonnement), avec [Piper](https://github.com/OHF-Voice/piper1-gpl) hors ligne en secours, Louis Segond 1910 (domaine public), GitHub Actions et l'API YouTube.
 
 ## Installation (une fois)
 
@@ -36,10 +36,11 @@ Les vidéos sortent dans `out/`, avec un fichier `.json` qui contient le titre e
 
 - **Ton nom de compte et tes hashtags** : `config.json`
 - **La voix** : `config.json`, rubrique `voix`
-  - `modele` : `fr_FR-siwis-medium` (femme, par défaut), `fr_FR-tom-medium` ou `fr_FR-gilles-low` (homme), `fr_FR-upmc-medium`… Liste complète : [piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR). Le modèle est téléchargé automatiquement dans `.voix/` la première fois.
-  - `vitesse` : 1 = normal, 0.9 = plus posé
-  - `cta` : la phrase lue à la fin
-  - `active` : `false` pour couper la voix
+  - `moteur` : `edge` (voix très naturelles, par défaut) ou `piper` (hors ligne, plus robotique). Si edge-tts ne répond pas, Piper prend le relais tout seul : la vidéo du jour sort quand même.
+  - `edge.voix` : `fr-FR-RemyMultilingualNeural` (homme, par défaut), `fr-FR-HenriNeural` (homme), `fr-FR-VivienneMultilingualNeural`, `fr-FR-DeniseNeural`, `fr-FR-EloiseNeural` (femmes). Liste complète : `python -m edge_tts --list-voices`
+  - `edge.debit` : `-8%` = un peu plus posé ; `edge.hauteur` : `-2Hz` = un peu plus grave
+  - `pauses` : silence (en secondes) après un point-virgule ou deux-points (`pointVirgule`) et après un point (`point`). Le texte est lu phrase par phrase avec ces pauses, et les mots du verset apparaissent au rythme de la voix.
+  - `cta` : la phrase lue à la fin ; `active` : `false` pour couper la voix
   - La musique de fond est automatiquement baissée quand la voix est active.
 - **Les versets** : `data/versets.json`. Les 30 premiers sont fournis ; ajoute les suivants au même format. Le `mot` doit figurer tel quel dans le `texte`. Palettes disponibles : `aube`, `nuit`, `mer`, `foret`, `or`.
 - **La musique** (facultative) : dépose des `.mp3` libres de droits (Pixabay Music) dans `public/music/`. Un fichier différent est utilisé chaque jour, en rotation.

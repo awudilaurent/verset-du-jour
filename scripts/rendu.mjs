@@ -8,7 +8,7 @@ import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 import fs from 'node:fs';
 import path from 'node:path';
-import {genererVoix, preparerModele} from './voix.mjs';
+import {creerMoteur, genererVoix} from './voix.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
 const versets = JSON.parse(fs.readFileSync(path.join(racine, 'data/versets.json'), 'utf8'));
@@ -31,18 +31,18 @@ const musiques = fs.existsSync(dossierMusique)
   ? fs.readdirSync(dossierMusique).filter((f) => /\.(mp3|wav|m4a)$/i.test(f)).sort()
   : [];
 
-// Voix off (Piper, gratuite et hors ligne) : générée AVANT l'assemblage, car Remotion copie public/ au moment du bundle
+// Voix off (edge-tts ou Piper, gratuites) : générée AVANT l'assemblage, car Remotion copie public/ au moment du bundle
 const voixActive = config.voix?.active !== false && !args.includes('--sans-voix');
 const voixParIndice = {};
 if (voixActive) {
-  const modele = await preparerModele(config.voix?.modele ?? 'fr_FR-siwis-medium');
+  const moteur = await creerMoteur(config);
   const dossierPublic = path.join(racine, 'public');
   fs.rmSync(path.join(dossierPublic, 'voix'), {recursive: true, force: true});
   for (const i of indices) {
     if (!versets[i]) throw new Error(`Aucun verset n°${i + 1}`);
     const cle = `jour-${String(i + 1).padStart(3, '0')}`;
-    voixParIndice[i] = genererVoix(modele, versets[i], dossierPublic, cle, config);
-    console.log(`🎙  Voix prête : ${cle}`);
+    voixParIndice[i] = await genererVoix(moteur, versets[i], dossierPublic, cle, config);
+    console.log(`🎙  Voix prête : ${cle} (${moteur.nom()})`);
   }
 }
 

@@ -1,29 +1,101 @@
-// Voix off gratuite et hors ligne avec Piper (https://github.com/OHF-Voice/piper1-gpl).
-// Aucune API payante : le modèle de voix est téléchargé une fois puis tout tourne en local.
-// Prérequis : `pip install piper-tts`
+// Voix off gratuite, sans clé d'API.
+//  - moteur "edge"  : voix neuronales Microsoft Edge via edge-tts (très naturelles, nécessite Internet)
+//  - moteur "piper" : synthèse hors ligne (https://github.com/OHF-Voice/piper1-gpl), utilisée aussi en secours
+// Le texte est découpé en phrases ; chaque phrase est synthétisée à part puis recollée avec de vraies pauses
+// (plus longues après un point qu'après un point-virgule), ce qui donne un rythme posé et naturel.
+// Prérequis : `pip install -r requirements.txt`
 import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const racine = path.resolve(import.meta.dirname, '..');
 const DOSSIER_MODELES = path.join(racine, '.voix');
+const TAUX = 24000; // Hz, mono, 16 bits
 
 // Python : variable PYTHON, sinon "python3" (Linux/Mac) ou "python" (Windows)
 const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 
-const urlModele = (nom) => {
-  // ex. fr_FR-siwis-medium → fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx
-  const [langue, locuteur, qualite] = nom.split('-');
-  const base = `https://huggingface.co/rhasspy/piper-voices/resolve/main/${langue.split('_')[0]}/${langue}/${locuteur}/${qualite}/${nom}`;
-  return {onnx: `${base}.onnx`, json: `${base}.onnx.json`};
+// ---------- ffmpeg (celui livré avec Remotion, sinon celui du système) ----------
+const trouverFfmpeg = () => {
+  if (process.env.FFMPEG) return {bin: process.env.FFMPEG, dossier: null};
+  const base = path.join(racine, 'node_modules', '@remotion');
+  const exe = process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';
+  if (fs.existsSync(base)) {
+    for (const d of fs.readdirSync(base).filter((n) => n.startsWith('compositor-'))) {
+      const bin = path.join(base, d, exe);
+      if (fs.existsSync(bin)) return {bin, dossier: path.join(base, d)};
+    }
+  }
+  return {bin: 'ffmpeg', dossier: null};
+};
+const FFMPEG = trouverFfmpeg();
+
+const versPcm = (entree) => {
+  const sortie = `${entree}.pcm.wav`;
+  const env = {...process.env};
+  if (FFMPEG.dossier) env.LD_LIBRARY_PATH = [FFMPEG.dossier, env.LD_LIBRARY_PATH].filter(Boolean).join(':');
+  const r = spawnSync(FFMPEG.bin, ['-v', 'error', '-y', '-i', entree, '-ar', String(TAUX), '-ac', '1', '-c:a', 'pcm_s16le', sortie], {env, encoding: 'utf8'});
+  if (r.status !== 0) throw new Error(`ffmpeg a échoué : ${r.stderr || r.error}`);
+  const echantillons = lireWav(sortie);
+  fs.rmSync(sortie, {force: true});
+  return echantillons;
 };
 
+// ---------- WAV ----------
+const lireWav = (fichier) => {
+  const b = fs.readFileSync(fichier);
+  let pos = 12;
+  while (pos < b.length - 8) {
+    const id = b.toString('ascii', pos, pos + 4);
+    const taille = b.readUInt32LE(pos + 4);
+    if (id === 'data') {
+      const n = Math.floor(Math.min(taille, b.length - pos - 8) / 2);
+      const out = new Int16Array(n);
+      for (let i = 0; i < n; i++) out[i] = b.readInt16LE(pos + 8 + i * 2);
+      return out;
+    }
+    pos += 8 + taille + (taille % 2);
+  }
+  throw new Error(`WAV invalide : ${fichier}`);
+};
+
+const ecrireWav = (fichier, ech) => {
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0); h.writeUInt32LE(36 + ech.length * 2, 4); h.write('WAVE', 8);
+  h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(TAUX, 24); h.writeUInt32LE(TAUX * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+  h.write('data', 36); h.writeUInt32LE(ech.length * 2, 40);
+  fs.mkdirSync(path.dirname(fichier), {recursive: true});
+  fs.writeFileSync(fichier, Buffer.concat([h, Buffer.from(ech.buffer, ech.byteOffset, ech.byteLength)]));
+};
+
+// Retire le silence au début et à la fin d'une phrase (les pauses sont ensuite maîtrisées)
+const rogner = (ech, seuil = 400) => {
+  let a = 0, b = ech.length - 1;
+  while (a < b && Math.abs(ech[a]) < seuil) a++;
+  while (b > a && Math.abs(ech[b]) < seuil) b--;
+  const marge = Math.round(TAUX * 0.08);
+  return ech.subarray(Math.max(0, a - marge), Math.min(ech.length, b + marge));
+};
+
+// Petit fondu pour éviter les clics aux raccords
+const adoucir = (ech) => {
+  const n = Math.min(ech.length >> 1, Math.round(TAUX * 0.01));
+  const out = Int16Array.from(ech);
+  for (let i = 0; i < n; i++) {
+    out[i] = Math.round(out[i] * (i / n));
+    out[out.length - 1 - i] = Math.round(out[out.length - 1 - i] * (i / n));
+  }
+  return out;
+};
+
+// ---------- Moteurs ----------
 export const preparerModele = async (nom) => {
   fs.mkdirSync(DOSSIER_MODELES, {recursive: true});
   const onnx = path.join(DOSSIER_MODELES, `${nom}.onnx`);
-  const json = `${onnx}.json`;
-  const urls = urlModele(nom);
-  for (const [fichier, url] of [[onnx, urls.onnx], [json, urls.json]]) {
+  const [langue, locuteur, qualite] = nom.split('-');
+  const base = `https://huggingface.co/rhasspy/piper-voices/resolve/main/${langue.split('_')[0]}/${langue}/${locuteur}/${qualite}/${nom}`;
+  for (const [fichier, url] of [[onnx, `${base}.onnx`], [`${onnx}.json`, `${base}.onnx.json`]]) {
     if (fs.existsSync(fichier)) continue;
     console.log(`↓ Téléchargement de la voix ${path.basename(fichier)}…`);
     const res = await fetch(url);
@@ -33,36 +105,110 @@ export const preparerModele = async (nom) => {
   return onnx;
 };
 
-// Durée d'un WAV en secondes (lecture de l'en-tête, sans ffmpeg)
-export const dureeWav = (fichier) => {
-  const b = fs.readFileSync(fichier);
-  const octetsParSeconde = b.readUInt32LE(28);
-  let pos = 12;
-  while (pos < b.length - 8) {
-    const id = b.toString('ascii', pos, pos + 4);
-    const taille = b.readUInt32LE(pos + 4);
-    if (id === 'data') return Math.min(taille, b.length - pos - 8) / octetsParSeconde;
-    pos += 8 + taille + (taille % 2);
-  }
-  throw new Error(`WAV invalide : ${fichier}`);
+const lancer = (args, quoi) => {
+  const r = spawnSync(PYTHON, args, {encoding: 'utf8', env: {...process.env, PYTHONIOENCODING: 'utf-8'}});
+  if (r.status !== 0) throw new Error(`${quoi} a échoué (${PYTHON} ${args.slice(0, 2).join(' ')}). As-tu fait "pip install -r requirements.txt" ?\n${r.stderr || r.error}`);
 };
 
-export const synthetiser = (modele, texte, sortie, {vitesse = 1} = {}) => {
-  fs.mkdirSync(path.dirname(sortie), {recursive: true});
-  const entree = `${sortie}.txt`;
+const phraseEdge = (texte, fichier, o) => {
+  const entree = `${fichier}.txt`;
   fs.writeFileSync(entree, texte, 'utf8');
-  const r = spawnSync(PYTHON, [
-    '-m', 'piper', '-m', modele, '-i', entree, '-f', sortie,
-    '--length-scale', String(1 / vitesse), '--sentence-silence', '0.25',
-  ], {encoding: 'utf8', env: {...process.env, PYTHONIOENCODING: 'utf-8'}});
-  fs.rmSync(entree, {force: true});
-  if (r.status !== 0) {
-    throw new Error(`Piper a échoué (${PYTHON} -m piper). As-tu fait "pip install piper-tts" ?\n${r.stderr || r.error}`);
+  try {
+    for (let essai = 1; ; essai++) {
+      try {
+        lancer(['-m', 'edge_tts', '--voice', o.voix, `--rate=${o.debit}`, `--pitch=${o.hauteur}`, '-f', entree, '--write-media', fichier], 'edge-tts');
+        return;
+      } catch (e) {
+        if (essai >= 3) throw e;
+      }
+    }
+  } finally {
+    fs.rmSync(entree, {force: true});
   }
-  return dureeWav(sortie);
 };
 
-// "1 Pierre 5:7" → "Première épître de Pierre, chapitre 5, verset 7"
+const phrasePiper = (texte, fichier, o) => {
+  const entree = `${fichier}.txt`;
+  fs.writeFileSync(entree, texte, 'utf8');
+  try {
+    lancer(['-m', 'piper', '-m', o.modeleOnnx, '-i', entree, '-f', fichier,
+      '--length-scale', String(1 / o.vitesse), '--noise-scale', '0.7', '--noise-w-scale', '0.9'], 'Piper');
+  } finally {
+    fs.rmSync(entree, {force: true});
+  }
+};
+
+// Crée le synthétiseur selon config.json (avec secours Piper si edge-tts ne répond pas)
+export const creerMoteur = async (config) => {
+  const c = config.voix ?? {};
+  const edge = {voix: 'fr-FR-RemyMultilingualNeural', debit: '-8%', hauteur: '+0Hz', ...(c.edge ?? {})};
+  const piper = {modele: 'fr_FR-siwis-medium', vitesse: 0.9, ...(c.piper ?? {})};
+  let moteur = c.moteur ?? 'edge';
+  const tmp = path.join(racine, '.voix', 'tmp');
+  fs.mkdirSync(tmp, {recursive: true});
+  let n = 0;
+
+  const assurerPiper = async () => {
+    if (!piper.modeleOnnx) piper.modeleOnnx = await preparerModele(piper.modele);
+  };
+  if (moteur === 'piper') await assurerPiper();
+
+  const phrase = async (texte) => {
+    const base = path.join(tmp, `p${n++}`);
+    if (moteur === 'edge') {
+      try {
+        phraseEdge(texte, `${base}.mp3`, edge);
+        const ech = versPcm(`${base}.mp3`);
+        fs.rmSync(`${base}.mp3`, {force: true});
+        return adoucir(rogner(ech));
+      } catch (e) {
+        console.warn(`⚠ edge-tts indisponible, passage à Piper (hors ligne).\n${e.message.split('\n')[0]}`);
+        moteur = 'piper';
+      }
+    }
+    await assurerPiper();
+    phrasePiper(texte, `${base}.wav`, piper);
+    const ech = versPcm(`${base}.wav`);
+    fs.rmSync(`${base}.wav`, {force: true});
+    return adoucir(rogner(ech));
+  };
+  return {phrase, nom: () => moteur};
+};
+
+// ---------- Découpage et pauses ----------
+const PAUSES = {virgule: 0, pointVirgule: 0.45, point: 0.7};
+
+// Coupe aux ; : . ! ? (les virgules restent dans la phrase : la voix les respire d'elle-même)
+export const phrases = (texte) =>
+  (texte.match(/[^;:.!?…]+[;:.!?…»"]*\s*/g) ?? [texte]).map((s) => s.trim()).filter((s) => /[\p{L}\d]/u.test(s));
+
+const pauseApres = (p, pauses) => (/[.!?…]["»]?$/.test(p) ? pauses.point : /[;:]$/.test(p) ? pauses.pointVirgule : pauses.virgule);
+
+// Synthétise un texte phrase par phrase et renvoie la piste + le minutage de chaque phrase
+const piste = async (moteur, texte, fichier, pauses) => {
+  const morceaux = phrases(texte);
+  const blocs = [];
+  const segments = [];
+  let t = 0;
+  for (let i = 0; i < morceaux.length; i++) {
+    const ech = await moteur.phrase(morceaux[i]);
+    segments.push({texte: morceaux[i], debut: t / TAUX, fin: (t + ech.length) / TAUX});
+    blocs.push(ech);
+    t += ech.length;
+    if (i < morceaux.length - 1) {
+      const silence = new Int16Array(Math.round(pauseApres(morceaux[i], pauses) * TAUX));
+      blocs.push(silence);
+      t += silence.length;
+    }
+  }
+  const tout = new Int16Array(t);
+  let pos = 0;
+  for (const b of blocs) { tout.set(b, pos); pos += b.length; }
+  ecrireWav(fichier, tout);
+  return {duree: t / TAUX, segments};
+};
+
+// "1 Pierre 5:7" → "Première épître de Pierre, chapitre 5, verset 7."
 const ORDINAL_F = {1: 'Première', 2: 'Deuxième', 3: 'Troisième'};
 const ORDINAL_M = {1: 'Premier', 2: 'Deuxième', 3: 'Troisième'};
 const EPITRES = {Corinthiens: 'aux Corinthiens', Thessaloniciens: 'aux Thessaloniciens', Timothée: 'à Timothée', Pierre: 'de Pierre', Jean: 'de Jean'};
@@ -78,21 +224,21 @@ export const referenceParlee = (ref) => {
   return `${nom}, chapitre ${chap}, ${versets}.`;
 };
 
-// Génère les 5 pistes d'un verset et renvoie leurs chemins (relatifs à public/) et durées
-export const genererVoix = (modele, v, dossierPublic, cle, config) => {
-  const opts = {vitesse: config.voix?.vitesse ?? 1};
-  const pistes = {
+// Génère les 5 pistes d'un verset et renvoie leurs chemins (relatifs à public/), durées et minutages
+export const genererVoix = async (moteur, v, dossierPublic, cle, config) => {
+  const pauses = {...PAUSES, ...(config.voix?.pauses ?? {})};
+  const textes = {
     accroche: v.question,
     reference: referenceParlee(v.reference),
     verset: v.texte,
-    application: `Pour aujourd'hui : ${v.application}`,
-    cta: config.voix?.cta ?? "Écris Amen, et partage ce verset à quelqu'un qui en a besoin.",
+    application: `Pour aujourd'hui. ${v.application}`,
+    cta: config.voix?.cta ?? "Écris Amen. Et partage ce verset à quelqu'un qui en a besoin.",
   };
   const res = {};
-  for (const [nom, texte] of Object.entries(pistes)) {
+  for (const [nom, texte] of Object.entries(textes)) {
     const rel = `voix/${cle}/${nom}.wav`;
-    const duree = synthetiser(modele, texte, path.join(dossierPublic, rel), opts);
-    res[nom] = {src: rel, duree};
+    const {duree, segments} = await piste(moteur, texte, path.join(dossierPublic, rel), pauses);
+    res[nom] = {src: rel, duree, segments};
   }
   return res;
 };

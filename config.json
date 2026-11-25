@@ -3,8 +3,20 @@
   "hashtags": "#versetdujour #bible #méditation #foi #paix #prière #shorts",
   "voix": {
     "active": true,
-    "modele": "fr_FR-siwis-medium",
-    "vitesse": 0.95,
-    "cta": "Écris Amen, et partage ce verset à quelqu'un qui en a besoin."
+    "moteur": "edge",
+    "edge": {
+      "voix": "fr-FR-RemyMultilingualNeural",
+      "debit": "-8%",
+      "hauteur": "+0Hz"
+    },
+    "piper": {
+      "modele": "fr_FR-siwis-medium",
+      "vitesse": 0.9
+    },
+    "pauses": {
+      "pointVirgule": 0.45,
+      "point": 0.7
+    },
+    "cta": "Écris Amen. Et partage ce verset à quelqu'un qui en a besoin."
   }
 }
