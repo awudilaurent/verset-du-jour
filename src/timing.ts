@@ -1,0 +1,63 @@
+export const FPS = 30;
+
+// Durées minimales en images (30 images = 1 seconde)
+export const ACCROCHE = 3.5 * FPS;
+export const PAR_MOT = 9; // 0,3 s par mot (sans voix)
+export const PAUSE_VERSET = 3 * FPS; // le verset reste affiché, le mot-clé s'illumine
+export const PAUSE_VERSET_VOIX = 2 * FPS;
+export const APPLICATION = 5 * FPS;
+export const CTA = 3.5 * FPS;
+export const MARGE_VOIX = Math.round(0.3 * FPS); // silence avant chaque prise de parole
+
+export type Piste = {src: string; duree: number}; // durée en secondes
+export type Voix = {accroche: Piste; reference: Piste; verset: Piste; application: Piste; cta: Piste};
+
+export const decoupe = (texte: string) => texte.split(/\s+/).filter(Boolean);
+
+const img = (s: number) => Math.ceil(s * FPS);
+
+export const calculer = (texte: string, voix?: Voix | null) => {
+  const mots = decoupe(texte);
+
+  if (!voix) {
+    const debutVerset = ACCROCHE;
+    const debutMots = 0;
+    const departs = mots.map((_, i) => debutMots + i * PAR_MOT);
+    const finRevelation = mots.length * PAR_MOT;
+    const debutApplication = debutVerset + finRevelation + PAUSE_VERSET;
+    const dureeApplication = APPLICATION;
+    const debutCta = debutApplication + dureeApplication;
+    const dureeCta = CTA;
+    return {
+      dureeAccroche: ACCROCHE, debutVerset, debutReference: 0, debutMots, departs, finRevelation,
+      debutApplication, dureeApplication, debutCta, dureeCta, total: debutCta + dureeCta,
+    };
+  }
+
+  // Avec voix : chaque section dure au moins le temps de la parole
+  const dureeAccroche = Math.max(ACCROCHE, MARGE_VOIX + img(voix.accroche.duree) + 15);
+  const debutVerset = dureeAccroche;
+  const debutReference = MARGE_VOIX; // relatif au début de la section verset
+  const debutMots = debutReference + img(voix.reference.duree) + 6;
+  const dureeMots = img(voix.verset.duree);
+
+  // Répartit l'apparition des mots selon leur longueur (et les pauses de ponctuation)
+  const poids = mots.map((m) => m.length + 2 + (/[,;:.!?]$/.test(m) ? 6 : 0));
+  const totalPoids = poids.reduce((a, b) => a + b, 0);
+  let cumul = 0;
+  const departs = poids.map((p) => {
+    const d = debutMots + Math.round((cumul / totalPoids) * dureeMots * 0.95);
+    cumul += p;
+    return d;
+  });
+  const finRevelation = debutMots + dureeMots;
+
+  const debutApplication = debutVerset + finRevelation + PAUSE_VERSET_VOIX;
+  const dureeApplication = Math.max(APPLICATION, MARGE_VOIX + img(voix.application.duree) + 24);
+  const debutCta = debutApplication + dureeApplication;
+  const dureeCta = Math.max(CTA, MARGE_VOIX + img(voix.cta.duree) + 24);
+  return {
+    dureeAccroche, debutVerset, debutReference, debutMots, departs, finRevelation,
+    debutApplication, dureeApplication, debutCta, dureeCta, total: debutCta + dureeCta,
+  };
+};

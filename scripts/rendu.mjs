@@ -1,0 +1,76 @@
+// Génère la vidéo du jour (ou d'un jour précis).
+// Usage :
+//   node scripts/rendu.mjs              → verset du jour (selon la date)
+//   node scripts/rendu.mjs --jour 5     → 5e verset du fichier
+//   node scripts/rendu.mjs --tous       → toutes les vidéos
+//   node scripts/rendu.mjs --sans-voix  → sans voix off
+import {bundle} from '@remotion/bundler';
+import {renderMedia, selectComposition} from '@remotion/renderer';
+import fs from 'node:fs';
+import path from 'node:path';
+import {genererVoix, preparerModele} from './voix.mjs';
+
+const racine = path.resolve(import.meta.dirname, '..');
+const versets = JSON.parse(fs.readFileSync(path.join(racine, 'data/versets.json'), 'utf8'));
+const config = JSON.parse(fs.readFileSync(path.join(racine, 'config.json'), 'utf8'));
+
+const args = process.argv.slice(2);
+const jourDeLAnnee = () => {
+  const d = new Date();
+  return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+};
+
+let indices;
+if (args.includes('--tous')) indices = versets.map((_, i) => i);
+else if (args.includes('--jour')) indices = [Number(args[args.indexOf('--jour') + 1]) - 1];
+else indices = [(jourDeLAnnee() - 1) % versets.length];
+
+// Musique : un fichier différent chaque jour parmi ceux de public/music (facultatif)
+const dossierMusique = path.join(racine, 'public/music');
+const musiques = fs.existsSync(dossierMusique)
+  ? fs.readdirSync(dossierMusique).filter((f) => /\.(mp3|wav|m4a)$/i.test(f)).sort()
+  : [];
+
+// Voix off (Piper, gratuite et hors ligne) : générée AVANT l'assemblage, car Remotion copie public/ au moment du bundle
+const voixActive = config.voix?.active !== false && !args.includes('--sans-voix');
+const voixParIndice = {};
+if (voixActive) {
+  const modele = await preparerModele(config.voix?.modele ?? 'fr_FR-siwis-medium');
+  const dossierPublic = path.join(racine, 'public');
+  fs.rmSync(path.join(dossierPublic, 'voix'), {recursive: true, force: true});
+  for (const i of indices) {
+    if (!versets[i]) throw new Error(`Aucun verset n°${i + 1}`);
+    const cle = `jour-${String(i + 1).padStart(3, '0')}`;
+    voixParIndice[i] = genererVoix(modele, versets[i], dossierPublic, cle, config);
+    console.log(`🎙  Voix prête : ${cle}`);
+  }
+}
+
+const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});
+fs.mkdirSync(path.join(racine, 'out'), {recursive: true});
+
+for (const i of indices) {
+  const v = versets[i];
+  if (!v) throw new Error(`Aucun verset n°${i + 1}`);
+  const inputProps = {
+    ...v,
+    compte: config.compte,
+    musique: musiques.length ? `music/${musiques[i % musiques.length]}` : null,
+    voix: voixParIndice[i] ?? null,
+  };
+  const navigateur = process.env.CHROME_PATH || null;
+  const composition = await selectComposition({serveUrl, id: 'Verset', inputProps, browserExecutable: navigateur});
+  const sortie = path.join(racine, 'out', `jour-${String(i + 1).padStart(3, '0')}.mp4`);
+  await renderMedia({
+    composition, serveUrl, codec: 'h264', outputLocation: sortie, inputProps,
+    browserExecutable: navigateur,
+    x264Preset: 'veryfast',
+  });
+  // Métadonnées pour la publication
+  fs.writeFileSync(sortie.replace('.mp4', '.json'), JSON.stringify({
+    titre: `${v.question} | ${v.reference} #versetdujour`,
+    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${v.application}\n\nÉcris « Amen » si ce verset te parle 🙏\n\n${config.hashtags}`,
+    fichier: path.basename(sortie),
+  }, null, 2));
+  console.log(`✔ ${sortie}`);
+}

@@ -1,0 +1,10 @@
+{
+  "compte": "@versetdujour",
+  "hashtags": "#versetdujour #bible #méditation #foi #paix #prière #shorts",
+  "voix": {
+    "active": true,
+    "modele": "fr_FR-siwis-medium",
+    "vitesse": 0.95,
+    "cta": "Écris Amen, et partage ce verset à quelqu'un qui en a besoin."
+  }
+}

@@ -1,0 +1,62 @@
+name: Verset du jour
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # chaque jour à 6 h UTC (= 6 h à Lomé)
+  workflow_dispatch: {} # bouton "Run workflow" pour lancer à la main
+
+permissions:
+  contents: write # pour enregistrer l'historique (garde le dépôt actif)
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Voix off gratuite et hors ligne (Piper)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Cache du modèle de voix
+        uses: actions/cache@v4
+        with:
+          path: .voix
+          key: voix-${{ hashFiles('config.json') }}
+
+      - name: Rendu de la vidéo du jour (avec voix)
+        run: node scripts/rendu.mjs
+
+      - name: Publication YouTube Shorts
+        run: node scripts/publier-youtube.mjs
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+
+      - name: Vidéo téléchargeable (pour TikTok / Instagram / WhatsApp)
+        uses: actions/upload-artifact@v4
+        with:
+          name: verset-du-jour
+          path: out/
+          retention-days: 7
+
+      # GitHub désactive les tâches programmées d'un dépôt sans commit depuis 60 jours :
+      # on enregistre donc chaque publication dans historique.txt.
+      - name: Historique (garde l'automatisation active)
+        run: |
+          echo "$(date -u +%F) $(ls out/*.json | xargs -n1 basename)" >> historique.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add historique.txt
+          git commit -m "Verset du $(date -u +%F)"
+          git push
