@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  AbsoluteFill, Audio, continueRender, delayRender, Easing, interpolate, Sequence, spring, staticFile,
+  AbsoluteFill, Audio, interpolateColors, continueRender, delayRender, Easing, interpolate, Sequence, spring, staticFile,
   useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import '@fontsource/playfair-display/600.css';
@@ -21,6 +21,29 @@ export type VersetProps = {
   compte: string; // ex. @versetdujour
   musique: string | null; // ex. "music/ambiance.mp3" dans /public
   voix?: Voix | null; // pistes de voix off générées par scripts/voix.mjs
+  fond?: string; // style de fond (voir FONDS dans Fond.tsx)
+  animation?: string; // apparition des mots (voir ANIMATIONS)
+};
+
+// Façons de faire apparaître les mots du verset (une par vidéo, en rotation)
+export const ANIMATIONS = ['monte', 'fondu', 'zoom', 'glisse', 'lumiere', 'descend'] as const;
+
+type AnimMot = {opacity: number; transform: string; filter: string; color?: string; textShadow?: string};
+
+const animerMot = (style: string | undefined, a: number, accent: string, texte: string): AnimMot => {
+  const r = 1 - a; // reste à parcourir (1 → 0)
+  switch (style) {
+    case 'fondu': return {opacity: a, transform: 'none', filter: `blur(${r * 3}px)`};
+    case 'zoom': return {opacity: a, transform: `scale(${1 + r * 0.6})`, filter: `blur(${r * 10}px)`};
+    case 'glisse': return {opacity: a, transform: `translateX(${-r * 50}px)`, filter: `blur(${r * 4}px)`};
+    case 'descend': return {opacity: a, transform: `translateY(${-r * 40}px) rotate(${-r * 6}deg)`, filter: `blur(${r * 5}px)`};
+    case 'lumiere': return {
+      opacity: a, transform: `scale(${1 + r * 0.15})`, filter: `blur(${r * 6}px)`,
+      color: interpolateColors(a, [0, 0.6, 1], [accent, accent, texte]),
+      textShadow: `0 0 ${30 * r + 4}px ${accent}`,
+    };
+    default: return {opacity: a, transform: `translateY(${r * 30}px)`, filter: `blur(${r * 8}px)`};
+  }
 };
 
 const SERIF = '"Playfair Display", serif';
@@ -88,17 +111,17 @@ const Verset: React.FC<{props: VersetProps; p: Palette; duree: number; t: Temps}
           const debut = t.departs[i];
           const apparition = spring({frame: f - debut, fps, config: {damping: 18, mass: 0.6}});
           const estCle = normaliser(m) === cle;
+          const anim = animerMot(props.animation, Math.min(1, Math.max(0, apparition)), p.accent, p.texte);
           return (
             <span key={i} style={{
               display: 'inline-block', marginRight: '0.28em',
-              opacity: apparition,
-              transform: `translateY(${(1 - apparition) * 30}px) scale(${estCle ? pulse : 1})`,
-              filter: `blur(${(1 - apparition) * 8}px)`,
-              color: estCle ? p.accent : p.texte,
-              fontStyle: estCle ? 'italic' : 'normal',
+              ...anim,
+              transform: `${anim.transform === 'none' ? '' : anim.transform} scale(${estCle ? pulse : 1})`,
+              color: estCle ? interpolateColors(lueur, [0, 1], [anim.color ?? p.texte, p.accent]) : anim.color ?? p.texte,
+              fontStyle: estCle && lueur > 0.3 ? 'italic' : 'normal',
               textShadow: estCle
                 ? `0 0 ${20 + 40 * lueur}px ${p.accent}, 0 4px 30px rgba(0,0,0,0.55)`
-                : undefined,
+                : anim.textShadow,
             }}>
               {m}
             </span>
@@ -171,7 +194,7 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
   const graine = props.reference;
   return (
     <AbsoluteFill>
-      <Fond palette={p} graine={graine} />
+      <Fond palette={p} graine={graine} style={props.fond} />
       {props.musique ? <Audio src={staticFile(props.musique)} volume={(f) =>
         interpolate(f, [0, 30, t.total - 45, t.total], [0, volumeMusique, volumeMusique, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} /> : null}
       <Sequence durationInFrames={t.dureeAccroche}>

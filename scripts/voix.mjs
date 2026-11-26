@@ -141,9 +141,13 @@ const phrasePiper = (texte, fichier, o) => {
 // Crée le synthétiseur selon config.json (avec secours Piper si edge-tts ne répond pas)
 export const creerMoteur = async (config) => {
   const c = config.voix ?? {};
-  const edge = {voix: 'fr-FR-RemyMultilingualNeural', debit: '-8%', hauteur: '+0Hz', ...(c.edge ?? {})};
+  const edge = {voix: 'fr-FR-DeniseNeural', debit: '-8%', hauteur: '-2Hz', ...(c.edge ?? {})};
   const piper = {modele: 'fr_FR-siwis-medium', vitesse: 0.9, ...(c.piper ?? {})};
   let moteur = c.moteur ?? 'edge';
+  // Mots que la voix prononce mal (ex. « Amen » lu à l'anglaise) : orthographe phonétique, pour l'oral seulement
+  const prononciation = c.prononciation ?? {Amen: 'Amène'};
+  const regles = Object.entries(prononciation).map(([mot, dit]) => [new RegExp(String.raw`(?<!\p{L})${mot}(?!\p{L})`, 'giu'), dit]);
+  const prononcer = (t) => regles.reduce((acc, [re, dit]) => acc.replace(re, dit), t);
   const tmp = path.join(racine, '.voix', 'tmp');
   fs.mkdirSync(tmp, {recursive: true});
   let n = 0;
@@ -153,7 +157,8 @@ export const creerMoteur = async (config) => {
   };
   if (moteur === 'piper') await assurerPiper();
 
-  const phrase = async (texte) => {
+  const phrase = async (texteEcrit) => {
+    const texte = prononcer(texteEcrit);
     const base = path.join(tmp, `p${n++}`);
     if (moteur === 'edge') {
       try {

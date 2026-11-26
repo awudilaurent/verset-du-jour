@@ -37,13 +37,15 @@ Les vidéos sortent dans `out/`, avec un fichier `.json` qui contient le titre e
 - **Ton nom de compte et tes hashtags** : `config.json`
 - **La voix** : `config.json`, rubrique `voix`
   - `moteur` : `edge` (voix très naturelles, par défaut) ou `piper` (hors ligne, plus robotique). Si edge-tts ne répond pas, Piper prend le relais tout seul : la vidéo du jour sort quand même.
-  - `edge.voix` : `fr-FR-RemyMultilingualNeural` (homme, par défaut), `fr-FR-HenriNeural` (homme), `fr-FR-VivienneMultilingualNeural`, `fr-FR-DeniseNeural`, `fr-FR-EloiseNeural` (femmes). Liste complète : `python -m edge_tts --list-voices`
+  - `edge.voix` : `fr-FR-DeniseNeural` (femme, par défaut), `fr-FR-EloiseNeural` (femme), `fr-FR-HenriNeural` (homme). Évite les voix « Multilingual » (Vivienne, Rémy) : elles lisent « Amen » à l'anglaise. Liste complète : `python -m edge_tts --list-voices`
+  - `prononciation` : mots que la voix prononce mal, avec leur orthographe phonétique (ex. `"Amen": "Amène"`). Ne change que l'oral, pas le texte affiché.
   - `edge.debit` : `-8%` = un peu plus posé ; `edge.hauteur` : `-2Hz` = un peu plus grave
   - `pauses` : silence (en secondes) après un point-virgule ou deux-points (`pointVirgule`) et après un point (`point`). Le texte est lu phrase par phrase avec ces pauses, et les mots du verset apparaissent au rythme de la voix.
   - `cta` : la phrase lue à la fin ; `active` : `false` pour couper la voix
   - La musique de fond est automatiquement baissée quand la voix est active.
 - **Les versets** : `data/versets.json`. Les 30 premiers sont fournis ; ajoute les suivants au même format. Le `mot` doit figurer tel quel dans le `texte`. Palettes disponibles : `aube`, `nuit`, `mer`, `foret`, `or`.
 - **La musique** (facultative) : dépose des `.mp3` libres de droits (Pixabay Music) dans `public/music/`. Un fichier différent est utilisé chaque jour, en rotation.
+- **Les fonds et animations changent chaque jour** : 7 fonds animés (`particules`, `aurore`, `rayons`, `bokeh`, `etoiles`, `vagues`, `nuages`) et 6 façons de faire apparaître les mots (`monte`, `fondu`, `zoom`, `glisse`, `lumiere`, `descend`) tournent selon la date, avec un léger mouvement de caméra. Pour imposer un style à un verset, ajoute `"fond": "rayons"` et/ou `"animation": "lumiere"` dans `data/versets.json`.
 - **Les couleurs** : `src/palettes.ts`. **Les durées** : `src/timing.ts`.
 
 ⚠️ Vérifie le texte de chaque verset dans une Louis Segond 1910 avant de publier.

@@ -46,6 +46,15 @@ if (voixActive) {
   }
 }
 
+// Rotation des styles selon la date : 7 fonds × 6 animations → 42 combinaisons, et même quand la liste
+// de versets recommence, un verset revient avec un autre fond et une autre animation.
+// (à garder en accord avec FONDS dans src/Fond.tsx et ANIMATIONS dans src/VersetVideo.tsx)
+// Un verset peut imposer son style avec "fond" et "animation" dans data/versets.json.
+const FONDS = ['particules', 'aurore', 'rayons', 'bokeh', 'etoiles', 'vagues', 'nuages'];
+const ANIMATIONS = ['monte', 'fondu', 'zoom', 'glisse', 'lumiere', 'descend'];
+const modeJour = !args.includes('--tous') && !args.includes('--jour');
+const rang = (i) => (modeJour ? Math.floor(Date.now() / 86400000) : i);
+
 const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});
 fs.mkdirSync(path.join(racine, 'out'), {recursive: true});
 
@@ -57,6 +66,8 @@ for (const i of indices) {
     compte: config.compte,
     musique: musiques.length ? `music/${musiques[i % musiques.length]}` : null,
     voix: voixParIndice[i] ?? null,
+    fond: v.fond ?? FONDS[rang(i) % FONDS.length],
+    animation: v.animation ?? ANIMATIONS[rang(i) % ANIMATIONS.length],
   };
   const navigateur = process.env.CHROME_PATH || null;
   const composition = await selectComposition({serveUrl, id: 'Verset', inputProps, browserExecutable: navigateur});
@@ -72,5 +83,5 @@ for (const i of indices) {
     description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${v.application}\n\nÉcris « Amen » si ce verset te parle 🙏\n\n${config.hashtags}`,
     fichier: path.basename(sortie),
   }, null, 2));
-  console.log(`✔ ${sortie}`);
+  console.log(`✔ ${sortie} (fond : ${inputProps.fond}, animation : ${inputProps.animation})`);
 }

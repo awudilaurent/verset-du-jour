@@ -5,9 +5,9 @@
     "active": true,
     "moteur": "edge",
     "edge": {
-      "voix": "fr-FR-RemyMultilingualNeural",
+      "voix": "fr-FR-DeniseNeural",
       "debit": "-8%",
-      "hauteur": "+0Hz"
+      "hauteur": "-2Hz"
     },
     "piper": {
       "modele": "fr_FR-siwis-medium",
@@ -16,6 +16,9 @@
     "pauses": {
       "pointVirgule": 0.45,
       "point": 0.7
+    },
+    "prononciation": {
+      "Amen": "Amène"
     },
     "cta": "Écris Amen. Et partage ce verset à quelqu'un qui en a besoin."
   }

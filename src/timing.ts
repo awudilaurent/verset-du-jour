@@ -13,7 +13,8 @@ export type Segment = {texte: string; debut: number; fin: number}; // une phrase
 export type Piste = {src: string; duree: number; segments?: Segment[]}; // durée en secondes
 export type Voix = {accroche: Piste; reference: Piste; verset: Piste; application: Piste; cta: Piste};
 
-export const decoupe = (texte: string) => texte.split(/\s+/).filter(Boolean);
+// Découpe en mots, en gardant la ponctuation française (« ; : ! ? ») collée au mot voisin
+export const decoupe = (texte: string) => texte.split(/(?<!«)\s+(?![;:!?»])/).filter(Boolean);
 
 const img = (s: number) => Math.ceil(s * FPS);
 
