@@ -31,18 +31,30 @@ const musiques = fs.existsSync(dossierMusique)
   ? fs.readdirSync(dossierMusique).filter((f) => /\.(mp3|wav|m4a)$/i.test(f)).sort()
   : [];
 
+// Rotation quotidienne (voix, fond, animation) : selon la date pour la vidéo du jour, selon le n° sinon
+const modeJour = !args.includes('--tous') && !args.includes('--jour');
+const rang = (i) => (modeJour ? Math.floor(Date.now() / 86400000) : i);
+
 // Voix off (edge-tts ou Piper, gratuites) : générée AVANT l'assemblage, car Remotion copie public/ au moment du bundle
 const voixActive = config.voix?.active !== false && !args.includes('--sans-voix');
 const voixParIndice = {};
 if (voixActive) {
-  const moteur = await creerMoteur(config);
+  // Plusieurs voix possibles dans config.json (edge.voix = liste) : elles alternent selon le jour.
+  // Un verset peut imposer la sienne avec "voix": "fr-FR-HenriNeural" dans data/versets.json.
+  const listeVoix = [config.voix?.edge?.voix ?? 'fr-FR-DeniseNeural'].flat();
+  for (const nom of listeVoix) {
+    if (/Multilingual/i.test(nom)) console.warn(`⚠ ${nom} est une voix multilingue : elle peut lire certains mots (ex. « Amen ») à l'anglaise.`);
+  }
   const dossierPublic = path.join(racine, 'public');
   fs.rmSync(path.join(dossierPublic, 'voix'), {recursive: true, force: true});
   for (const i of indices) {
     if (!versets[i]) throw new Error(`Aucun verset n°${i + 1}`);
     const cle = `jour-${String(i + 1).padStart(3, '0')}`;
-    voixParIndice[i] = await genererVoix(moteur, versets[i], dossierPublic, cle, config);
-    console.log(`🎙  Voix prête : ${cle} (${moteur.nom()})`);
+    const voixDuJour = versets[i].voix ?? listeVoix[rang(i) % listeVoix.length];
+    const configDuJour = {...config, voix: {...config.voix, edge: {...config.voix?.edge, voix: voixDuJour}}};
+    const moteur = await creerMoteur(configDuJour);
+    voixParIndice[i] = await genererVoix(moteur, versets[i], dossierPublic, cle, configDuJour);
+    console.log(`🎙  Voix prête : ${cle} (${moteur.nom() === 'edge' ? voixDuJour : 'Piper, secours'})`);
   }
 }
 
@@ -52,8 +64,6 @@ if (voixActive) {
 // Un verset peut imposer son style avec "fond" et "animation" dans data/versets.json.
 const FONDS = ['particules', 'aurore', 'rayons', 'bokeh', 'etoiles', 'vagues', 'nuages'];
 const ANIMATIONS = ['monte', 'fondu', 'zoom', 'glisse', 'lumiere', 'descend'];
-const modeJour = !args.includes('--tous') && !args.includes('--jour');
-const rang = (i) => (modeJour ? Math.floor(Date.now() / 86400000) : i);
 
 const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});
 fs.mkdirSync(path.join(racine, 'out'), {recursive: true});

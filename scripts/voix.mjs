@@ -142,6 +142,7 @@ const phrasePiper = (texte, fichier, o) => {
 export const creerMoteur = async (config) => {
   const c = config.voix ?? {};
   const edge = {voix: 'fr-FR-DeniseNeural', debit: '-8%', hauteur: '-2Hz', ...(c.edge ?? {})};
+  if (Array.isArray(edge.voix)) edge.voix = edge.voix[0];
   const piper = {modele: 'fr_FR-siwis-medium', vitesse: 0.9, ...(c.piper ?? {})};
   let moteur = c.moteur ?? 'edge';
   // Mots que la voix prononce mal (ex. « Amen » lu à l'anglaise) : orthographe phonétique, pour l'oral seulement

@@ -5,7 +5,7 @@
     "active": true,
     "moteur": "edge",
     "edge": {
-      "voix": "fr-FR-DeniseNeural",
+      "voix": ["fr-FR-DeniseNeural", "fr-FR-HenriNeural"],
       "debit": "-8%",
       "hauteur": "-2Hz"
     },
