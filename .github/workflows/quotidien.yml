@@ -60,3 +60,25 @@ jobs:
           git add historique.txt
           git commit -m "Verset du $(date -u +%F)"
           git push
+
+      # Pour l'app Studio : les vidéos des 7 derniers jours, nommées par date, dans la branche « videos »
+      # (un seul commit réécrit à chaque fois : le dépôt ne grossit pas). Un échec ici ne bloque rien.
+      - name: Rangement dans la branche videos (app Studio)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          JOUR=$(date -u +%F)
+          dossier=$(mktemp -d)
+          git fetch origin videos --depth=1 2>/dev/null && git --work-tree="$dossier" checkout origin/videos -- . 2>/dev/null || true
+          git reset -q
+          f=$(ls out/*.mp4 | head -1)
+          cp "$f" "$dossier/$JOUR.mp4"
+          cp "${f%.mp4}.json" "$dossier/$JOUR.json"
+          cd "$dossier"
+          ls *.mp4 | sort -r | tail -n +8 | while read v; do rm -f "$v" "${v%.mp4}.json"; done
+          rm -rf .git && git init -q -b videos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Vidéos (dernière : $JOUR)"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" videos
