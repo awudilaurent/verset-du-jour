@@ -6,10 +6,15 @@ import {
 import '@fontsource/playfair-display/600.css';
 import '@fontsource/playfair-display/600-italic.css';
 import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
+import '@fontsource/inter/800.css';
 import {Fond} from './Fond';
 import {SceneIllustree} from './Scene';
-import {FilVerset, ideesCles} from './DessinsVerset';
+import {etapesVerset} from './DessinsVerset';
+import {Narration, STYLES_NARRATION, StyleNarration} from './Narrations';
+import type {Etape} from './FilNarratif';
+import type {Piste} from './timing';
 import {getPalette, Palette} from './palettes';
 import {calculer, decoupe, MARGE_VOIX, Voix} from './timing';
 
@@ -25,6 +30,7 @@ export type VersetProps = {
   voix?: Voix | null; // pistes de voix off générées par scripts/voix.mjs
   fond?: string; // style de fond (voir FONDS dans Fond.tsx)
   animation?: string; // apparition des mots (voir ANIMATIONS)
+  narration?: string; // style d'illustration du conseil (fil, carte, frise, tableau), sinon tiré au sort chaque jour
 };
 
 // Façons de faire apparaître les mots du verset (une par vidéo, en rotation)
@@ -134,23 +140,25 @@ const Verset: React.FC<{props: VersetProps; p: Palette; duree: number; t: Temps}
   );
 };
 
-const Application: React.FC<{texte: string; p: Palette; duree: number; idees: {nom: string; mot: string}[]}> = ({texte, p, duree, idees}) => {
+const Application: React.FC<{texte: string; p: Palette; duree: number; etapes: Etape[]; style: StyleNarration; piste?: Piste | null}> = ({texte, p, duree, etapes, style, piste}) => {
   const f = useCurrentFrame();
   const o = useFondu(duree, 14, 14);
   const ligne = interpolate(f, [5, 35], [0, 260], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+  const panneau = style !== 'tableau'; // le tableau blanc a déjà son propre fond
   return (
-    <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: 110, opacity: o}}>
-      <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 34, letterSpacing: 8, color: p.accent, marginBottom: 30}}>
-        POUR AUJOURD'HUI
+    <AbsoluteFill style={{opacity: o}}>
+      <div style={{position: 'absolute', top: 250, left: 90, right: 90, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+        <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 8, color: p.accent, marginBottom: 22}}>POUR AUJOURD'HUI</div>
+        <div style={{width: ligne, height: 3, background: p.accent, marginBottom: 30, borderRadius: 2}} />
+        <div style={{fontFamily: SANS, fontWeight: 500, fontSize: 52, lineHeight: 1.3, color: p.texte, textAlign: 'center',
+          transform: `translateY(${interpolate(f, [0, 20], [25, 0], {extrapolateRight: 'clamp'})}px)`, textShadow: '0 3px 16px rgba(0,0,0,0.6)'}}>
+          {texte}
+        </div>
       </div>
-      <div style={{width: ligne, height: 3, background: p.accent, marginBottom: 55, borderRadius: 2}} />
-      <div style={{
-        fontFamily: SANS, fontWeight: 400, fontSize: 64, lineHeight: 1.35, color: p.texte, textAlign: 'center',
-        transform: `translateY(${interpolate(f, [0, 20], [25, 0], {extrapolateRight: 'clamp'})}px)`,
-      }}>
-        {texte}
+      <div style={{position: 'absolute', top: 640, left: 80, width: 920, height: 720}}>
+        {panneau ? <div style={{position: 'absolute', inset: -20, borderRadius: 40, background: 'linear-gradient(180deg, rgba(5,8,20,0.62), rgba(5,8,20,0.5))', border: '1px solid rgba(255,255,255,0.08)'}} /> : null}
+        <Narration style={style} etapes={etapes} couleur={p.accent} duree={duree} piste={piste} titre={texte} />
       </div>
-      <FilVerset idees={idees} accent={p.accent} texte={p.texte} duree={duree} y={1210} />
     </AbsoluteFill>
   );
 };
@@ -187,6 +195,8 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
       document.fonts.load('italic 600 80px "Playfair Display"'),
       document.fonts.load('400 60px Inter'),
       document.fonts.load('600 60px Inter'),
+      document.fonts.load('700 60px "Caveat"'),
+      document.fonts.load('800 60px Inter'),
     ]).then(() => continueRender(handle)).catch(() => continueRender(handle));
   }, [handle]);
 
@@ -213,7 +223,9 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
         {voix ? <Sequence from={t.debutMots}><Audio src={staticFile(voix.verset.src)} /></Sequence> : null}
       </Sequence>
       <Sequence from={t.debutApplication} durationInFrames={t.dureeApplication}>
-        <Application texte={props.application} p={p} duree={t.dureeApplication} idees={ideesCles([props.application, props.mot, props.texte])} />
+        <Application texte={props.application} p={p} duree={t.dureeApplication} piste={voix?.application}
+          etapes={etapesVerset(props.question, props.texte, props.application, props.mot)}
+          style={(props.narration as StyleNarration | undefined) ?? STYLES_NARRATION[Math.floor(random(`${graine}-${props.fond}-${props.animation}-style`) * STYLES_NARRATION.length) % STYLES_NARRATION.length]} />
         {voix ? <Sequence from={MARGE_VOIX}><Audio src={staticFile(voix.application.src)} /></Sequence> : null}
       </Sequence>
       <Sequence from={t.debutCta} durationInFrames={t.dureeCta}>

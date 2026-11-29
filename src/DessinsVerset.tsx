@@ -6,7 +6,7 @@ import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import ICONES from './icones.json';
 
 type Trait = [string, Record<string, string>];
-const DESSINS = ICONES as unknown as Record<string, {mots: string; traits: Trait[]}>;
+const DESSINS = ICONES as unknown as Record<string, {mots: string; libelle?: string; traits: Trait[]}>;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 export const Dessin: React.FC<{nom: string; taille: number; progres: number; couleur: string}> = ({nom, taille, progres, couleur}) => {
@@ -77,3 +77,17 @@ export const FilVerset: React.FC<{idees: {nom: string; mot: string}[]; accent: s
     </div>
   );
 };
+
+// Étapes illustrées pour les styles de narration (fil, carte mentale, frise, tableau blanc) :
+// la question du jour → les idées du verset → le conseil, en 3 ou 4 dessins avec leur mot.
+const REPLIS: Record<string, string> = {sun: 'Lumière', heart: 'Amour', star: 'Espérance', peace: 'Paix', anchor: 'Confiance'};
+export const etapesVerset = (question: string, texte: string, application: string, mot: string) => {
+  const idees = ideesCles([question, `${mot} ${texte}`, application], 4);
+  const etapes = idees.map((d) => ({icone: d.nom, texte: DESSINS[d.nom]?.libelle ?? (motAffiche(d.mot) || REPLIS[d.nom] || '')}));
+  for (const [nom, libelle] of Object.entries(REPLIS)) {
+    if (etapes.length >= 3) break;
+    if (!etapes.some((e) => e.icone === nom)) etapes.push({icone: nom, texte: libelle});
+  }
+  return etapes;
+};
+

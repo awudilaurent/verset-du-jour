@@ -1,5 +1,5 @@
 // Scènes illustrées animées, dessinées en code (aucune image externe) : un paysage différent chaque jour
-// (moment de la journée, relief, ciel) et un élément qui rappelle le verset (berger, colombe, lampe, chemin…).
+// (moment de la journée, relief, ciel) et un élément qui rappelle le verset (berger, lampe, chemin…).
 import React from 'react';
 import {AbsoluteFill, interpolate, random, useCurrentFrame, useVideoConfig} from 'remotion';
 
@@ -20,7 +20,7 @@ const THEMES: [RegExp, string][] = [
   [/berger|brebis|troupeau|pâturage|agneau|paître/i, 'berger'],
   [/lampe|lumière|flambeau|éclaire|ténèbres|briller/i, 'lampe'],
   [/eau|fleuve|source|ruisseau|rivière|soif|courant/i, 'riviere'],
-  [/paix|esprit|colombe|repos|calme/i, 'colombe'],
+  [/paix|esprit|repos|calme/i, 'riviere'],
   [/chemin|voie|sentier|marche|pas |pieds|sentiers/i, 'chemin'],
   [/roc|rocher|forteresse|refuge|bouclier|force|fort/i, 'rocher'],
   [/semence|semer|fruit|moisson|blé|grain|récolte/i, 'champ'],
@@ -30,7 +30,7 @@ const THEMES: [RegExp, string][] = [
 ];
 export const themeDuVerset = (texte: string, graine: string) => {
   for (const [re, t] of THEMES) if (re.test(texte)) return t;
-  return tirer(`${graine}-theme`, ['chemin', 'colombe', 'priere', 'famille', 'riviere', 'etoiles']);
+  return tirer(`${graine}-theme`, ['chemin', 'priere', 'famille', 'riviere', 'etoiles', 'champ']);
 };
 
 // ---------- Silhouette humaine ----------
@@ -76,20 +76,6 @@ const Oiseau: React.FC<{x: number; y: number; s: number; f: number; couleur: str
   return <path d={`M${x - 18 * s} ${y - a * s} Q${x - 8 * s} ${y - 6 * s} ${x} ${y} Q${x + 8 * s} ${y - 6 * s} ${x + 18 * s} ${y - a * s}`} stroke={couleur} strokeWidth={4 * s} fill="none" strokeLinecap="round" />;
 };
 
-const Colombe: React.FC<{x: number; y: number; s: number; f: number}> = ({x, y, s, f}) => {
-  const aile = Math.sin(f / 5);
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <ellipse cx={0} cy={0} rx={46} ry={20} fill="#ffffff" />
-      <circle cx={44} cy={-10} r={15} fill="#ffffff" />
-      <path d="M58 -10 l14 4 l-14 4 Z" fill="#f2a65a" />
-      <path d={`M-10 -6 Q-30 ${-70 * aile} -70 ${-60 * aile - 10} Q-30 -10 10 -4 Z`} fill="#f1f5ff" />
-      <path d="M-44 0 L-82 -14 L-78 10 Z" fill="#f1f5ff" />
-      <path d="M50 4 q12 10 26 6" stroke="#7fb069" strokeWidth={4} fill="none" />
-      <ellipse cx={70} cy={10} rx={7} ry={4} fill="#7fb069" />
-    </g>
-  );
-};
 
 const Arbre: React.FC<{x: number; y: number; s: number; couleur: string; f: number; type?: 'rond' | 'acacia' | 'pin'}> = ({x, y, s, couleur, f, type = 'rond'}) => {
   const vent = Math.sin(f / 25) * 2;
@@ -228,11 +214,6 @@ export const SceneIllustree: React.FC<{texte: string; graine: string; plans?: nu
         <Arbre x={W * 0.2} y={sol + 40} s={1.5} couleur={ombre} f={f} />
       </g>
     ),
-    colombe: (
-      <g>
-        <Colombe x={interpolate(f, [0, durationInFrames], [W * 0.1, W * 0.9])} y={horizon + 190 + Math.sin(f / 18) * 20} s={1.4} f={f} />
-      </g>
-    ),
     chemin: (
       <g>
         <path d={`M${W * 0.5 - 6} ${horizon + 40} Q${W * 0.62} ${horizon + 180} ${W * 0.2} ${H} L${W * 0.8} ${H} Q${W * 0.75} ${horizon + 180} ${W * 0.5 + 6} ${horizon + 40} Z`} fill={m.astre} opacity={0.22} />
@@ -303,7 +284,7 @@ export const SceneIllustree: React.FC<{texte: string; graine: string; plans?: nu
             </g>;
           })}
           {/* oiseaux */}
-          {moment !== 'nuit' && theme !== 'colombe' ? new Array(5).fill(0).map((_, k) => (
+          {moment !== 'nuit' ? new Array(5).fill(0).map((_, k) => (
             <Oiseau key={`o${k}`} x={((f * 2.2 + k * 70) % (W + 300)) - 150} y={horizon - 420 + (k % 3) * 40 + Math.sin(f / 20 + k) * 10} s={0.9 - (k % 3) * 0.15} f={f + k * 5} couleur={ombre} />
           )) : null}
           <g transform={`translate(${camX * 0.5} ${camY * 0.4})`}>{reliefs[relief]}</g>

@@ -10,7 +10,7 @@ const vocabulaire = JSON.parse(fs.readFileSync(path.join(racine, 'data/vocabulai
 const sortie = {};
 for (const v of vocabulaire) {
   if (!noeuds[v.nom]) throw new Error(`Icône inconnue : ${v.nom}`);
-  sortie[v.nom] = {mots: v.mots, traits: noeuds[v.nom].filter(([, a]) => a.stroke !== 'none')};
+  sortie[v.nom] = {mots: v.mots, libelle: v.libelle, traits: noeuds[v.nom].filter(([, a]) => a.stroke !== 'none')};
 }
 fs.writeFileSync(path.join(racine, 'src/icones.json'), JSON.stringify(sortie));
 console.log(`✔ ${Object.keys(sortie).length} dessins → src/icones.json`);
