@@ -206,7 +206,7 @@ export const SceneIllustree: React.FC<{texte: string; graine: string; plans?: nu
   const elements: Record<string, React.ReactNode> = {
     berger: (
       <g>
-        <Silhouette x={W * 0.28} y={sol} h={260} pose="baton" couleur={ombre} f={f} />
+        <path d={`M${W * 0.26} ${sol + 10} L${W * 0.26} ${sol - 230} q0 -50 40 -50 q40 0 40 40`} stroke={ombre} strokeWidth={12} fill="none" strokeLinecap="round" />
         {[0, 1, 2, 3].map((i) => <Brebis key={i} x={W * 0.45 + i * 120} y={sol - 10 + (i % 2) * 30} s={1 - (i % 2) * 0.15} f={f} i={i} />)}
       </g>
     ),
@@ -231,19 +231,18 @@ export const SceneIllustree: React.FC<{texte: string; graine: string; plans?: nu
     colombe: (
       <g>
         <Colombe x={interpolate(f, [0, durationInFrames], [W * 0.1, W * 0.9])} y={horizon + 90 + Math.sin(f / 18) * 25} s={1.4} f={f} />
-        <Silhouette x={W * 0.3} y={sol + 30} h={230} pose="bras" couleur={ombre} f={f} />
       </g>
     ),
     chemin: (
       <g>
         <path d={`M${W * 0.5 - 6} ${horizon + 40} Q${W * 0.62} ${horizon + 180} ${W * 0.2} ${H} L${W * 0.8} ${H} Q${W * 0.75} ${horizon + 180} ${W * 0.5 + 6} ${horizon + 40} Z`} fill={m.astre} opacity={0.22} />
-        <Silhouette x={W * 0.5 + 40 - interpolate(f, [0, durationInFrames], [0, 30])} y={horizon + 230 - interpolate(f, [0, durationInFrames], [0, 60])} h={interpolate(f, [0, durationInFrames], [170, 130])} pose="marche" couleur={ombre} f={f} />
+        <circle cx={W * 0.5} cy={horizon + 40} r={60 + 8 * Math.sin(f / 10)} fill={m.astre} opacity={0.35} style={{filter: 'blur(10px)'}} />
       </g>
     ),
     rocher: (
       <g>
         <path d={`M${W * 0.25} ${H} L${W * 0.33} ${sol - 120} L${W * 0.5} ${sol - 190} L${W * 0.66} ${sol - 110} L${W * 0.78} ${H} Z`} fill={ombre} />
-        <Silhouette x={W * 0.5} y={sol - 188} h={200} pose="bras" couleur={ombre} f={f} />
+        <circle cx={W * 0.5} cy={sol - 200} r={90 + 10 * Math.sin(f / 12)} fill={m.astre} opacity={0.25} style={{filter: 'blur(14px)'}} />
       </g>
     ),
     champ: (
@@ -257,18 +256,21 @@ export const SceneIllustree: React.FC<{texte: string; graine: string; plans?: nu
     ),
     famille: (
       <g>
-        <Silhouette x={W * 0.38} y={sol} h={250} couleur={ombre} f={f} />
-        <Silhouette x={W * 0.5} y={sol} h={150} pose="bras" couleur={ombre} f={f} />
-        <Silhouette x={W * 0.62} y={sol} h={235} couleur={ombre} f={f} dir={-1} />
+        {/* une maison aux fenêtres allumées */}
+        <path d={`M${W * 0.36} ${sol} L${W * 0.36} ${sol - 170} L${W * 0.5} ${sol - 270} L${W * 0.64} ${sol - 170} L${W * 0.64} ${sol} Z`} fill={ombre} />
+        {[[0.41, 140], [0.55, 140]].map(([fx, hy], k) => <rect key={k} x={W * fx} y={sol - hy} width={50} height={50} rx={6} fill="#ffd27a" opacity={0.75 + 0.2 * Math.sin(f / 15 + k)} />)}
+        <rect x={W * 0.485} y={sol - 80} width={42} height={80} rx={6} fill="#ffb84d" opacity={0.8} />
       </g>
     ),
     priere: (
       <g>
         <path d={`M${W * 0.5} ${horizon - 900} L${W * 0.3} ${sol + 40} L${W * 0.7} ${sol + 40} Z`} fill={m.astre} opacity={0.1 + 0.04 * Math.sin(f / 12)} />
-        <Silhouette x={W * 0.5} y={sol} h={220} pose="genoux" couleur={ombre} f={f} />
+        {/* un livre ouvert sous la lumière */}
+        <rect x={W * 0.34} y={sol - 30} width={W * 0.32} height={50} rx={14} fill={ombre} />
+        <path d={`M${W * 0.5} ${sol - 40} Q${W * 0.42} ${sol - 80} ${W * 0.36} ${sol - 60} L${W * 0.36} ${sol - 30} Q${W * 0.42} ${sol - 50} ${W * 0.5} ${sol - 20} Q${W * 0.58} ${sol - 50} ${W * 0.64} ${sol - 30} L${W * 0.64} ${sol - 60} Q${W * 0.58} ${sol - 80} ${W * 0.5} ${sol - 40} Z`} fill="#f5ecd7" />
       </g>
     ),
-    etoiles: <Silhouette x={W * 0.7} y={sol} h={230} pose="debout" couleur={ombre} f={f} />,
+    etoiles: <path d={`M${interpolate(f % 120, [0, 40], [W * 0.9, W * 0.5], {extrapolateRight: 'clamp'})} ${interpolate(f % 120, [0, 40], [300, 520], {extrapolateRight: 'clamp'})} l 120 -60`} stroke="#ffffff" strokeWidth={4} opacity={f % 120 < 40 ? 0.8 : 0} strokeLinecap="round" />,
   };
 
   const etoiles = moment === 'nuit' || theme === 'etoiles';

@@ -26,6 +26,7 @@
     "web-push": "^4.0.0"
   },
   "devDependencies": {
+    "@tabler/icons": "^3.53.0",
     "@types/react": "^19.3.2",
     "typescript": "^7.0.2"
   },

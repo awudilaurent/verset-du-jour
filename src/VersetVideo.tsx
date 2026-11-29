@@ -9,6 +9,7 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import {Fond} from './Fond';
 import {SceneIllustree} from './Scene';
+import {FilVerset, ideesCles} from './DessinsVerset';
 import {getPalette, Palette} from './palettes';
 import {calculer, decoupe, MARGE_VOIX, Voix} from './timing';
 
@@ -133,7 +134,7 @@ const Verset: React.FC<{props: VersetProps; p: Palette; duree: number; t: Temps}
   );
 };
 
-const Application: React.FC<{texte: string; p: Palette; duree: number}> = ({texte, p, duree}) => {
+const Application: React.FC<{texte: string; p: Palette; duree: number; idees: {nom: string; mot: string}[]}> = ({texte, p, duree, idees}) => {
   const f = useCurrentFrame();
   const o = useFondu(duree, 14, 14);
   const ligne = interpolate(f, [5, 35], [0, 260], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
@@ -149,6 +150,7 @@ const Application: React.FC<{texte: string; p: Palette; duree: number}> = ({text
       }}>
         {texte}
       </div>
+      <FilVerset idees={idees} accent={p.accent} texte={p.texte} duree={duree} y={1210} />
     </AbsoluteFill>
   );
 };
@@ -211,7 +213,7 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
         {voix ? <Sequence from={t.debutMots}><Audio src={staticFile(voix.verset.src)} /></Sequence> : null}
       </Sequence>
       <Sequence from={t.debutApplication} durationInFrames={t.dureeApplication}>
-        <Application texte={props.application} p={p} duree={t.dureeApplication} />
+        <Application texte={props.application} p={p} duree={t.dureeApplication} idees={ideesCles([props.application, props.mot, props.texte])} />
         {voix ? <Sequence from={MARGE_VOIX}><Audio src={staticFile(voix.application.src)} /></Sequence> : null}
       </Sequence>
       <Sequence from={t.debutCta} durationInFrames={t.dureeCta}>
