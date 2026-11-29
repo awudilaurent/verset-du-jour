@@ -3,10 +3,14 @@ import {Composition} from 'remotion';
 import versets from '../data/versets.json';
 import {VersetProps, VersetVideo} from './VersetVideo';
 import {calculer, FPS} from './timing';
+import {BanniereVerset, LogoVerset} from './Marque';
 
 const exemple: VersetProps = {...versets[2], compte: '@versetdujour', musique: null, voix: null};
 
 export const Root: React.FC = () => (
+  <>
+  <Composition id="Logo" component={LogoVerset} width={800} height={800} fps={FPS} durationInFrames={1} />
+  <Composition id="Banniere" component={BanniereVerset} width={2048} height={1152} fps={FPS} durationInFrames={1} />
   <Composition
     id="Verset"
     component={VersetVideo}
@@ -17,4 +21,5 @@ export const Root: React.FC = () => (
     defaultProps={exemple}
     calculateMetadata={({props}) => ({durationInFrames: calculer(props.texte, props.voix).total})}
   />
+  </>
 );

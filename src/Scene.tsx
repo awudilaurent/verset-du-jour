@@ -77,7 +77,7 @@ const Oiseau: React.FC<{x: number; y: number; s: number; f: number; couleur: str
 };
 
 
-const Colombe: React.FC<{x: number; y: number; s: number; f: number}> = ({x, y, s, f}) => {
+export const Colombe: React.FC<{x: number; y: number; s: number; f: number}> = ({x, y, s, f}) => {
   const aile = Math.sin(f / 5);
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
