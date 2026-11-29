@@ -69,7 +69,7 @@ export const etapesDepuisVoix = (voix: string, titre: string): Etape[] => {
 // Moments où chaque étape apparaît : au début de la phrase correspondante (sinon répartis sur la scène)
 export const moments = (n: number, duree: number, piste?: Piste | null) => {
   const segs = piste?.segments ?? [];
-  const limite = (i: number) => 6 + Math.round((i / Math.max(1, n)) * duree * 0.6); // au plus tard : tout est dessiné à 60 % de la scène
+  const limite = (i: number) => 6 + Math.round((i / Math.max(1, n)) * duree * 0.55); // au plus tard : tout est dessiné à un peu plus de la moitié de la scène
   if (segs.length) {
     const fin = piste!.duree;
     return new Array(n).fill(0).map((_, i) => {
@@ -80,10 +80,10 @@ export const moments = (n: number, duree: number, piste?: Piste | null) => {
   return new Array(n).fill(0).map((_, i) => limite(i));
 };
 
-// Récapitulatif : à la fin de la scène, la caméra recule pour montrer tout le tracé d'un coup
+// Récapitulatif bref : dans la dernière seconde de la scène (sans l'allonger), la caméra recule sur tout le tracé
 export const recap = (frame: number, duree: number, t: number[]) => {
-  const debut = Math.max((t[t.length - 1] ?? 0) + 34, duree - 80);
-  return interpolate(frame, [debut, debut + 26], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic)});
+  const debut = Math.max((t[t.length - 1] ?? 0) + 24, duree - 40);
+  return interpolate(frame, [debut, debut + 16], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic)});
 };
 
 // ---------- Le fil ----------

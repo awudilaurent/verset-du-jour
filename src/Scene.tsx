@@ -77,6 +77,21 @@ const Oiseau: React.FC<{x: number; y: number; s: number; f: number; couleur: str
 };
 
 
+const Colombe: React.FC<{x: number; y: number; s: number; f: number}> = ({x, y, s, f}) => {
+  const aile = Math.sin(f / 5);
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={0} cy={0} rx={46} ry={20} fill="#ffffff" />
+      <circle cx={44} cy={-10} r={15} fill="#ffffff" />
+      <path d="M58 -10 l14 4 l-14 4 Z" fill="#f2a65a" />
+      <path d={`M-10 -6 Q-30 ${-70 * aile} -70 ${-60 * aile - 10} Q-30 -10 10 -4 Z`} fill="#f1f5ff" />
+      <path d="M-44 0 L-82 -14 L-78 10 Z" fill="#f1f5ff" />
+      <path d="M50 4 q12 10 26 6" stroke="#7fb069" strokeWidth={4} fill="none" />
+      <ellipse cx={70} cy={10} rx={7} ry={4} fill="#7fb069" />
+    </g>
+  );
+};
+
 const Arbre: React.FC<{x: number; y: number; s: number; couleur: string; f: number; type?: 'rond' | 'acacia' | 'pin'}> = ({x, y, s, couleur, f, type = 'rond'}) => {
   const vent = Math.sin(f / 25) * 2;
   return (
@@ -288,7 +303,10 @@ export const SceneIllustree: React.FC<{texte: string; graine: string; plans?: nu
             <Oiseau key={`o${k}`} x={((f * 2.2 + k * 70) % (W + 300)) - 150} y={horizon - 420 + (k % 3) * 40 + Math.sin(f / 20 + k) * 10} s={0.9 - (k % 3) * 0.15} f={f + k * 5} couleur={ombre} />
           )) : null}
           <g transform={`translate(${camX * 0.5} ${camY * 0.4})`}>{reliefs[relief]}</g>
-          <g transform={`translate(${camX} ${camY * 0.8})`}>{elements[theme]}</g>
+          {/* une colombe qui traverse doucement le bas de l'image (plus d'objets au premier plan) */}
+          <g transform={`translate(${camX} ${camY * 0.8})`}>
+            <Colombe x={interpolate(f, [0, durationInFrames], [W * 0.08, W * 0.92])} y={horizon + 230 + Math.sin(f / 18) * 22} s={1.25} f={f} />
+          </g>
           {couchesMeteo()}
         </svg>
       </AbsoluteFill>
