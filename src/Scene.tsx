@@ -104,7 +104,18 @@ const Arbre: React.FC<{x: number; y: number; s: number; couleur: string; f: numb
 };
 
 // ====================================================================================
-export const SceneIllustree: React.FC<{texte: string; graine: string}> = ({texte, graine}) => {
+// Météo du jour (une ambiance différente chaque jour)
+const METEOS = ['clair', 'brume', 'pluie', 'lucioles', 'petales', 'rayons'] as const;
+
+// Caméra « plan par plan » : chaque partie de la vidéo (question, verset, application, fin) a son cadrage
+type Cadre = {zoom: number; x: number; y: number};
+const CADRES: Cadre[][] = [
+  [{zoom: 1.0, x: 0, y: 0}, {zoom: 1.14, x: 0, y: -60}, {zoom: 1.2, x: -110, y: -90}, {zoom: 1.02, x: 0, y: 40}],
+  [{zoom: 1.12, x: 90, y: -40}, {zoom: 1.0, x: 0, y: 0}, {zoom: 1.18, x: 120, y: -100}, {zoom: 1.06, x: -40, y: 20}],
+  [{zoom: 1.05, x: -80, y: 0}, {zoom: 1.16, x: 60, y: -70}, {zoom: 1.0, x: 0, y: 0}, {zoom: 1.12, x: 0, y: -60}],
+];
+
+export const SceneIllustree: React.FC<{texte: string; graine: string; plans?: number[]}> = ({texte, graine, plans = [0]}) => {
   const frame = useCurrentFrame();
   const {width: W, height: H, durationInFrames} = useVideoConfig();
   const moment: Moment = tirer(`${graine}-moment`, ['aube', 'jour', 'crepuscule', 'nuit'] as Moment[]);
@@ -113,7 +124,38 @@ export const SceneIllustree: React.FC<{texte: string; graine: string}> = ({texte
   const theme = themeDuVerset(texte, graine);
   const horizon = 1340;
   const f = frame;
-  const zoom = interpolate(frame, [0, durationInFrames], [1.0, 1.08]);
+  // Cadrage : on passe d'un cadre à l'autre en ~1 s à chaque changement de partie, avec une lente dérive
+  const cadres = CADRES[Math.floor(random(`${graine}-cadres`) * CADRES.length) % CADRES.length];
+  const k = Math.max(0, plans.filter((p) => p <= frame).length - 1);
+  const avant = cadres[Math.max(0, k - 1) % cadres.length], apres = cadres[k % cadres.length];
+  const tr = k === 0 ? 1 : interpolate(frame, [plans[k], plans[k] + 30], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const lisse = tr * tr * (3 - 2 * tr);
+  const derive = Math.sin(frame / 90) * 0.015;
+  const zoom = avant.zoom + (apres.zoom - avant.zoom) * lisse + derive;
+  const camX = avant.x + (apres.x - avant.x) * lisse;
+  const camY = avant.y + (apres.y - avant.y) * lisse;
+  const meteo = tirer(`${graine}-meteo`, METEOS);
+  const couchesMeteo = () => {
+    if (meteo === 'brume') return [0, 1, 2].map((i) => (
+      <ellipse key={`b${i}`} cx={((frame * (0.6 + i * 0.3) + i * 400) % (W + 800)) - 400} cy={horizon + 40 + i * 70} rx={520} ry={60} fill="#ffffff" opacity={0.1} style={{filter: 'blur(30px)'}} />));
+    if (meteo === 'pluie') return new Array(110).fill(0).map((_, i) => {
+      const x0 = random(`${graine}-px${i}`) * (W + 300);
+      const y = ((random(`${graine}-py${i}`) * H + frame * (28 + (i % 5) * 4)) % (H + 100)) - 100;
+      return <line key={`p${i}`} x1={x0 - y * 0.18} y1={y} x2={x0 - y * 0.18 - 9} y2={y + 46} stroke="#cfe3ff" strokeWidth={2.5} opacity={0.35} />;
+    });
+    if (meteo === 'lucioles') return new Array(40).fill(0).map((_, i) => {
+      const x = random(`${graine}-lx${i}`) * W + Math.sin(frame / 30 + i) * 40;
+      const y = horizon - 120 + random(`${graine}-ly${i}`) * 560 + Math.cos(frame / 25 + i * 2) * 30;
+      const o = 0.3 + 0.7 * Math.abs(Math.sin(frame / 14 + i));
+      return <g key={`l${i}`}><circle cx={x} cy={y} r={14} fill="#fde68a" opacity={o * 0.25} /><circle cx={x} cy={y} r={4} fill="#fef3c7" opacity={o} /></g>;
+    });
+    if (meteo === 'petales') return new Array(32).fill(0).map((_, i) => {
+      const x = ((random(`${graine}-fx${i}`) * W + frame * (1.2 + (i % 4) * 0.5)) % (W + 100)) - 50;
+      const y = ((random(`${graine}-fy${i}`) * H + frame * (2 + (i % 3))) % (H + 100)) - 50;
+      return <ellipse key={`f${i}`} cx={x} cy={y} rx={10} ry={5} fill={i % 2 ? '#fbcfe8' : '#fde68a'} opacity={0.7} transform={`rotate(${frame * 3 + i * 40} ${x} ${y})`} />;
+    });
+    return null;
+  };
   const ombre = m.relief[3];
 
   // Relief en couches (du plus loin au plus proche)
@@ -232,7 +274,7 @@ export const SceneIllustree: React.FC<{texte: string; graine: string}> = ({texte
   const etoiles = moment === 'nuit' || theme === 'etoiles';
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 80%'}}>
+      <AbsoluteFill style={{transform: `scale(${zoom}) translate(${camX * 0.15}px, ${camY * 0.15}px)`, transformOrigin: '50% 75%'}}>
         <AbsoluteFill style={{background: `linear-gradient(180deg, ${m.ciel[0]} 0%, ${m.ciel[1]} 35%, ${m.ciel[2]} 62%, ${m.ciel[3]} 72%)`}} />
         <svg width={W} height={H} style={{position: 'absolute'}}>
           {etoiles ? new Array(90).fill(0).map((_, k) => (
@@ -247,8 +289,8 @@ export const SceneIllustree: React.FC<{texte: string; graine: string}> = ({texte
             {!m.soleil ? <circle r={70} cx={26} cy={-14} fill={m.ciel[2]} /> : null}
           </g>
           {/* rayons */}
-          {m.soleil ? new Array(7).fill(0).map((_, k) => (
-            <path key={`r${k}`} d={`M${W / 2} ${horizon - 160} L${-200 + k * 300 + Math.sin(f / 60 + k) * 30} -100 L${-120 + k * 300 + Math.sin(f / 60 + k) * 30} -100 Z`} fill={m.astre} opacity={0.04} />
+          {m.soleil || meteo === 'rayons' ? new Array(meteo === 'rayons' ? 11 : 7).fill(0).map((_, k) => (
+            <path key={`r${k}`} d={`M${W / 2} ${horizon - 160} L${-200 + k * 300 + Math.sin(f / 60 + k) * 30} -100 L${-120 + k * 300 + Math.sin(f / 60 + k) * 30} -100 Z`} fill={m.astre} opacity={meteo === 'rayons' ? 0.07 : 0.04} />
           )) : null}
           {/* nuages */}
           {new Array(5).fill(0).map((_, k) => {
@@ -262,8 +304,9 @@ export const SceneIllustree: React.FC<{texte: string; graine: string}> = ({texte
           {moment !== 'nuit' && theme !== 'colombe' ? new Array(5).fill(0).map((_, k) => (
             <Oiseau key={`o${k}`} x={((f * 2.2 + k * 70) % (W + 300)) - 150} y={horizon - 420 + (k % 3) * 40 + Math.sin(f / 20 + k) * 10} s={0.9 - (k % 3) * 0.15} f={f + k * 5} couleur={ombre} />
           )) : null}
-          {reliefs[relief]}
-          {elements[theme]}
+          <g transform={`translate(${camX * 0.5} ${camY * 0.4})`}>{reliefs[relief]}</g>
+          <g transform={`translate(${camX} ${camY * 0.8})`}>{elements[theme]}</g>
+          {couchesMeteo()}
         </svg>
       </AbsoluteFill>
       {/* voile sombre en haut pour la lisibilité du texte */}
