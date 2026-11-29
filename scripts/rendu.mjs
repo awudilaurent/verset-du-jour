@@ -90,7 +90,7 @@ for (const i of indices) {
   // Métadonnées pour la publication
   fs.writeFileSync(sortie.replace('.mp4', '.json'), JSON.stringify({
     titre: `${v.question} | ${v.reference} #versetdujour`,
-    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${v.application}\n\nÉcris « Amen » si ce verset te parle 🙏\n\nÉmoji animé : Noto Animated Emoji (Google), licence CC BY 4.0.\n\n${config.hashtags}`,
+    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${v.application}\n\nÉcris « Amen » si ce verset te parle 🙏\n\n${config.hashtags}`,
     fichier: path.basename(sortie),
   }, null, 2));
   console.log(`✔ ${sortie} (fond : ${inputProps.fond}, animation : ${inputProps.animation})`);

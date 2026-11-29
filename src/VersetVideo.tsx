@@ -9,7 +9,6 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import {Fond} from './Fond';
 import {SceneIllustree} from './Scene';
-import {Emoji, NomEmoji} from './Emoji';
 import {getPalette, Palette} from './palettes';
 import {calculer, decoupe, MARGE_VOIX, Voix} from './timing';
 
@@ -154,14 +153,13 @@ const Application: React.FC<{texte: string; p: Palette; duree: number}> = ({text
   );
 };
 
-const Cta: React.FC<{compte: string; p: Palette; duree: number; emoji: NomEmoji}> = ({compte, p, duree, emoji}) => {
+const Cta: React.FC<{compte: string; p: Palette; duree: number}> = ({compte, p, duree}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const o = useFondu(duree, 12, 1);
   const s = spring({frame: f - 8, fps, config: {damping: 10}});
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: 100, opacity: o}}>
-      <div style={{marginBottom: 30}}><Emoji nom={emoji} taille={190} depart={4} /></div>
       <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 92, color: p.texte, textAlign: 'center', lineHeight: 1.2}}>
         Écris <span style={{color: p.accent, fontStyle: 'italic'}}>« Amen »</span>
       </div>
@@ -217,7 +215,7 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
         {voix ? <Sequence from={MARGE_VOIX}><Audio src={staticFile(voix.application.src)} /></Sequence> : null}
       </Sequence>
       <Sequence from={t.debutCta} durationInFrames={t.dureeCta}>
-        <Cta compte={props.compte} p={p} duree={t.dureeCta} emoji={(['prie', 'coeur', 'mains', 'etincelles', 'colombe'] as const)[Math.floor(random(`${graine}-${props.fond}-${props.animation}-cta`) * 5) % 5]} />
+        <Cta compte={props.compte} p={p} duree={t.dureeCta} />
         {voix ? <Sequence from={MARGE_VOIX}><Audio src={staticFile(voix.cta.src)} /></Sequence> : null}
       </Sequence>
     </AbsoluteFill>
