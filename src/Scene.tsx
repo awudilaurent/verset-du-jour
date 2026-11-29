@@ -230,7 +230,7 @@ export const SceneIllustree: React.FC<{texte: string; graine: string; plans?: nu
     ),
     colombe: (
       <g>
-        <Colombe x={interpolate(f, [0, durationInFrames], [W * 0.1, W * 0.9])} y={horizon + 90 + Math.sin(f / 18) * 25} s={1.4} f={f} />
+        <Colombe x={interpolate(f, [0, durationInFrames], [W * 0.1, W * 0.9])} y={horizon + 190 + Math.sin(f / 18) * 20} s={1.4} f={f} />
       </g>
     ),
     chemin: (
