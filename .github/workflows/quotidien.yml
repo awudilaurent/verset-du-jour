@@ -82,3 +82,21 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "Vidéos (dernière : $JOUR)"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" videos
+
+      - name: Notification « Verset prêt »
+        if: ${{ success() }}
+        env:
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+        run: |
+          node scripts/notifier.mjs "🙏 Le Verset du jour est prêt" "La vidéo du jour est fabriquée : regarde-la ou télécharge-la dans l'app." "https://awudilaurent.github.io/studio-videos/#verset"
+
+      - name: Notification en cas de problème
+        if: ${{ failure() }}
+        env:
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+        run: |
+          npm ci --ignore-scripts >/dev/null 2>&1 || true
+          node scripts/notifier.mjs "✖ Problème sur le Verset du jour" "La vidéo de ce matin n'a pas pu être fabriquée. Ouvre l'app pour relancer." "https://awudilaurent.github.io/studio-videos/#verset"
+
