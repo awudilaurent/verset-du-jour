@@ -7,7 +7,7 @@
 import '@fontsource/caveat/700.css';
 import React from 'react';
 import {Easing, interpolate, spring, useCurrentFrame} from 'remotion';
-import {choisirDessin, Dessin, Etape, FilNarratif, moments} from './FilNarratif';
+import {choisirDessin, Dessin, Etape, FilNarratif, moments, recap} from './FilNarratif';
 import {C, CORPS} from './theme';
 import {FPS, Piste} from './timing';
 
@@ -33,8 +33,9 @@ const CarteMentale: React.FC<P> = ({etapes, couleur, duree, piste, titre = ''}) 
   const pos = angles.map((a) => ({x: cx + Math.cos((a * Math.PI) / 180) * R * 1.1, y: cy + Math.sin((a * Math.PI) / 180) * R}));
   const centre = spring({frame, fps: FPS, config: {damping: 12, stiffness: 120}});
   const iconeCentre = choisirDessin(titre, new Set(etapes.map((e) => e.icone)));
+  const r = recap(frame, duree, t);
   return (
-    <div style={{position: 'relative', width: LARGEUR, height: HAUTEUR}}>
+    <div style={{position: 'relative', width: LARGEUR, height: HAUTEUR, transform: `scale(${1 - r * 0.06 + r * 0.02 * Math.sin(frame / 6)})`}}>
       <svg width={LARGEUR} height={HAUTEUR} style={{position: 'absolute', overflow: 'visible'}}>
         {pos.map((p, i) => {
           const pr = interpolate(frame, [t[i] - 16, t[i]], [0, 1], {...clamp, easing: Easing.inOut(Easing.quad)});
@@ -86,11 +87,13 @@ const Frise: React.FC<P> = ({etapes, couleur, duree, piste}) => {
     valeurs.push(v, v);
   });
   const camX = interpolate(frame, cles, valeurs, {...clamp, easing: Easing.inOut(Easing.cubic)});
+  const r = recap(frame, duree, t);
+  const echelleRecap = Math.min(1, (LARGEUR - 40) / (finLigne + 40));
   const avance = interpolate(frame, [0, ...t], [0, ...xs], clamp);
   return (
     <div style={{position: 'relative', width: LARGEUR, height: HAUTEUR, overflow: 'hidden',
       maskImage: 'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)'}}>
-      <div style={{position: 'absolute', inset: 0, transform: `translateX(${camX}px)`}}>
+      <div style={{position: 'absolute', inset: 0, transformOrigin: '0% 50%', transform: `translateX(${camX * (1 - r) + r * 20}px) scale(${1 - r * (1 - echelleRecap)})`}}>
         <svg width={finLigne + 200} height={HAUTEUR} style={{position: 'absolute', overflow: 'visible'}}>
           <line x1={-100} y1={ligneY} x2={finLigne} y2={ligneY} stroke={couleur} strokeOpacity={0.2} strokeWidth={10} strokeLinecap="round" />
           <line x1={-100} y1={ligneY} x2={avance} y2={ligneY} stroke={couleur} strokeWidth={10} strokeLinecap="round" />
@@ -144,7 +147,8 @@ const TableauBlanc: React.FC<P> = ({etapes, couleur, duree, piste}) => {
     return {corps: `M${ax} ${ay} Q${mx} ${my} ${bx} ${by}`, pointe};
   };
   return (
-    <div style={{position: 'relative', width: LARGEUR, height: HAUTEUR, transform: `scale(${0.9 + 0.1 * tableau}) rotate(${(1 - tableau) * -3}deg)`, opacity: tableau}}>
+    <div style={{position: 'relative', width: LARGEUR, height: HAUTEUR, opacity: tableau,
+      transform: `scale(${(0.9 + 0.1 * tableau) * (1 - recap(frame, duree, t) * 0.06)}) rotate(${(1 - tableau) * -3 + recap(frame, duree, t) * 1.5}deg)`}}>
       <div style={{position: 'absolute', inset: 0, borderRadius: 26, background: '#f8f5ec', boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
         backgroundImage: 'linear-gradient(rgba(31,41,55,0.06) 2px, transparent 2px)', backgroundSize: '100% 56px'}} />
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 22, borderRadius: '26px 26px 0 0', background: couleur}} />

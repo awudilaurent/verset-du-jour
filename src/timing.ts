@@ -5,7 +5,7 @@ export const ACCROCHE = 3.5 * FPS;
 export const PAR_MOT = 9; // 0,3 s par mot (sans voix)
 export const PAUSE_VERSET = 3 * FPS; // le verset reste affiché, le mot-clé s'illumine
 export const PAUSE_VERSET_VOIX = 2 * FPS;
-export const APPLICATION = 8.5 * FPS; // assez long pour que les illustrations se dessinent
+export const APPLICATION = 11 * FPS; // assez long pour que les illustrations se dessinent, puis le récapitulatif
 export const CTA = 3.5 * FPS;
 export const MARGE_VOIX = Math.round(0.3 * FPS); // silence avant chaque prise de parole
 
