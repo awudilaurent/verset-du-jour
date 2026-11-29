@@ -15,7 +15,7 @@
   {"nom": "home", "mots": "maison|famille|foyer"},
   {"nom": "users", "mots": "frère|prochain|ami|ensemble|autres|église|quelqu'un"},
   {"nom": "user-heart", "mots": "pardon|réconcili"},
-  {"nom": "message-circle-heart", "mots": "parle|dis|dire|encourag|message|écris"},
+  {"nom": "message-circle-heart", "mots": "parle|dis\b|dire|encourag|message"},
   {"nom": "gift", "mots": "donne|don\b|grâce|cadeau|partage|générosité|bénédiction"},
   {"nom": "cross", "mots": "jésus|christ|croix|sauveur|salut|seigneur"},
   {"nom": "star", "mots": "espérance|espoir|promesse"},

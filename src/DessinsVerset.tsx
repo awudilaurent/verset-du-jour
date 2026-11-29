@@ -26,13 +26,17 @@ export const ideesCles = (textes: string[], max = 3) => {
   const trouvees: {nom: string; mot: string; pos: number; rang: number}[] = [];
   textes.forEach((texte, rang) => {
     for (const [nom, d] of Object.entries(DESSINS)) {
-      const m = new RegExp(`(?<![\\p{L}])(${d.mots})`, 'iu').exec(texte);
+      const m = new RegExp(`(?<![\\p{L}])((?:${d.mots})[\\p{L}'-]*)`, 'iu').exec(texte);
       if (m) trouvees.push({nom, mot: m[1], pos: m.index, rang});
     }
   });
   trouvees.sort((a, b) => a.rang - b.rang || a.pos - b.pos);
   const res: {nom: string; mot: string}[] = [];
-  for (const t of trouvees) if (!res.some((r) => r.nom === t.nom) && res.length < max) res.push(t);
+  const pris = new Set<string>();
+  for (const t of trouvees) {
+    const cle = `${t.rang}-${t.pos}`; // un même mot ne donne qu'un seul dessin
+    if (res.length < max && !res.some((r) => r.nom === t.nom) && !pris.has(cle)) { res.push(t); pris.add(cle); }
+  }
   for (const repli of ['heart', 'sun', 'star']) if (res.length < 2 && !res.some((r) => r.nom === repli)) res.push({nom: repli, mot: ''});
   return res;
 };
