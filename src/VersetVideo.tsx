@@ -8,6 +8,7 @@ import '@fontsource/playfair-display/600-italic.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import {Fond} from './Fond';
+import {SceneIllustree} from './Scene';
 import {getPalette, Palette} from './palettes';
 import {calculer, decoupe, MARGE_VOIX, Voix} from './timing';
 
@@ -194,7 +195,10 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
   const graine = props.reference;
   return (
     <AbsoluteFill>
-      <Fond palette={p} graine={graine} style={props.fond} />
+      {/* Scène illustrée différente chaque jour (paysage + élément lié au verset) ; « fond: classique » garde l'ancien fond */}
+      {props.fond === 'classique'
+        ? <Fond palette={p} graine={graine} style="particules" />
+        : <SceneIllustree texte={`${props.texte} ${props.mot}`} graine={`${props.reference}-${props.fond}-${props.animation}`} />}
       {props.musique ? <Audio src={staticFile(props.musique)} volume={(f) =>
         interpolate(f, [0, 30, t.total - 45, t.total], [0, volumeMusique, volumeMusique, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} /> : null}
       <Sequence durationInFrames={t.dureeAccroche}>
