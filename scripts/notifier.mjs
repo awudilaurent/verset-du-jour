@@ -4,7 +4,8 @@
 // Usage : node scripts/notifier.mjs "Titre" "Texte" [lien]
 import fs from 'node:fs';
 import path from 'node:path';
-import webpush from 'web-push';
+import * as wp from 'web-push';
+const webpush = wp.default ?? wp;
 
 const [titre = 'Studio', texte = '', lien = 'https://awudilaurent.github.io/studio-videos/'] = process.argv.slice(2);
 const {VAPID_PUBLIC, VAPID_PRIVATE} = process.env;
