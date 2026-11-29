@@ -3,7 +3,14 @@ name: Verset du jour
 on:
   schedule:
     - cron: '0 6 * * *' # chaque jour à 6 h UTC (= 6 h à Lomé)
-  workflow_dispatch: {} # bouton "Run workflow" pour lancer à la main
+  workflow_dispatch: # lancé à la main ou depuis l'app
+    inputs:
+      bonus:
+        description: "Un autre verset (vidéo bonus : ne remplace pas celle du jour, jamais publiée)"
+        type: boolean
+        default: false
+
+run-name: ${{ inputs.bonus && 'Autre verset (bonus)' || 'Verset du jour' }}
 
 permissions:
   contents: write # pour enregistrer l'historique (garde le dépôt actif)
@@ -34,9 +41,10 @@ jobs:
           key: voix-${{ hashFiles('config.json') }}
 
       - name: Rendu de la vidéo du jour (avec voix)
-        run: node scripts/rendu.mjs
+        run: node scripts/rendu.mjs ${{ inputs.bonus && '--bonus' || '' }}
 
       - name: Publication YouTube Shorts
+        if: ${{ !inputs.bonus }}
         run: node scripts/publier-youtube.mjs
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -53,6 +61,7 @@ jobs:
       # GitHub désactive les tâches programmées d'un dépôt sans commit depuis 60 jours :
       # on enregistre donc chaque publication dans historique.txt.
       - name: Historique (garde l'automatisation active)
+        if: ${{ !inputs.bonus }}
         run: |
           echo "$(date -u +%F) $(ls out/*.json | xargs -n1 basename)" >> historique.txt
           git config user.name "github-actions[bot]"
@@ -73,10 +82,12 @@ jobs:
           git fetch origin videos --depth=1 2>/dev/null && git --work-tree="$dossier" checkout origin/videos -- . 2>/dev/null || true
           git reset -q
           f=$(ls out/*.mp4 | head -1)
-          cp "$f" "$dossier/$JOUR.mp4"
-          cp "${f%.mp4}.json" "$dossier/$JOUR.json"
+          NOM="$JOUR"; [ "${{ inputs.bonus }}" = "true" ] && NOM="$JOUR-bonus"
+          cp "$f" "$dossier/$NOM.mp4"
+          cp "${f%.mp4}.json" "$dossier/$NOM.json"
           cd "$dossier"
-          ls *.mp4 | sort -r | tail -n +8 | while read v; do rm -f "$v" "${v%.mp4}.json"; done
+          { ls *.mp4 | grep -v -- '-bonus' | sort -r | tail -n +8 | while read v; do rm -f "$v" "${v%.mp4}.json"; done; } || true
+          for v in *-bonus.mp4; do [ -e "$v" ] || continue; [ "$v" = "$JOUR-bonus.mp4" ] || rm -f "$v" "${v%.mp4}.json"; done
           rm -rf .git && git init -q -b videos
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -89,7 +100,11 @@ jobs:
           VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
         run: |
-          node scripts/notifier.mjs "🙏 Le Verset du jour est prêt" "La vidéo du jour est fabriquée : regarde-la ou télécharge-la dans l'app." "https://awudilaurent.github.io/studio-videos/#verset"
+          if [ "${{ inputs.bonus }}" = "true" ]; then
+            node scripts/notifier.mjs "✨ Ton autre verset est prêt" "Une vidéo bonus t'attend dans l'app (non publiée sur YouTube)." "https://awudilaurent.github.io/studio-videos/#verset"
+          else
+            node scripts/notifier.mjs "🙏 Le Verset du jour est prêt" "La vidéo du jour est fabriquée : regarde-la ou télécharge-la dans l'app." "https://awudilaurent.github.io/studio-videos/#verset"
+          fi
 
       - name: Notification en cas de problème
         if: ${{ failure() }}

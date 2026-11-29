@@ -25,6 +25,17 @@ if (args.includes('--tous')) indices = versets.map((_, i) => i);
 else if (args.includes('--jour')) indices = [Number(args[args.indexOf('--jour') + 1]) - 1];
 else indices = [(jourDeLAnnee() - 1) % versets.length];
 
+// --bonus : « un autre verset » (bouton de l'app). Un verset au hasard, d'un autre thème que celui du jour,
+// avec un autre décor et une autre voix. Il ne remplace pas la vidéo du jour et n'est jamais publié.
+const bonus = args.includes('--bonus');
+if (bonus) {
+  const duJour = versets[indices[0]];
+  const autres = versets.map((_, k) => k).filter((k) => k !== indices[0] && versets[k].mot !== duJour.mot && versets[k].palette !== duJour.palette);
+  const choix = autres.length ? autres : versets.map((_, k) => k).filter((k) => k !== indices[0]);
+  indices = [choix[Math.floor(Math.random() * choix.length)]];
+  console.log(`✨ Autre verset : ${versets[indices[0]].reference} (au lieu de ${duJour.reference})`);
+}
+
 // Musique : un fichier différent chaque jour parmi ceux de public/music (facultatif)
 const dossierMusique = path.join(racine, 'public/music');
 const musiques = fs.existsSync(dossierMusique)
@@ -33,7 +44,8 @@ const musiques = fs.existsSync(dossierMusique)
 
 // Rotation quotidienne (voix, fond, animation) : selon la date pour la vidéo du jour, selon le n° sinon
 const modeJour = !args.includes('--tous') && !args.includes('--jour');
-const rang = (i) => (modeJour ? Math.floor(Date.now() / 86400000) : i);
+const decalage = bonus ? 1 + Math.floor(Math.random() * 997) : 0; // bonus : autre décor, autre animation, autre voix
+const rang = (i) => (modeJour ? Math.floor(Date.now() / 86400000) : i) + decalage;
 
 // Voix off (edge-tts ou Piper, gratuites) : générée AVANT l'assemblage, car Remotion copie public/ au moment du bundle
 const voixActive = config.voix?.active !== false && !args.includes('--sans-voix');
@@ -81,7 +93,7 @@ for (const i of indices) {
   };
   const navigateur = process.env.CHROME_PATH || null;
   const composition = await selectComposition({serveUrl, id: 'Verset', inputProps, browserExecutable: navigateur});
-  const sortie = path.join(racine, 'out', `jour-${String(i + 1).padStart(3, '0')}.mp4`);
+  const sortie = path.join(racine, 'out', bonus ? 'bonus.mp4' : `jour-${String(i + 1).padStart(3, '0')}.mp4`);
   await renderMedia({
     composition, serveUrl, codec: 'h264', outputLocation: sortie, inputProps,
     browserExecutable: navigateur,
