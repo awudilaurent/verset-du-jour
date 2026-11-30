@@ -1,8 +1,15 @@
 name: Verset du jour
 
 on:
+  # GitHub retarde souvent les tâches programmées (parfois de plusieurs heures), surtout à l'heure pile.
+  # On prévoit donc plusieurs créneaux, à des minutes peu chargées : le premier qui démarre fabrique
+  # et publie la vidéo, les suivants voient qu'elle est déjà faite et s'arrêtent tout de suite.
   schedule:
-    - cron: '0 6 * * *' # chaque jour à 6 h UTC (= 6 h à Lomé)
+    - cron: '41 5 * * *'  # 5 h 41 à Lomé
+    - cron: '11 6 * * *'  # secours
+    - cron: '43 6 * * *'  # secours
+    - cron: '17 8 * * *'  # secours
+    - cron: '23 11 * * *' # dernier secours
   workflow_dispatch: # lancé à la main ou depuis l'app
     inputs:
       bonus:
@@ -12,11 +19,36 @@ on:
 
 run-name: ${{ inputs.bonus && 'Autre verset (bonus)' || 'Verset du jour' }}
 
+# Une seule fabrication à la fois : si deux créneaux se chevauchent, le second attend la fin du premier,
+# puis voit que la vidéo est déjà faite (pas de double publication).
+concurrency:
+  group: verset-${{ inputs.bonus && 'bonus' || 'jour' }}
+  cancel-in-progress: false
+
 permissions:
   contents: write # pour enregistrer l'historique (garde le dépôt actif)
 
 jobs:
+  # La vidéo du jour est-elle déjà faite ? (seulement pour les créneaux programmés)
+  verif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      fait: ${{ steps.deja.outputs.fait }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: historique.txt
+      - id: deja
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && grep -q "^$(date -u +%F) " historique.txt; then
+            echo "Vidéo du jour déjà fabriquée et publiée : rien à faire."
+            echo "fait=oui" >> "$GITHUB_OUTPUT"
+          fi
+
   video:
+    needs: verif
+    if: ${{ needs.verif.outputs.fait != 'oui' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
