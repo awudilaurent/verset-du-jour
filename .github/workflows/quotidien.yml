@@ -16,6 +16,10 @@ on:
         description: "Un autre verset (vidéo bonus : ne remplace pas celle du jour, jamais publiée)"
         type: boolean
         default: false
+      forcer:
+        description: "Refaire la vidéo du jour même si elle est déjà publiée (sinon on s'arrête)"
+        type: boolean
+        default: false
 
 run-name: ${{ inputs.bonus && 'Autre verset (bonus)' || 'Verset du jour' }}
 
@@ -41,7 +45,8 @@ jobs:
           sparse-checkout: historique.txt
       - id: deja
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && grep -q "^$(date -u +%F) " historique.txt; then
+          # créneau programmé, ou bouton « Lancer la vidéo du jour » de l'app (sans « forcer ») : on ne refait pas une vidéo déjà publiée
+          if [ "${{ inputs.bonus }}" != "true" ] && [ "${{ inputs.forcer }}" != "true" ] && grep -q "^$(date -u +%F) " historique.txt; then
             echo "Vidéo du jour déjà fabriquée et publiée : rien à faire."
             echo "fait=oui" >> "$GITHUB_OUTPUT"
           fi
