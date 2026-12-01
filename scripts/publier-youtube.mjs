@@ -33,5 +33,8 @@ for (const m of metas) {
     },
     media: {body: fs.createReadStream(path.join(dossier, meta.fichier))},
   });
-  console.log(`✔ Publié : https://youtube.com/shorts/${res.data.id}`);
+  meta.youtube = `https://youtube.com/shorts/${res.data.id}`;
+  meta.publication = 'publie';
+  fs.writeFileSync(path.join(dossier, m), JSON.stringify(meta, null, 2)); // le lien apparaît ensuite dans l'app Studio
+  console.log(`✔ Publié : ${meta.youtube}`);
 }
