@@ -2,12 +2,20 @@ name: Verset du jour
 
 on:
   # GitHub retarde énormément les tâches programmées (parfois de 13 à 18 h) et en saute beaucoup.
-  # On tente donc toutes les 2 h, jour et nuit : le premier créneau qui tombe après minuit (heure de Lomé = UTC)
-  # fabrique la vidéo du jour ; si c'est avant 6 h, YouTube la met en ligne à 6 h pile. Les autres s'arrêtent tout de suite.
+  # On tente donc toutes les 2 h, jour et nuit, plus des renforts. Chaque créneau fabrique l'édition de son heure
+  # (heure de Lomé = UTC) si elle n'est pas encore faite, sinon il s'arrête tout de suite :
+  #   0 h – 10 h → matin (verset du jour, en ligne à 6 h)
+  #   11 h – 15 h → midi (exhortation / déclaration / promesse, en ligne à 12 h)
+  #   16 h – 23 h → soir (bénédiction / prière / méditation, en ligne à 20 h)
+  # Une vidéo faite en avance est programmée sur YouTube pour sortir à son heure.
   schedule:
     - cron: '41 */2 * * *' # toutes les 2 h
-    - cron: '11 5 * * *'   # renfort du matin
-    - cron: '17 6 * * *'   # renfort du matin
+    - cron: '11 5 * * *'   # renfort matin
+    - cron: '17 6 * * *'   # renfort matin
+    - cron: '11 11 * * *'  # renfort midi
+    - cron: '43 11 * * *'  # renfort midi
+    - cron: '11 19 * * *'  # renfort soir
+    - cron: '43 19 * * *'  # renfort soir
   workflow_dispatch: # lancé à la main ou depuis l'app
     inputs:
       bonus:
@@ -15,16 +23,21 @@ on:
         type: boolean
         default: false
       forcer:
-        description: "Refaire la vidéo du jour même si elle est déjà publiée (sinon on s'arrête)"
+        description: "Refaire la vidéo même si elle est déjà publiée (sinon on s'arrête)"
         type: boolean
         default: false
+      edition:
+        description: "Édition (auto = selon l'heure)"
+        type: choice
+        options: [auto, matin, midi, soir]
+        default: auto
 
-run-name: ${{ inputs.bonus && 'Autre verset (bonus)' || 'Verset du jour' }}
+run-name: ${{ inputs.bonus && 'Autre verset (bonus)' || format('Verset du jour ({0})', inputs.edition || 'auto') }}
 
 # Une seule fabrication à la fois : si deux créneaux se chevauchent, le second attend la fin du premier,
 # puis voit que la vidéo est déjà faite (pas de double publication).
 concurrency:
-  group: verset-${{ inputs.bonus && 'bonus' || 'jour' }}
+  group: verset-${{ inputs.bonus && 'bonus' || 'edition' }}
   cancel-in-progress: false
 
 permissions:
@@ -37,16 +50,32 @@ jobs:
     timeout-minutes: 3
     outputs:
       fait: ${{ steps.deja.outputs.fait }}
+      edition: ${{ steps.deja.outputs.edition }}
+      cle: ${{ steps.deja.outputs.cle }}
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: historique.txt
       - id: deja
+        env:
+          CHOIX: ${{ inputs.edition || 'auto' }}
         run: |
-          # créneau programmé, ou bouton « Lancer la vidéo du jour » de l'app (sans « forcer ») : on ne refait pas une vidéo déjà publiée
-          if [ "${{ inputs.bonus }}" != "true" ] && [ "${{ inputs.forcer }}" != "true" ] && grep -q "^$(date -u +%F) " historique.txt; then
-            echo "Vidéo du jour déjà fabriquée et publiée : rien à faire."
+          H=$((10#$(date -u +%H)))
+          ED="$CHOIX"
+          [ "${{ inputs.bonus }}" = "true" ] && ED=matin
+          if [ "$ED" = "auto" ]; then
+            if [ $H -lt 11 ]; then ED=matin; elif [ $H -lt 16 ]; then ED=midi; else ED=soir; fi
+          fi
+          JOUR=$(date -u +%F)
+          if [ "$ED" = "matin" ]; then CLE="$JOUR"; else CLE="$JOUR-$ED"; fi
+          echo "edition=$ED" >> "$GITHUB_OUTPUT"
+          echo "cle=$CLE" >> "$GITHUB_OUTPUT"
+          # créneau programmé, ou bouton de l'app (sans « forcer ») : on ne refait pas une vidéo déjà publiée
+          if [ "${{ inputs.bonus }}" != "true" ] && [ "${{ inputs.forcer }}" != "true" ] && grep -q "^$CLE " historique.txt; then
+            echo "Édition $ED ($CLE) déjà fabriquée et publiée : rien à faire."
             echo "fait=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "Édition à fabriquer : $ED ($CLE)"
           fi
 
   video:
@@ -54,6 +83,9 @@ jobs:
     if: ${{ needs.verif.outputs.fait != 'oui' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      EDITION: ${{ needs.verif.outputs.edition }}
+      CLE: ${{ needs.verif.outputs.cle }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -76,7 +108,7 @@ jobs:
           key: voix-${{ hashFiles('config.json') }}
 
       - name: Rendu de la vidéo du jour (avec voix)
-        run: node scripts/rendu.mjs ${{ inputs.bonus && '--bonus' || '' }}
+        run: node scripts/rendu.mjs --edition "$EDITION" ${{ inputs.bonus && '--bonus' || '' }}
 
       - name: Publication YouTube Shorts
         if: ${{ !inputs.bonus }}
@@ -98,11 +130,11 @@ jobs:
       - name: Historique (garde l'automatisation active)
         if: ${{ !inputs.bonus }}
         run: |
-          echo "$(date -u +%F) $(ls out/*.json | xargs -n1 basename)" >> historique.txt
+          echo "$CLE $(ls out/*.json | xargs -n1 basename)" >> historique.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add historique.txt
-          git commit -m "Verset du $(date -u +%F)"
+          git commit -m "Verset : $CLE"
           git push
 
       # Pour l'app Studio : les vidéos des 7 derniers jours, nommées par date, dans la branche « videos »
@@ -117,11 +149,11 @@ jobs:
           git fetch origin videos --depth=1 2>/dev/null && git --work-tree="$dossier" checkout origin/videos -- . 2>/dev/null || true
           git reset -q
           f=$(ls out/*.mp4 | head -1)
-          NOM="$JOUR"; [ "${{ inputs.bonus }}" = "true" ] && NOM="$JOUR-bonus"
+          NOM="$CLE"; [ "${{ inputs.bonus }}" = "true" ] && NOM="$JOUR-bonus"
           cp "$f" "$dossier/$NOM.mp4"
           cp "${f%.mp4}.json" "$dossier/$NOM.json"
           cd "$dossier"
-          { ls *.mp4 | grep -v -- '-bonus' | sort -r | tail -n +8 | while read v; do rm -f "$v" "${v%.mp4}.json"; done; } || true
+          { ls *.mp4 | grep -v -- '-bonus' | sort -r | tail -n +22 | while read v; do rm -f "$v" "${v%.mp4}.json"; done; } || true
           for v in *-bonus.mp4; do [ -e "$v" ] || continue; [ "$v" = "$JOUR-bonus.mp4" ] || rm -f "$v" "${v%.mp4}.json"; done
           rm -rf .git && git init -q -b videos
           git config user.name "github-actions[bot]"
@@ -138,7 +170,16 @@ jobs:
           if [ "${{ inputs.bonus }}" = "true" ]; then
             node scripts/notifier.mjs "✨ Ton autre verset est prêt" "Une vidéo bonus t'attend dans l'app (non publiée sur YouTube)." "https://awudilaurent.github.io/studio-videos/#verset"
           else
-            node scripts/notifier.mjs "🙏 Le Verset du jour est prêt" "La vidéo du jour est fabriquée : regarde-la ou télécharge-la dans l'app." "https://awudilaurent.github.io/studio-videos/#verset"
+            case "$EDITION" in
+              midi) T="☀️ Le message de midi est prêt"; H="12 h" ;;
+              soir) T="🌙 Le message du soir est prêt"; H="20 h" ;;
+              *) T="🙏 Le Verset du jour est prêt"; H="6 h" ;;
+            esac
+            if [ "$(node -p "require('./' + require('fs').readdirSync('out').filter(f => f.endsWith('.json'))[0].replace(/^/, 'out/')).publication || ''")" = "programme" ]; then
+              node scripts/notifier.mjs "$T" "Programmé sur YouTube pour $H. Regarde-le dans l'app." "https://awudilaurent.github.io/studio-videos/#verset"
+            else
+              node scripts/notifier.mjs "$T" "La vidéo est fabriquée : regarde-la ou télécharge-la dans l'app." "https://awudilaurent.github.io/studio-videos/#verset"
+            fi
           fi
 
       - name: Notification en cas de problème
@@ -148,5 +189,5 @@ jobs:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
         run: |
           npm ci --ignore-scripts >/dev/null 2>&1 || true
-          node scripts/notifier.mjs "✖ Problème sur le Verset du jour" "La vidéo de ce matin n'a pas pu être fabriquée. Ouvre l'app pour relancer." "https://awudilaurent.github.io/studio-videos/#verset"
+          node scripts/notifier.mjs "✖ Problème sur le Verset du jour" "La vidéo ($EDITION) n'a pas pu être fabriquée. Ouvre l'app pour relancer." "https://awudilaurent.github.io/studio-videos/#verset"
 

@@ -116,10 +116,11 @@ const CADRES: Cadre[][] = [
   [{zoom: 1.05, x: -80, y: 0}, {zoom: 1.16, x: 60, y: -70}, {zoom: 1.0, x: 0, y: 0}, {zoom: 1.12, x: 0, y: -60}],
 ];
 
-export const SceneIllustree: React.FC<{texte: string; graine: string; plans?: number[]}> = ({texte, graine, plans = [0]}) => {
+export const SceneIllustree: React.FC<{texte: string; graine: string; plans?: number[]; moment?: string}> = ({texte, graine, plans = [0], moment: imposé}) => {
   const frame = useCurrentFrame();
   const {width: W, height: H, durationInFrames} = useVideoConfig();
-  const moment: Moment = tirer(`${graine}-moment`, ['aube', 'jour', 'crepuscule', 'nuit'] as Moment[]);
+  // midi : plein jour ; soir : crépuscule ou nuit ; matin : au hasard
+  const moment: Moment = (imposé && imposé in MOMENTS ? imposé : tirer(`${graine}-moment`, ['aube', 'jour', 'crepuscule', 'nuit'] as Moment[])) as Moment;
   const m = MOMENTS[moment];
   const relief = tirer(`${graine}-relief`, RELIEFS);
   const theme = themeDuVerset(texte, graine);

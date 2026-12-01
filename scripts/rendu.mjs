@@ -4,6 +4,8 @@
 //   node scripts/rendu.mjs --jour 5     → 5e verset du fichier
 //   node scripts/rendu.mjs --tous       → toutes les vidéos
 //   node scripts/rendu.mjs --sans-voix  → sans voix off
+//   node scripts/rendu.mjs --edition midi|soir → édition de midi (exhortation, déclaration, promesse, en alternance)
+//                                                  ou du soir (bénédiction, prière, méditation, en alternance)
 import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 import fs from 'node:fs';
@@ -11,7 +13,26 @@ import path from 'node:path';
 import {creerMoteur, genererVoix} from './voix.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
-const versets = JSON.parse(fs.readFileSync(path.join(racine, 'data/versets.json'), 'utf8'));
+const argsEd = process.argv.slice(2);
+const EDITION = argsEd.includes('--edition') ? argsEd[argsEd.indexOf('--edition') + 1] : 'matin';
+if (!['matin', 'midi', 'soir'].includes(EDITION)) throw new Error(`Édition inconnue : ${EDITION}`);
+const versets = JSON.parse(fs.readFileSync(path.join(racine, 'data', EDITION === 'matin' ? 'versets.json' : `${EDITION}.json`), 'utf8'));
+// Chaque type de contenu : ce qui est dit et écrit autour du verset
+const TYPES = {
+  exhortation: {etiquette: 'COURAGE POUR AUJOURD’HUI', intro: 'Pour cet après-midi.', titre: 'Exhortation', moment: 'jour',
+    cta: "Écris Amen si tu reçois cette parole. Et partage-la à quelqu'un qui a besoin de courage.", ctaSous: 'et partage à quelqu’un qui a besoin de courage'},
+  declaration: {etiquette: 'DÉCLARE AVEC MOI', intro: 'Déclare avec moi, à voix haute.', titre: 'Déclaration', moment: 'jour',
+    cta: "Écris : je le déclare. Et partage à quelqu'un qui doit l'entendre.", ctaMot: 'Je le déclare', ctaSous: 'et partage à quelqu’un qui doit l’entendre'},
+  promesse: {etiquette: 'SA PROMESSE POUR TOI', intro: 'Cette promesse est pour toi.', titre: 'Promesse de Dieu', moment: 'jour',
+    cta: "Écris Amen si tu crois cette promesse. Et partage-la."},
+  benediction: {etiquette: 'BÉNÉDICTION DU SOIR', intro: 'Reçois cette bénédiction.', titre: 'Bénédiction du soir', moment: 'nuit',
+    cta: 'Écris Amen, et bonne nuit dans la paix de Dieu.', ctaSous: 'et bonne nuit dans la paix de Dieu'},
+  priere: {etiquette: 'PRIONS ENSEMBLE', intro: 'Prions ensemble.', titre: 'Prière du soir', moment: 'nuit',
+    cta: 'Écris Amen si tu as prié avec moi. Bonne nuit.', ctaSous: 'si tu as prié avec moi. Bonne nuit'},
+  meditation: {etiquette: 'MÉDITE CE SOIR', intro: 'Pour ce soir.', titre: 'Méditation du soir', moment: 'crepuscule',
+    cta: 'Écris Amen, et repose-toi en paix.', ctaSous: 'et repose-toi en paix'},
+};
+const TYPES_EDITION = {midi: ['exhortation', 'declaration', 'promesse'], soir: ['benediction', 'priere', 'meditation']};
 const config = JSON.parse(fs.readFileSync(path.join(racine, 'config.json'), 'utf8'));
 
 const args = process.argv.slice(2);
@@ -23,7 +44,18 @@ const jourDeLAnnee = () => {
 let indices;
 if (args.includes('--tous')) indices = versets.map((_, i) => i);
 else if (args.includes('--jour')) indices = [Number(args[args.indexOf('--jour') + 1]) - 1];
+else if (EDITION !== 'matin') {
+  // un type différent chaque jour (exhortation, puis déclaration, puis promesse…), et dans ce type, le verset suivant
+  const n = Math.floor(Date.now() / 86400000);
+  const types = TYPES_EDITION[EDITION];
+  const type = types[n % types.length];
+  const duType = versets.map((v, k) => [v, k]).filter(([v]) => v.type === type);
+  indices = [duType[Math.floor(n / types.length) % duType.length][1]];
+  console.log(`🕊  Édition ${EDITION} : ${TYPES[type].titre} — ${versets[indices[0]].reference}`);
+}
 else indices = [(jourDeLAnnee() - 1) % versets.length];
+// textes propres au type (midi, soir) ajoutés au verset
+const enrichir = (v) => (v.type && TYPES[v.type] ? {...v, intro: TYPES[v.type].intro, cta: TYPES[v.type].cta} : v);
 
 // --bonus : « un autre verset » (bouton de l'app). Un verset au hasard, d'un autre thème que celui du jour,
 // avec un autre décor et une autre voix. Il ne remplace pas la vidéo du jour et n'est jamais publié.
@@ -44,7 +76,7 @@ const musiques = fs.existsSync(dossierMusique)
 
 // Rotation quotidienne (voix, fond, animation) : selon la date pour la vidéo du jour, selon le n° sinon
 const modeJour = !args.includes('--tous') && !args.includes('--jour');
-const decalage = bonus ? 1 + Math.floor(Math.random() * 997) : 0; // bonus : autre décor, autre animation, autre voix
+const decalage = bonus ? 1 + Math.floor(Math.random() * 997) : {matin: 0, midi: 1, soir: 2}[EDITION]; // bonus : autre décor, autre animation, autre voix ; midi et soir : décalés
 const rang = (i) => (modeJour ? Math.floor(Date.now() / 86400000) : i) + decalage;
 
 // Voix off (edge-tts ou Piper, gratuites) : générée AVANT l'assemblage, car Remotion copie public/ au moment du bundle
@@ -65,7 +97,7 @@ if (voixActive) {
     const voixDuJour = versets[i].voix ?? listeVoix[rang(i) % listeVoix.length];
     const configDuJour = {...config, voix: {...config.voix, edge: {...config.voix?.edge, voix: voixDuJour}}};
     const moteur = await creerMoteur(configDuJour);
-    voixParIndice[i] = await genererVoix(moteur, versets[i], dossierPublic, cle, configDuJour);
+    voixParIndice[i] = await genererVoix(moteur, enrichir(versets[i]), dossierPublic, cle, configDuJour);
     console.log(`🎙  Voix prête : ${cle} (${moteur.nom() === 'edge' ? voixDuJour : 'Piper, secours'})`);
   }
 }
@@ -83,8 +115,10 @@ fs.mkdirSync(path.join(racine, 'out'), {recursive: true});
 for (const i of indices) {
   const v = versets[i];
   if (!v) throw new Error(`Aucun verset n°${i + 1}`);
+  const ty = TYPES[v.type] ?? {};
   const inputProps = {
     ...v,
+    etiquette: ty.etiquette, ctaMot: ty.ctaMot, ctaSous: ty.ctaSous, moment: ty.moment,
     compte: config.compte,
     musique: musiques.length ? `music/${musiques[i % musiques.length]}` : null,
     voix: voixParIndice[i] ?? null,
@@ -93,7 +127,8 @@ for (const i of indices) {
   };
   const navigateur = process.env.CHROME_PATH || null;
   const composition = await selectComposition({serveUrl, id: 'Verset', inputProps, browserExecutable: navigateur});
-  const sortie = path.join(racine, 'out', bonus ? 'bonus.mp4' : `jour-${String(i + 1).padStart(3, '0')}.mp4`);
+  const prefixe = EDITION === 'matin' ? 'jour' : EDITION;
+  const sortie = path.join(racine, 'out', bonus ? 'bonus.mp4' : `${prefixe}-${String(i + 1).padStart(3, '0')}.mp4`);
   await renderMedia({
     composition, serveUrl, codec: 'h264', outputLocation: sortie, inputProps,
     browserExecutable: navigateur,
@@ -101,9 +136,11 @@ for (const i of indices) {
   });
   // Métadonnées pour la publication
   fs.writeFileSync(sortie.replace('.mp4', '.json'), JSON.stringify({
-    titre: `${v.question} | ${v.reference} #versetdujour`,
-    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${v.application}\n\nÉcris « Amen » si ce verset te parle 🙏\n\n${config.hashtags}`,
+    titre: ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : `${v.question} | ${v.reference} #versetdujour`,
+    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${v.application}\n\n${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏\n\n${config.hashtags}`,
     fichier: path.basename(sortie),
+    edition: EDITION,
+    type: v.type ?? 'verset',
   }, null, 2));
   console.log(`✔ ${sortie} (fond : ${inputProps.fond}, animation : ${inputProps.animation})`);
 }

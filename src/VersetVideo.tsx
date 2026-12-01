@@ -31,6 +31,11 @@ export type VersetProps = {
   fond?: string; // style de fond (voir FONDS dans Fond.tsx)
   animation?: string; // apparition des mots (voir ANIMATIONS)
   narration?: string; // style d'illustration du conseil (fil, carte, frise, tableau), sinon tiré au sort chaque jour
+  // Éditions de midi et du soir (exhortation, déclaration, promesse, bénédiction, prière, méditation)
+  etiquette?: string; // titre de la partie « message » (sinon « POUR AUJOURD'HUI »)
+  ctaMot?: string; // mot à écrire en commentaire (sinon « Amen »)
+  ctaSous?: string; // phrase sous l'appel (sinon « et partage à quelqu'un qui en a besoin »)
+  moment?: string; // ciel imposé : jour, crepuscule, nuit
 };
 
 // Façons de faire apparaître les mots du verset (une par vidéo, en rotation)
@@ -140,7 +145,7 @@ const Verset: React.FC<{props: VersetProps; p: Palette; duree: number; t: Temps}
   );
 };
 
-const Application: React.FC<{texte: string; p: Palette; duree: number; etapes: Etape[]; style: StyleNarration; piste?: Piste | null}> = ({texte, p, duree, etapes, style, piste}) => {
+const Application: React.FC<{texte: string; p: Palette; duree: number; etapes: Etape[]; style: StyleNarration; piste?: Piste | null; etiquette?: string}> = ({texte, p, duree, etapes, style, piste, etiquette}) => {
   const f = useCurrentFrame();
   const o = useFondu(duree, 14, 14);
   const ligne = interpolate(f, [5, 35], [0, 260], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
@@ -148,9 +153,9 @@ const Application: React.FC<{texte: string; p: Palette; duree: number; etapes: E
   return (
     <AbsoluteFill style={{opacity: o}}>
       <div style={{position: 'absolute', top: 250, left: 90, right: 90, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-        <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 8, color: p.accent, marginBottom: 22}}>POUR AUJOURD'HUI</div>
+        <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 8, color: p.accent, marginBottom: 22}}>{etiquette ?? "POUR AUJOURD'HUI"}</div>
         <div style={{width: ligne, height: 3, background: p.accent, marginBottom: 30, borderRadius: 2}} />
-        <div style={{fontFamily: SANS, fontWeight: 500, fontSize: 52, lineHeight: 1.3, color: p.texte, textAlign: 'center',
+        <div style={{fontFamily: SANS, fontWeight: 500, fontSize: texte.length > 90 ? 44 : 52, lineHeight: 1.3, color: p.texte, textAlign: 'center',
           transform: `translateY(${interpolate(f, [0, 20], [25, 0], {extrapolateRight: 'clamp'})}px)`, textShadow: '0 3px 16px rgba(0,0,0,0.6)'}}>
           {texte}
         </div>
@@ -163,21 +168,21 @@ const Application: React.FC<{texte: string; p: Palette; duree: number; etapes: E
   );
 };
 
-const Cta: React.FC<{compte: string; p: Palette; duree: number}> = ({compte, p, duree}) => {
+const Cta: React.FC<{compte: string; p: Palette; duree: number; mot?: string; sous?: string}> = ({compte, p, duree, mot = 'Amen', sous = "et partage à quelqu'un qui en a besoin"}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const o = useFondu(duree, 12, 1);
   const s = spring({frame: f - 8, fps, config: {damping: 10}});
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: 100, opacity: o}}>
-      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 92, color: p.texte, textAlign: 'center', lineHeight: 1.2}}>
-        Écris <span style={{color: p.accent, fontStyle: 'italic'}}>« Amen »</span>
+      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: mot.length > 6 ? 76 : 92, color: p.texte, textAlign: 'center', lineHeight: 1.2}}>
+        Écris <span style={{color: p.accent, fontStyle: 'italic', whiteSpace: 'nowrap'}}>«&nbsp;{mot}&nbsp;»</span>
       </div>
       <div style={{
         fontFamily: SANS, fontSize: 48, color: p.texte, opacity: 0.85, marginTop: 40, textAlign: 'center',
         transform: `scale(${s})`,
       }}>
-        et partage à quelqu'un qui en a besoin
+        {sous}
       </div>
       <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 38, color: p.accent, marginTop: 90, letterSpacing: 2}}>
         {compte}
@@ -210,7 +215,7 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
       {/* Scène illustrée différente chaque jour (paysage + élément lié au verset) ; « fond: classique » garde l'ancien fond */}
       {props.fond === 'classique'
         ? <Fond palette={p} graine={graine} style="particules" />
-        : <SceneIllustree texte={`${props.texte} ${props.mot}`} graine={`${props.reference}-${props.fond}-${props.animation}`} plans={[0, t.debutVerset, t.debutApplication, t.debutCta]} />}
+        : <SceneIllustree texte={`${props.texte} ${props.mot}`} graine={`${props.reference}-${props.fond}-${props.animation}`} plans={[0, t.debutVerset, t.debutApplication, t.debutCta]} moment={props.moment} />}
       {props.musique ? <Audio src={staticFile(props.musique)} volume={(f) =>
         interpolate(f, [0, 30, t.total - 45, t.total], [0, volumeMusique, volumeMusique, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} /> : null}
       <Sequence durationInFrames={t.dureeAccroche}>
@@ -223,13 +228,13 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
         {voix ? <Sequence from={t.debutMots}><Audio src={staticFile(voix.verset.src)} /></Sequence> : null}
       </Sequence>
       <Sequence from={t.debutApplication} durationInFrames={t.dureeApplication}>
-        <Application texte={props.application} p={p} duree={t.dureeApplication} piste={voix?.application}
+        <Application texte={props.application} p={p} duree={t.dureeApplication} piste={voix?.application} etiquette={props.etiquette}
           etapes={etapesVerset(props.question, props.texte, props.application, props.mot)}
           style={(props.narration as StyleNarration | undefined) ?? STYLES_NARRATION[Math.floor(random(`${graine}-${props.fond}-${props.animation}-style`) * STYLES_NARRATION.length) % STYLES_NARRATION.length]} />
         {voix ? <Sequence from={MARGE_VOIX}><Audio src={staticFile(voix.application.src)} /></Sequence> : null}
       </Sequence>
       <Sequence from={t.debutCta} durationInFrames={t.dureeCta}>
-        <Cta compte={props.compte} p={p} duree={t.dureeCta} />
+        <Cta compte={props.compte} p={p} duree={t.dureeCta} mot={props.ctaMot} sous={props.ctaSous} />
         {voix ? <Sequence from={MARGE_VOIX}><Audio src={staticFile(voix.cta.src)} /></Sequence> : null}
       </Sequence>
     </AbsoluteFill>

@@ -16,18 +16,20 @@ auth.setCredentials({refresh_token: YT_REFRESH_TOKEN});
 const youtube = google.youtube({version: 'v3', auth});
 
 const dossier = path.resolve(import.meta.dirname, '..', 'out');
-const metas = fs.readdirSync(dossier).filter((f) => /^jour-\d+\.json$/.test(f));
+const metas = fs.readdirSync(dossier).filter((f) => /^(jour|midi|soir)-\d+\.json$/.test(f));
 
-// Fabriquée tôt (GitHub déclenche parfois la nuit) : on programme la mise en ligne à 6 h (heure de Lomé = UTC)
+// Fabriquée en avance (GitHub déclenche parfois très tôt) : on programme la mise en ligne à l'heure de l'édition
+// (heure de Lomé = UTC) : matin 6 h, midi 12 h, soir 20 h
+const HEURES = {matin: 6, midi: 12, soir: 20};
 const maintenant = new Date();
-const sixHeures = new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), maintenant.getUTCDate(), 6, 0, 0));
-const programmer = sixHeures - maintenant > 10 * 60 * 1000;
-const statut = programmer
-  ? {privacyStatus: 'private', publishAt: sixHeures.toISOString(), selfDeclaredMadeForKids: false}
-  : {privacyStatus: 'public', selfDeclaredMadeForKids: false};
 
 for (const m of metas) {
   const meta = JSON.parse(fs.readFileSync(path.join(dossier, m), 'utf8'));
+  const sixHeures = new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), maintenant.getUTCDate(), HEURES[meta.edition ?? 'matin'] ?? 6, 0, 0));
+  const programmer = sixHeures - maintenant > 10 * 60 * 1000;
+  const statut = programmer
+    ? {privacyStatus: 'private', publishAt: sixHeures.toISOString(), selfDeclaredMadeForKids: false}
+    : {privacyStatus: 'public', selfDeclaredMadeForKids: false};
   const res = await youtube.videos.insert({
     part: ['snippet', 'status'],
     requestBody: {

@@ -237,8 +237,8 @@ export const genererVoix = async (moteur, v, dossierPublic, cle, config) => {
     accroche: v.question,
     reference: referenceParlee(v.reference),
     verset: v.texte,
-    application: `Pour aujourd'hui. ${v.application}`,
-    cta: config.voix?.cta ?? "Écris Amen. Et partage ce verset à quelqu'un qui en a besoin.",
+    application: `${v.intro ?? "Pour aujourd'hui."} ${v.application}`,
+    cta: v.cta ?? config.voix?.cta ?? "Écris Amen. Et partage ce verset à quelqu'un qui en a besoin.",
   };
   const res = {};
   for (const [nom, texte] of Object.entries(textes)) {
