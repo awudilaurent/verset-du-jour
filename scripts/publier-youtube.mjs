@@ -18,6 +18,14 @@ const youtube = google.youtube({version: 'v3', auth});
 const dossier = path.resolve(import.meta.dirname, '..', 'out');
 const metas = fs.readdirSync(dossier).filter((f) => /^jour-\d+\.json$/.test(f));
 
+// Fabriquée tôt (GitHub déclenche parfois la nuit) : on programme la mise en ligne à 6 h (heure de Lomé = UTC)
+const maintenant = new Date();
+const sixHeures = new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), maintenant.getUTCDate(), 6, 0, 0));
+const programmer = sixHeures - maintenant > 10 * 60 * 1000;
+const statut = programmer
+  ? {privacyStatus: 'private', publishAt: sixHeures.toISOString(), selfDeclaredMadeForKids: false}
+  : {privacyStatus: 'public', selfDeclaredMadeForKids: false};
+
 for (const m of metas) {
   const meta = JSON.parse(fs.readFileSync(path.join(dossier, m), 'utf8'));
   const res = await youtube.videos.insert({
@@ -29,12 +37,13 @@ for (const m of metas) {
         categoryId: '22',
         defaultLanguage: 'fr',
       },
-      status: {privacyStatus: 'public', selfDeclaredMadeForKids: false},
+      status: statut,
     },
     media: {body: fs.createReadStream(path.join(dossier, meta.fichier))},
   });
   meta.youtube = `https://youtube.com/shorts/${res.data.id}`;
-  meta.publication = 'publie';
+  meta.publication = programmer ? 'programme' : 'publie';
+  if (programmer) meta.enLigneA = sixHeures.toISOString();
   fs.writeFileSync(path.join(dossier, m), JSON.stringify(meta, null, 2)); // le lien apparaît ensuite dans l'app Studio
-  console.log(`✔ Publié : ${meta.youtube}`);
+  console.log(`✔ ${programmer ? `Programmé pour ${sixHeures.toISOString()}` : 'Publié'} : ${meta.youtube}`);
 }

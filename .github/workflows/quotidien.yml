@@ -1,15 +1,13 @@
 name: Verset du jour
 
 on:
-  # GitHub retarde souvent les tâches programmées (parfois de plusieurs heures), surtout à l'heure pile.
-  # On prévoit donc plusieurs créneaux, à des minutes peu chargées : le premier qui démarre fabrique
-  # et publie la vidéo, les suivants voient qu'elle est déjà faite et s'arrêtent tout de suite.
+  # GitHub retarde énormément les tâches programmées (parfois de 13 à 18 h) et en saute beaucoup.
+  # On tente donc toutes les 2 h, jour et nuit : le premier créneau qui tombe après minuit (heure de Lomé = UTC)
+  # fabrique la vidéo du jour ; si c'est avant 6 h, YouTube la met en ligne à 6 h pile. Les autres s'arrêtent tout de suite.
   schedule:
-    - cron: '41 5 * * *'  # 5 h 41 à Lomé
-    - cron: '11 6 * * *'  # secours
-    - cron: '43 6 * * *'  # secours
-    - cron: '17 8 * * *'  # secours
-    - cron: '23 11 * * *' # dernier secours
+    - cron: '41 */2 * * *' # toutes les 2 h
+    - cron: '11 5 * * *'   # renfort du matin
+    - cron: '17 6 * * *'   # renfort du matin
   workflow_dispatch: # lancé à la main ou depuis l'app
     inputs:
       bonus:
