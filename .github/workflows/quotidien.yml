@@ -125,6 +125,13 @@ jobs:
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      - name: Publication Instagram (Reel)
+        if: ${{ !inputs.bonus }}
+        continue-on-error: true
+        run: node scripts/publier-instagram.mjs 
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
       - name: Vidéo téléchargeable (pour TikTok / Instagram / WhatsApp)
         uses: actions/upload-artifact@v4
         with:
