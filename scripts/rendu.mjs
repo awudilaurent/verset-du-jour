@@ -30,7 +30,7 @@ const TYPES = {
   priere: {etiquette: 'PRIONS ENSEMBLE', intro: 'Prions ensemble.', titre: 'Prière du soir', moment: 'nuit',
     cta: 'Écris Amen si tu as prié avec moi. Bonne nuit.', ctaSous: 'si tu as prié avec moi. Bonne nuit'},
   meditation: {etiquette: 'MÉDITE CE SOIR', intro: 'Pour ce soir.', titre: 'Méditation du soir', moment: 'crepuscule',
-    cta: 'Écris Amen, et repose-toi en paix.', ctaSous: 'et repose-toi en paix'},
+    cta: 'Écris Amen, et que la paix de Dieu garde ton cœur.', ctaSous: 'et que la paix de Dieu garde ton cœur'},
 };
 const TYPES_EDITION = {midi: ['exhortation', 'declaration', 'promesse'], soir: ['benediction', 'priere', 'meditation']};
 const config = JSON.parse(fs.readFileSync(path.join(racine, 'config.json'), 'utf8'));
