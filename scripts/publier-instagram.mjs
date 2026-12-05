@@ -25,7 +25,10 @@ for (const fichierMeta of cibles) {
   if (!meta.fichier || meta.instagram) continue;
   const video = path.join(path.dirname(fichierMeta), meta.fichier);
   if (!fs.existsSync(video)) continue;
+  // Instagram refuse parfois l'envoi sans raison (« Request processing failed ») : jusqu'à 3 essais, avec un nouveau conteneur
+  for (let essai = 1; essai <= 3 && !meta.instagram; essai++) {
   try {
+    if (essai > 1) { console.log(`  ↻ Instagram : nouvel essai (${essai}/3)`); await attendre(30_000); }
     // 1. conteneur Reel (envoi « resumable » : pas besoin d'adresse publique pour la vidéo)
     const legende = `${meta.titre}\n\n${meta.description ?? ''}`.slice(0, 2200);
     const {id, uri} = await graph(`${IG_USER_ID}/media`, {media_type: 'REELS', upload_type: 'resumable', caption: legende, share_to_feed: 'true'});
@@ -50,7 +53,8 @@ for (const fichierMeta of cibles) {
     fs.writeFileSync(fichierMeta, JSON.stringify(meta, null, 2));
     console.log(`✔ Instagram : ${meta.instagram}`);
   } catch (e) {
-    console.warn(`⚠ Instagram : ${path.basename(fichierMeta)} non publié (${e.message})`);
+    console.warn(`⚠ Instagram : ${path.basename(fichierMeta)} non publié, essai ${essai}/3 (${e.message})`);
+  }
   }
 }
 // un échec Instagram ne doit jamais bloquer YouTube : on termine toujours sans erreur
