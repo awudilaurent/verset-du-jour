@@ -13,6 +13,8 @@ export const Root: React.FC = () => (
   <>
   <Composition id="Logo" component={LogoVerset} width={800} height={800} fps={FPS} durationInFrames={1} />
   <Composition id="Banniere" component={BanniereVerset} width={2048} height={1152} fps={FPS} durationInFrames={1} />
+  <Composition id="CarteImage" component={CarteVideo} width={1080} height={1350} fps={FPS} durationInFrames={DUREE_CARTE}
+    defaultProps={{...cartes[0], compte: '@versetdujourtg', musique: null}} />
   <Composition id="Carte" component={CarteVideo} width={1080} height={1920} fps={FPS} durationInFrames={DUREE_CARTE}
     defaultProps={{...cartes[0], compte: '@versetdujourtg', musique: null}} />
   <Composition

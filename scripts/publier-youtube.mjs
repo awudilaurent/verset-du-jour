@@ -27,6 +27,14 @@ for (const m of metas) {
   const meta = JSON.parse(fs.readFileSync(path.join(dossier, m), 'utf8'));
   const sixHeures = new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), maintenant.getUTCDate(), HEURES[meta.edition ?? 'matin'] ?? 6, 0, 0));
   const programmer = sixHeures - maintenant > 10 * 60 * 1000;
+  // jour « image » : YouTube ne publie pas d'image ; on note l'heure prévue pour que Facebook programme la photo
+  if (meta.format === 'image') {
+    if (programmer) meta.enLigneA = sixHeures.toISOString();
+    meta.publication = 'image';
+    fs.writeFileSync(path.join(dossier, m), JSON.stringify(meta, null, 2));
+    console.log('Image du jour : pas de YouTube (Facebook et Instagram uniquement).');
+    continue;
+  }
   const statut = programmer
     ? {privacyStatus: 'private', publishAt: sixHeures.toISOString(), selfDeclaredMadeForKids: false}
     : {privacyStatus: 'public', selfDeclaredMadeForKids: false};

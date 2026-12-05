@@ -7,7 +7,7 @@
 //   node scripts/rendu.mjs --edition midi|soir → édition de midi (exhortation, déclaration, promesse, en alternance)
 //                                                  ou du soir (bénédiction, prière, méditation, en alternance)
 import {bundle} from '@remotion/bundler';
-import {renderMedia, selectComposition} from '@remotion/renderer';
+import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
 import fs from 'node:fs';
 import path from 'node:path';
 import {creerMoteur, genererVoix} from './voix.mjs';
@@ -88,7 +88,10 @@ const rang = (i) => (modeJour ? Math.floor(Date.now() / 86400000) : i) + decalag
 // Voix off (edge-tts ou Piper, gratuites) : générée AVANT l'assemblage, car Remotion copie public/ au moment du bundle
 // la carte du jour n'a pas de voix : une musique douce créée par le code (aucun droit d'auteur)
 const CARTE = EDITION === 'carte';
-if (CARTE) genererMusique('doux', 10.6, `${new Date().toISOString().slice(0, 10)}-carte`, path.join(racine, 'public', 'musique', 'carte.wav'));
+// un jour sur deux, la carte est une IMAGE fixe (Facebook, Instagram, TikTok) ; en alternance avec l'info choc de Tech en 60
+const formatImpose = args.includes('--format') ? args[args.indexOf('--format') + 1] : null;
+const IMAGE = CARTE && (formatImpose ? formatImpose === 'image' : Math.floor(Date.now() / 86400000) % 2 === 0);
+if (CARTE && !IMAGE) genererMusique('doux', 10.6, `${new Date().toISOString().slice(0, 10)}-carte`, path.join(racine, 'public', 'musique', 'carte.wav'));
 const voixActive = !CARTE && config.voix?.active !== false && !args.includes('--sans-voix');
 const voixParIndice = {};
 if (voixActive) {
@@ -125,7 +128,7 @@ for (const i of indices) {
   const v = versets[i];
   if (!v) throw new Error(`Aucun verset n°${i + 1}`);
   const ty = TYPES[v.type] ?? {};
-  const inputProps = CARTE ? {...v, compte: config.compte, musique: 'musique/carte.wav'} : {
+  const inputProps = CARTE ? {...v, compte: config.compte, musique: IMAGE ? null : 'musique/carte.wav'} : {
     ...v,
     etiquette: ty.etiquette, ctaMot: ty.ctaMot, ctaSous: ty.ctaSous, moment: ty.moment,
     compte: config.compte,
@@ -135,20 +138,25 @@ for (const i of indices) {
     animation: v.animation ?? ANIMATIONS[rang(i) % ANIMATIONS.length],
   };
   const navigateur = process.env.CHROME_PATH || null;
-  const composition = await selectComposition({serveUrl, id: CARTE ? 'Carte' : 'Verset', inputProps, browserExecutable: navigateur});
+  const composition = await selectComposition({serveUrl, id: IMAGE ? 'CarteImage' : CARTE ? 'Carte' : 'Verset', inputProps, browserExecutable: navigateur});
   const prefixe = EDITION === 'matin' ? 'jour' : EDITION;
-  const sortie = path.join(racine, 'out', bonus ? 'bonus.mp4' : `${prefixe}-${String(i + 1).padStart(3, '0')}.mp4`);
-  await renderMedia({
-    composition, serveUrl, codec: 'h264', outputLocation: sortie, inputProps,
-    browserExecutable: navigateur,
-    x264Preset: 'veryfast',
-  });
+  const sortie = path.join(racine, 'out', bonus ? 'bonus.mp4' : `${prefixe}-${String(i + 1).padStart(3, '0')}.${IMAGE ? 'jpg' : 'mp4'}`);
+  if (IMAGE) {
+    await renderStill({composition, serveUrl, output: sortie, frame: 290, inputProps, browserExecutable: navigateur, imageFormat: 'jpeg', jpegQuality: 92});
+  } else {
+    await renderMedia({
+      composition, serveUrl, codec: 'h264', outputLocation: sortie, inputProps,
+      browserExecutable: navigateur,
+      x264Preset: 'veryfast',
+    });
+  }
   // Métadonnées pour la publication
-  fs.writeFileSync(sortie.replace('.mp4', '.json'), JSON.stringify({
+  fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify({
     titre: CARTE ? `${v.meditation.split(/[.?!]/)[0]} | ${v.reference}` : ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : `${v.question} | ${v.reference} #versetdujour`,
     description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏\n\n${config.hashtags}`,
     fichier: path.basename(sortie),
     edition: EDITION,
+    ...(IMAGE ? {format: 'image'} : {}),
     type: v.type ?? 'verset',
   }, null, 2));
   console.log(`✔ ${sortie}${CARTE ? ' (carte du jour)' : ` (fond : ${inputProps.fond}, animation : ${inputProps.animation})`}`);

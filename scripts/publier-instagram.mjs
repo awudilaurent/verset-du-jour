@@ -25,6 +25,27 @@ for (const fichierMeta of cibles) {
   if (!meta.fichier || meta.instagram) continue;
   const video = path.join(path.dirname(fichierMeta), meta.fichier);
   if (!fs.existsSync(video)) continue;
+  if (meta.format === 'image') {
+    // jour « image » : publication photo, à partir de l'adresse de l'image déjà envoyée sur Facebook
+    if (!meta.imageUrl) { console.warn('⚠ Instagram : pas d’adresse d’image (la publication Facebook a échoué ?) : image non publiée'); continue; }
+    try {
+      const {id} = await graph(`${IG_USER_ID}/media`, {image_url: meta.imageUrl, caption: `${meta.titre}\n\n${meta.description ?? ''}`.slice(0, 2200)});
+      for (let k = 0; k < 12; k++) {
+        const st = (await graph(`${id}?fields=status_code`)).status_code;
+        if (st === 'FINISHED') break;
+        if (st === 'ERROR') throw new Error('traitement Instagram : ERROR');
+        await attendre(5_000);
+      }
+      const pub = await graph(`${IG_USER_ID}/media_publish`, {creation_id: id});
+      const lien = await graph(`${pub.id}?fields=permalink`).catch(() => ({}));
+      meta.instagram = lien.permalink ?? `https://www.instagram.com/p/${pub.id}`;
+      fs.writeFileSync(fichierMeta, JSON.stringify(meta, null, 2));
+      console.log(`✔ Instagram (image) : ${meta.instagram}`);
+    } catch (e) {
+      console.warn(`⚠ Instagram : image non publiée (${e.message})`);
+    }
+    continue;
+  }
   // Instagram refuse parfois l'envoi sans raison (« Request processing failed ») : jusqu'à 3 essais, avec un nouveau conteneur
   for (let essai = 1; essai <= 3 && !meta.instagram; essai++) {
   try {

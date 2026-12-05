@@ -25,6 +25,31 @@ for (const fichierMeta of cibles) {
   if (!meta.fichier || meta.facebook) continue;
   const video = path.join(path.dirname(fichierMeta), meta.fichier);
   if (!fs.existsSync(video)) continue;
+  const quandImage = meta.enLigneA ? Math.floor(new Date(meta.enLigneA).getTime() / 1000) : 0;
+  if (meta.format === 'image') {
+    // jour « image » : une publication photo (programmée à l'heure prévue si elle est fabriquée en avance)
+    try {
+      const programme = quandImage - Date.now() / 1000 > 15 * 60;
+      const form = new FormData();
+      form.append('source', new Blob([fs.readFileSync(video)], {type: 'image/jpeg'}), meta.fichier);
+      form.append('caption', `${meta.titre}\n\n${meta.description ?? ''}`.slice(0, 2200));
+      form.append('access_token', FB_PAGE_TOKEN);
+      if (programme) { form.append('published', 'false'); form.append('scheduled_publish_time', String(quandImage)); }
+      const r = await fetch(`https://graph.facebook.com/${V}/${FB_PAGE_ID}/photos`, {method: 'POST', body: form});
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error(j.error?.message ?? `Erreur ${r.status}`);
+      // adresse publique de l'image chez Facebook : Instagram en a besoin pour publier la même image
+      const infos = await (await fetch(`https://graph.facebook.com/${V}/${j.id}?fields=images&access_token=${FB_PAGE_TOKEN}`)).json();
+      meta.imageUrl = infos.images?.[0]?.source;
+      meta.facebook = j.post_id ? `https://www.facebook.com/${j.post_id}` : `https://www.facebook.com/photo/?fbid=${j.id}`;
+      fs.writeFileSync(fichierMeta, JSON.stringify(meta, null, 2));
+      console.log(`✔ Facebook (photo${programme ? `, programmée pour ${meta.enLigneA}` : ''}) : ${meta.facebook}`);
+    } catch (e) {
+      erreurs++;
+      console.warn(`⚠ Facebook : ${path.basename(fichierMeta)} non publié (${e.message})`);
+    }
+    continue;
+  }
   try {
     // 1. ouverture de l'envoi
     const {video_id: id, upload_url: adresse} = await api(`${FB_PAGE_ID}/video_reels`, {upload_phase: 'start'});
