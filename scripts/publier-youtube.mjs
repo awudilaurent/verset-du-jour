@@ -16,11 +16,11 @@ auth.setCredentials({refresh_token: YT_REFRESH_TOKEN});
 const youtube = google.youtube({version: 'v3', auth});
 
 const dossier = path.resolve(import.meta.dirname, '..', 'out');
-const metas = fs.readdirSync(dossier).filter((f) => /^(jour|midi|soir)-\d+\.json$/.test(f));
+const metas = fs.readdirSync(dossier).filter((f) => /^(jour|midi|soir|carte)-\d+\.json$/.test(f));
 
 // Fabriquée en avance (GitHub déclenche parfois très tôt) : on programme la mise en ligne à l'heure de l'édition
 // (heure de Lomé = UTC) : matin 6 h, midi 12 h, soir 20 h
-const HEURES = {matin: 6, midi: 12, soir: 20};
+const HEURES = {matin: 6, midi: 12, carte: 15, soir: 20};
 const maintenant = new Date();
 
 for (const m of metas) {

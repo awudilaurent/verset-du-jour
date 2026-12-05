@@ -11,11 +11,12 @@ import {renderMedia, selectComposition} from '@remotion/renderer';
 import fs from 'node:fs';
 import path from 'node:path';
 import {creerMoteur, genererVoix} from './voix.mjs';
+import {genererMusique} from './musique.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
 const argsEd = process.argv.slice(2);
 const EDITION = argsEd.includes('--edition') ? argsEd[argsEd.indexOf('--edition') + 1] : 'matin';
-if (!['matin', 'midi', 'soir'].includes(EDITION)) throw new Error(`Édition inconnue : ${EDITION}`);
+if (!['matin', 'midi', 'soir', 'carte'].includes(EDITION)) throw new Error(`Édition inconnue : ${EDITION}`);
 const versets = JSON.parse(fs.readFileSync(path.join(racine, 'data', EDITION === 'matin' ? 'versets.json' : `${EDITION}.json`), 'utf8'));
 // Chaque type de contenu : ce qui est dit et écrit autour du verset
 const TYPES = {
@@ -44,6 +45,11 @@ const jourDeLAnnee = () => {
 let indices;
 if (args.includes('--tous')) indices = versets.map((_, i) => i);
 else if (args.includes('--jour')) indices = [Number(args[args.indexOf('--jour') + 1]) - 1];
+else if (EDITION === 'carte') {
+  // « La carte du jour » : un verset à part (data/carte.json), le suivant chaque jour
+  indices = [Math.floor(Date.now() / 86400000) % versets.length];
+  console.log(`🕊  Carte du jour : ${versets[indices[0]].reference}`);
+}
 else if (EDITION !== 'matin') {
   // un type différent chaque jour (exhortation, puis déclaration, puis promesse…), et dans ce type, le verset suivant
   const n = Math.floor(Date.now() / 86400000);
@@ -80,7 +86,10 @@ const decalage = bonus ? 1 + Math.floor(Math.random() * 997) : {matin: 0, midi: 
 const rang = (i) => (modeJour ? Math.floor(Date.now() / 86400000) : i) + decalage;
 
 // Voix off (edge-tts ou Piper, gratuites) : générée AVANT l'assemblage, car Remotion copie public/ au moment du bundle
-const voixActive = config.voix?.active !== false && !args.includes('--sans-voix');
+// la carte du jour n'a pas de voix : une musique douce créée par le code (aucun droit d'auteur)
+const CARTE = EDITION === 'carte';
+if (CARTE) genererMusique('doux', 10.6, `${new Date().toISOString().slice(0, 10)}-carte`, path.join(racine, 'public', 'musique', 'carte.wav'));
+const voixActive = !CARTE && config.voix?.active !== false && !args.includes('--sans-voix');
 const voixParIndice = {};
 if (voixActive) {
   // Plusieurs voix possibles dans config.json (edge.voix = liste) : elles alternent selon le jour.
@@ -116,7 +125,7 @@ for (const i of indices) {
   const v = versets[i];
   if (!v) throw new Error(`Aucun verset n°${i + 1}`);
   const ty = TYPES[v.type] ?? {};
-  const inputProps = {
+  const inputProps = CARTE ? {...v, compte: config.compte, musique: 'musique/carte.wav'} : {
     ...v,
     etiquette: ty.etiquette, ctaMot: ty.ctaMot, ctaSous: ty.ctaSous, moment: ty.moment,
     compte: config.compte,
@@ -126,7 +135,7 @@ for (const i of indices) {
     animation: v.animation ?? ANIMATIONS[rang(i) % ANIMATIONS.length],
   };
   const navigateur = process.env.CHROME_PATH || null;
-  const composition = await selectComposition({serveUrl, id: 'Verset', inputProps, browserExecutable: navigateur});
+  const composition = await selectComposition({serveUrl, id: CARTE ? 'Carte' : 'Verset', inputProps, browserExecutable: navigateur});
   const prefixe = EDITION === 'matin' ? 'jour' : EDITION;
   const sortie = path.join(racine, 'out', bonus ? 'bonus.mp4' : `${prefixe}-${String(i + 1).padStart(3, '0')}.mp4`);
   await renderMedia({
@@ -136,11 +145,11 @@ for (const i of indices) {
   });
   // Métadonnées pour la publication
   fs.writeFileSync(sortie.replace('.mp4', '.json'), JSON.stringify({
-    titre: ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : `${v.question} | ${v.reference} #versetdujour`,
-    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${v.application}\n\n${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏\n\n${config.hashtags}`,
+    titre: CARTE ? `${v.meditation.split(/[.?!]/)[0]} | ${v.reference}` : ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : `${v.question} | ${v.reference} #versetdujour`,
+    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏\n\n${config.hashtags}`,
     fichier: path.basename(sortie),
     edition: EDITION,
     type: v.type ?? 'verset',
   }, null, 2));
-  console.log(`✔ ${sortie} (fond : ${inputProps.fond}, animation : ${inputProps.animation})`);
+  console.log(`✔ ${sortie}${CARTE ? ' (carte du jour)' : ` (fond : ${inputProps.fond}, animation : ${inputProps.animation})`}`);
 }
