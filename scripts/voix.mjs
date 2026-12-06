@@ -178,7 +178,73 @@ export const creerMoteur = async (config) => {
     fs.rmSync(`${base}.wav`, {force: true});
     return adoucir(rogner(ech));
   };
-  return {phrase, nom: () => moteur};
+  const m = {phrase, nom: () => (gem ? `Gemini ${gem.voix}` : moteur), texteEntier: null};
+
+  // Voix Gemini (ESSAI, seulement si config.voix.gemini est donné) : une seule demande par scène pour ménager le quota gratuit.
+  // En cas de refus (quota, panne), on revient à la voix habituelle pour le reste de la vidéo.
+  let gem = c.gemini && process.env.GEMINI_API_KEY ? {voix: 'Kore', style: 'Lis ce texte en français, d’une voix naturelle et vivante', ...c.gemini} : null;
+  if (c.gemini && !gem) console.warn('⚠ Voix Gemini demandée mais pas de clé GEMINI_API_KEY : voix habituelle.');
+  const API = 'https://generativelanguage.googleapis.com/v1beta';
+  const entetes = {'x-goog-api-key': process.env.GEMINI_API_KEY ?? '', 'Content-Type': 'application/json'};
+  let modeles = null;
+  const listeModeles = async () => {
+    if (modeles) return modeles;
+    const j = await (await fetch(`${API}/models?pageSize=200`, {headers: entetes})).json();
+    const tts = (j.models ?? []).map((x) => x.name.replace('models/', '')).filter((x) => /tts/.test(x));
+    modeles = [...new Set([...(gem.modeles ?? []), ...tts.filter((x) => /flash/.test(x)), ...tts])];
+    if (!modeles.length) throw new Error(j.error?.message ?? 'aucun modèle de voix Gemini');
+    console.log(`🗣  Voix Gemini : ${gem.voix} (modèles : ${modeles.join(', ')})`);
+    return modeles;
+  };
+  const demandeGemini = async (modele, texte) => {
+    for (let essai = 1; ; essai++) {
+      const r = await fetch(`${API}/models/${modele}:generateContent`, {method: 'POST', headers: entetes, signal: AbortSignal.timeout(120000),
+        body: JSON.stringify({contents: [{parts: [{text: `${gem.style} : ${texte}`}]}],
+          generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: gem.voix}}}}})});
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) {
+        const part = j.candidates?.[0]?.content?.parts?.find((x) => x.inlineData?.data);
+        if (!part) throw new Error('réponse sans audio');
+        const taux = Number(/rate=(\d+)/.exec(part.inlineData.mimeType ?? '')?.[1] ?? TAUX);
+        const b = Buffer.from(part.inlineData.data, 'base64');
+        let ech = new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.length & ~1)));
+        if (taux !== TAUX) {
+          const f = path.join(tmp, `g${n++}.wav`);
+          const h = Buffer.alloc(44);
+          h.write('RIFF', 0); h.writeUInt32LE(36 + ech.length * 2, 4); h.write('WAVE', 8); h.write('fmt ', 12); h.writeUInt32LE(16, 16);
+          h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(taux, 24); h.writeUInt32LE(taux * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+          h.write('data', 36); h.writeUInt32LE(ech.length * 2, 40);
+          fs.writeFileSync(f, Buffer.concat([h, Buffer.from(ech.buffer)]));
+          ech = versPcm(f); fs.rmSync(f, {force: true});
+        }
+        return ech;
+      }
+      const attente = Number(/(\d+)s/.exec(JSON.stringify(j.error?.details ?? []))?.[1] ?? 20);
+      if ((r.status === 429 || r.status >= 500) && essai < 3 && attente <= 65) {
+        console.log(`  (voix Gemini occupée, nouvel essai dans ${attente} s)`);
+        await new Promise((ok) => setTimeout(ok, attente * 1000));
+        continue;
+      }
+      throw new Error(`Gemini ${r.status} : ${(j.error?.message ?? '').slice(0, 120)}`);
+    }
+  };
+  if (gem) m.texteEntier = async (texteEcrit) => {
+    const texte = prononcer(texteEcrit);
+    try {
+      for (const modele of await listeModeles()) {
+        try { return adoucir(rogner(await demandeGemini(modele, texte))); } catch (e) {
+          if (!/ 404 | 400 /.test(` ${e.message.split(':')[0].split(' ')[1]} `)) throw e;
+          console.log(`  (${modele} indisponible → modèle suivant)`);
+        }
+      }
+      throw new Error('aucun modèle de voix Gemini n’a répondu');
+    } catch (e) {
+      console.warn(`⚠ Voix Gemini indisponible (${e.message}) : voix habituelle pour la suite.`);
+      gem = null; m.texteEntier = null;
+      return null;
+    }
+  };
+  return m;
 };
 
 // ---------- Découpage et pauses ----------
@@ -206,6 +272,16 @@ const piste = async (moteur, texte, fichier, pauses, perso = {}) => {
   if (perso.remplace) ajouterClip(perso.remplace, 0);
   if (perso.avant) ajouterClip(perso.avant, 0);
   if (perso.avant && morceaux.length) { const s = new Int16Array(Math.round(0.35 * TAUX)); blocs.push(s); t += s.length; }
+  if (morceaux.length && moteur.texteEntier) {
+    const ech = await moteur.texteEntier(morceaux.join(' '));
+    if (ech) {
+      const total = morceaux.reduce((a, x) => a + x.length, 0);
+      let d = t;
+      for (const x of morceaux) { const l = (ech.length * x.length) / total; segments.push({texte: x, debut: d / TAUX, fin: (d + l) / TAUX}); d += l; }
+      blocs.push(ech); t += ech.length;
+      morceaux.length = 0;
+    }
+  }
   for (let i = 0; i < morceaux.length; i++) {
     const ech = await moteur.phrase(morceaux[i]);
     segments.push({texte: morceaux[i], debut: t / TAUX, fin: (t + ech.length) / TAUX});
