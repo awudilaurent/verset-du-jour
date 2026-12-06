@@ -16,7 +16,7 @@ import {genererMusique} from './musique.mjs';
 const racine = path.resolve(import.meta.dirname, '..');
 const argsEd = process.argv.slice(2);
 const EDITION = argsEd.includes('--edition') ? argsEd[argsEd.indexOf('--edition') + 1] : 'matin';
-if (!['matin', 'midi', 'soir', 'carte'].includes(EDITION)) throw new Error(`Édition inconnue : ${EDITION}`);
+if (!['matin', 'midi', 'soir', 'carte', 'serie'].includes(EDITION)) throw new Error(`Édition inconnue : ${EDITION}`);
 const versets = JSON.parse(fs.readFileSync(path.join(racine, 'data', EDITION === 'matin' ? 'versets.json' : `${EDITION}.json`), 'utf8'));
 // Chaque type de contenu : ce qui est dit et écrit autour du verset
 const TYPES = {
@@ -42,9 +42,28 @@ const jourDeLAnnee = () => {
   return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
 };
 
+// « La série » (data/serie.json) : le mercredi à la place de la carte du jour, et le samedi et le dimanche à 9 h en plus.
+// Des séries de 6 versets sur un thème (Paix, Courage…) ; chaque jour de série prend le verset suivant.
+const JOURS_SERIE = [0, 3, 6]; // dimanche, mercredi, samedi (jour UTC = heure de Lomé)
+const rangSerie = (quand = new Date()) => {
+  let r = 0;
+  const aujourdhui = Date.UTC(quand.getUTCFullYear(), quand.getUTCMonth(), quand.getUTCDate());
+  for (let d = Date.UTC(2026, 11, 7); d < aujourdhui; d += 86400000) if (JOURS_SERIE.includes(new Date(d).getUTCDay())) r++;
+  return r; // nombre de jours de série déjà passés avant aujourd'hui
+};
+let serieDuJour = null;
 let indices;
 if (args.includes('--tous')) indices = versets.map((_, i) => i);
 else if (args.includes('--jour')) indices = [Number(args[args.indexOf('--jour') + 1]) - 1];
+else if (EDITION === 'serie') {
+  const r = rangSerie();
+  indices = [r % versets.length];
+  const v = versets[indices[0]];
+  const total = versets.filter((x) => x.serie === v.serie).length;
+  const rang = versets.slice(0, indices[0] + 1).filter((x) => x.serie === v.serie).length;
+  serieDuJour = {nom: v.serie, rang, total};
+  console.log(`📖 Série « ${v.serie} » ${rang}/${total} : ${v.reference}`);
+}
 else if (EDITION === 'carte') {
   // « La carte du jour » : un verset à part (data/carte.json), le suivant chaque jour
   indices = [Math.floor(Date.now() / 86400000) % versets.length];
@@ -82,7 +101,7 @@ const musiques = fs.existsSync(dossierMusique)
 
 // Rotation quotidienne (voix, fond, animation) : selon la date pour la vidéo du jour, selon le n° sinon
 const modeJour = !args.includes('--tous') && !args.includes('--jour');
-const decalage = bonus ? 1 + Math.floor(Math.random() * 997) : {matin: 0, midi: 1, soir: 2}[EDITION]; // bonus : autre décor, autre animation, autre voix ; midi et soir : décalés
+const decalage = bonus ? 1 + Math.floor(Math.random() * 997) : {matin: 0, midi: 1, soir: 2, serie: 3}[EDITION]; // bonus : autre décor, autre animation, autre voix ; midi et soir : décalés
 const rang = (i) => (modeJour ? Math.floor(Date.now() / 86400000) : i) + decalage;
 
 // Voix off (edge-tts ou Piper, gratuites) : générée AVANT l'assemblage, car Remotion copie public/ au moment du bundle
@@ -130,7 +149,7 @@ for (const i of indices) {
   const ty = TYPES[v.type] ?? {};
   const inputProps = CARTE ? {...v, compte: config.compte, musique: IMAGE ? null : 'musique/carte.wav'} : {
     ...v,
-    etiquette: ty.etiquette, ctaMot: ty.ctaMot, ctaSous: ty.ctaSous, moment: ty.moment,
+    etiquette: ty.etiquette ?? (serieDuJour ? `SÉRIE « ${serieDuJour.nom.toUpperCase()} » · ${serieDuJour.rang}/${serieDuJour.total}` : undefined), ctaMot: ty.ctaMot, ctaSous: ty.ctaSous, moment: ty.moment,
     compte: config.compte,
     musique: musiques.length ? `music/${musiques[i % musiques.length]}` : null,
     voix: voixParIndice[i] ?? null,
@@ -152,7 +171,7 @@ for (const i of indices) {
   }
   // Métadonnées pour la publication
   fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify({
-    titre: CARTE ? `${v.meditation.split(/[.?!]/)[0]} | ${v.reference}` : ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : `${v.question} | ${v.reference} #versetdujour`,
+    titre: CARTE ? `${v.meditation.split(/[.?!]/)[0]} | ${v.reference}` : ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : serieDuJour ? `${v.question} | ${v.reference} · Série ${serieDuJour.nom} ${serieDuJour.rang}/${serieDuJour.total} #versetdujour` : `${v.question} | ${v.reference} #versetdujour`,
     description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏\n\n${config.hashtags}`,
     fichier: path.basename(sortie),
     edition: EDITION,

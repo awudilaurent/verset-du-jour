@@ -6,7 +6,9 @@ on:
   # (heure de Lomé = UTC) si elle n'est pas encore faite, sinon il s'arrête tout de suite :
   #   0 h – 10 h → matin (verset du jour, en ligne à 6 h)
   #   11 h – 15 h → midi (exhortation / déclaration / promesse, en ligne à 12 h)
-  #   16 h – 23 h → soir (bénédiction / prière / méditation, en ligne à 20 h)
+  #   14 h – 16 h → carte du jour (en ligne à 15 h) ; le MERCREDI, « La série » à la place
+  #   samedi et dimanche, 8 h – 10 h, une fois le verset du matin fait → « La série » (en ligne à 9 h)
+  #   17 h – 23 h → soir (bénédiction / prière / méditation, en ligne à 20 h)
   # Une vidéo faite en avance est programmée sur YouTube pour sortir à son heure.
   schedule:
     - cron: '41 */2 * * *' # toutes les 2 h
@@ -15,6 +17,7 @@ on:
     - cron: '11 11 * * *'  # renfort midi
     - cron: '43 11 * * *'  # renfort midi
     - cron: '11 14 * * *'  # renfort carte du jour
+    - cron: '21 8 * * 0,6' # renfort série du week-end
     - cron: '11 19 * * *'  # renfort soir
     - cron: '43 19 * * *'  # renfort soir
   workflow_dispatch: # lancé à la main ou depuis l'app
@@ -30,7 +33,7 @@ on:
       edition:
         description: "Édition (auto = selon l'heure)"
         type: choice
-        options: [auto, matin, midi, carte, soir]
+        options: [auto, matin, midi, carte, serie, soir]
         default: auto
 
 run-name: ${{ inputs.bonus && 'Autre verset (bonus)' || format('Verset du jour ({0})', inputs.edition || 'auto') }}
@@ -65,7 +68,12 @@ jobs:
           ED="$CHOIX"
           [ "${{ inputs.bonus }}" = "true" ] && ED=matin
           if [ "$ED" = "auto" ]; then
+            J=$(date -u +%u) # 1 = lundi … 3 = mercredi … 6 = samedi, 7 = dimanche
             if [ $H -lt 11 ]; then ED=matin; elif [ $H -lt 14 ]; then ED=midi; elif [ $H -lt 17 ]; then ED=carte; else ED=soir; fi
+            # mercredi : la série remplace la carte du jour
+            [ "$ED" = "carte" ] && [ "$J" = "3" ] && ED=serie
+            # samedi et dimanche, à partir de 8 h : la série, une fois le verset du matin publié
+            if [ "$ED" = "matin" ] && [ $H -ge 8 ] && { [ "$J" = "6" ] || [ "$J" = "7" ]; } && grep -q "^$(date -u +%F) " historique.txt; then ED=serie; fi
           fi
           JOUR=$(date -u +%F)
           if [ "$ED" = "matin" ]; then CLE="$JOUR"; else CLE="$JOUR-$ED"; fi
@@ -190,6 +198,7 @@ jobs:
             case "$EDITION" in
               midi) T="☀️ Le message de midi est prêt"; H="12 h" ;;
               carte) T="🕊 La carte du jour est prête"; H="15 h" ;;
+              serie) T="📖 La série est prête"; H="$([ "$(date -u +%u)" = "3" ] && echo 15 || echo 9) h" ;;
               soir) T="🌙 Le message du soir est prêt"; H="20 h" ;;
               *) T="🙏 Le Verset du jour est prêt"; H="6 h" ;;
             esac
