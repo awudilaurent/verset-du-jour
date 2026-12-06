@@ -1,7 +1,7 @@
 name: Essai de voix
 
 # Fabrique une vidéo d'ESSAI avec ta voix et/ou la voix Gemini.
-# Tes débuts et fins enregistrés dans l'app Studio).
+# Tes débuts et fins sont enregistrés dans l'app Studio.
 # Ne publie rien nulle part : la vidéo est seulement rangée dans la branche « essai » pour que tu la regardes dans l'app.
 # Le code utilisé est celui de la branche « essai-voix » ; les vidéos habituelles ne changent pas.
 
