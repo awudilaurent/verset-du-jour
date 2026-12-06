@@ -1,0 +1,84 @@
+name: Essai avec ma voix
+
+# Fabrique une vidéo d'ESSAI du verset du jour avec ta voix (débuts et fins enregistrés dans l'app Studio).
+# Ne publie rien nulle part : la vidéo est seulement rangée dans la branche « essai » pour que tu la regardes dans l'app.
+# Le code utilisé est celui de la branche « essai-voix » ; les vidéos habituelles ne changent pas.
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: 'Édition à essayer'
+        type: choice
+        options: [matin, midi, soir, serie]
+        default: matin
+
+run-name: Essai avec ma voix (${{ inputs.edition }})
+
+permissions:
+  contents: write
+
+concurrency:
+  group: essai-voix
+  cancel-in-progress: true
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: essai-voix
+      - name: Données à jour et enregistrements de ta voix
+        run: |
+          git fetch origin main --depth=1
+          git checkout origin/main -- data
+          git fetch origin ma-voix --depth=1 && git checkout origin/ma-voix -- perso || { echo "Aucun enregistrement : enregistre d'abord un début ou une fin dans l'app."; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Cache du modèle de voix
+        uses: actions/cache@v4
+        with:
+          path: .voix
+          key: voix-${{ hashFiles('config.json') }}
+
+      - name: Fabrication de la vidéo d'essai (avec ta voix)
+        run: node scripts/rendu.mjs --edition "${{ inputs.edition }}" --ma-voix
+
+      - name: Rangement dans la branche essai
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(ls out/*.mp4 | head -1)
+          dossier=$(mktemp -d)
+          cp "$f" "$dossier/essai-voix.mp4"
+          node -e "require('fs').writeFileSync(process.argv[1], JSON.stringify({script: process.argv[2], quand: new Date().toISOString()}, null, 2))" "$dossier/essai-voix.json" "${{ inputs.edition }}"
+          cd "$dossier"
+          git init -q -b essai
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Essai avec ma voix (${{ inputs.edition }})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" essai
+
+      - name: Notification
+        if: ${{ always() }}
+        env:
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+        run: |
+          [ -d node_modules ] || npm ci --ignore-scripts >/dev/null 2>&1 || true
+          if [ "${{ job.status }}" = "success" ]; then
+            node scripts/notifier.mjs "🎙 Essai prêt" "Ta vidéo d'essai avec ta voix t'attend (rien n'est publié)." "https://awudilaurent.github.io/studio-videos/#voix" || true
+          else
+            node scripts/notifier.mjs "✖ Essai avec ma voix" "L'essai n'a pas pu être fabriqué." "https://awudilaurent.github.io/studio-videos/#voix" || true
+          fi

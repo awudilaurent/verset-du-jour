@@ -30,11 +30,11 @@ const trouverFfmpeg = () => {
 };
 const FFMPEG = trouverFfmpeg();
 
-const versPcm = (entree) => {
+const versPcm = (entree, filtre = null) => {
   const sortie = `${entree}.pcm.wav`;
   const env = {...process.env};
   if (FFMPEG.dossier) env.LD_LIBRARY_PATH = [FFMPEG.dossier, env.LD_LIBRARY_PATH].filter(Boolean).join(':');
-  const r = spawnSync(FFMPEG.bin, ['-v', 'error', '-y', '-i', entree, '-ar', String(TAUX), '-ac', '1', '-c:a', 'pcm_s16le', sortie], {env, encoding: 'utf8'});
+  const r = spawnSync(FFMPEG.bin, ['-v', 'error', '-y', '-i', entree, ...(filtre ? ['-af', filtre] : []), '-ar', String(TAUX), '-ac', '1', '-c:a', 'pcm_s16le', sortie], {env, encoding: 'utf8'});
   if (r.status !== 0) throw new Error(`ffmpeg a échoué : ${r.stderr || r.error}`);
   const echantillons = lireWav(sortie);
   fs.rmSync(sortie, {force: true});
@@ -191,11 +191,21 @@ export const phrases = (texte) =>
 const pauseApres = (p, pauses) => (/[.!?…]["»]?$/.test(p) ? pauses.point : /[;:]$/.test(p) ? pauses.pointVirgule : pauses.virgule);
 
 // Synthétise un texte phrase par phrase et renvoie la piste + le minutage de chaque phrase
-const piste = async (moteur, texte, fichier, pauses) => {
-  const morceaux = phrases(texte);
+const piste = async (moteur, texte, fichier, pauses, perso = {}) => {
+  // perso.remplace : ta voix lit tout le texte ; perso.avant / perso.apres : ta voix avant ou après la voix de synthèse
+  const morceaux = perso.remplace ? [] : phrases(texte);
   const blocs = [];
   const segments = [];
   let t = 0;
+  const ajouterClip = (clip, pause) => {
+    if (pause && t) { const s = new Int16Array(Math.round(pause * TAUX)); blocs.push(s); t += s.length; }
+    segments.push({texte: clip.texte, debut: t / TAUX, fin: (t + clip.ech.length) / TAUX});
+    blocs.push(clip.ech);
+    t += clip.ech.length;
+  };
+  if (perso.remplace) ajouterClip(perso.remplace, 0);
+  if (perso.avant) ajouterClip(perso.avant, 0);
+  if (perso.avant && morceaux.length) { const s = new Int16Array(Math.round(0.35 * TAUX)); blocs.push(s); t += s.length; }
   for (let i = 0; i < morceaux.length; i++) {
     const ech = await moteur.phrase(morceaux[i]);
     segments.push({texte: morceaux[i], debut: t / TAUX, fin: (t + ech.length) / TAUX});
@@ -207,11 +217,47 @@ const piste = async (moteur, texte, fichier, pauses) => {
       t += silence.length;
     }
   }
+  if (perso.apres) ajouterClip(perso.apres, 0.45);
   const tout = new Int16Array(t);
   let pos = 0;
   for (const b of blocs) { tout.set(b, pos); pos += b.length; }
   ecrireWav(fichier, tout);
   return {duree: t / TAUX, segments};
+};
+
+// ---------- Ta voix (enregistrée dans l'app Studio, dossier perso/ du dépôt) ----------
+// Nettoyage : volume aligné sur la voix de synthèse (ffmpeg), puis graves parasites et silences retirés ici
+const FILTRE_PERSO = 'loudnorm=I=-18:TP=-1.5:LRA=11';
+const passeHaut = (ech, fc = 80) => {
+  const rc = 1 / (2 * Math.PI * fc), dt = 1 / TAUX, a = rc / (rc + dt);
+  const out = new Int16Array(ech.length);
+  let px = 0, py = 0;
+  for (let i = 0; i < ech.length; i++) { py = a * (py + ech[i] - px); px = ech[i]; out[i] = Math.max(-32768, Math.min(32767, Math.round(py))); }
+  return out;
+};
+// Coupe le silence (et le clic du micro) au début et à la fin : on cherche la première et la dernière fenêtre de 20 ms vraiment parlée
+const rognerPerso = (ech) => {
+  const f = Math.round(TAUX * 0.02), n = Math.floor(ech.length / f);
+  const rms = Array.from({length: n}, (_, k) => { let t = 0; for (let i = k * f; i < (k + 1) * f; i++) t += ech[i] * ech[i]; return Math.sqrt(t / f); });
+  const seuil = Math.max(600, Math.max(0, ...rms) * 0.035);
+  const parle = (k) => rms[k] > seuil && rms[k + 1] > seuil && rms[k + 2] > seuil; // 3 fenêtres de suite : pas un simple clic
+  let a = 0, b = n - 3;
+  while (a < n - 3 && !parle(a)) a++;
+  while (b > a && !parle(b)) b--;
+  if (a >= b) return ech;
+  return ech.subarray(Math.max(0, a * f - Math.round(TAUX * 0.1)), Math.min(ech.length, (b + 3) * f + Math.round(TAUX * 0.25)));
+};
+export const lireClip = (fichier, texte) => ({ech: adoucir(rognerPerso(passeHaut(versPcm(fichier, FILTRE_PERSO)))), texte});
+// Un début et une fin enregistrés, choisis selon le jour (n) ; null s'il n'y en a pas
+export const voixPerso = (n) => {
+  const dossier = path.join(racine, 'perso');
+  let index;
+  try { index = JSON.parse(fs.readFileSync(path.join(dossier, 'index.json'), 'utf8')); } catch { return null; }
+  const prets = (liste) => (liste ?? []).filter((x) => x.fichier && fs.existsSync(path.join(dossier, x.fichier)));
+  const debuts = prets(index.debuts), fins = prets(index.fins);
+  if (!debuts.length && !fins.length) return null;
+  const pris = (liste, k) => (liste.length ? lireClip(path.join(dossier, liste[((k % liste.length) + liste.length) % liste.length].fichier), liste[((k % liste.length) + liste.length) % liste.length].texte) : null);
+  return {debut: pris(debuts, n), fin: pris(fins, n * 7 + 3)};
 };
 
 // "1 Pierre 5:7" → "Première épître de Pierre, chapitre 5, verset 7."
@@ -231,7 +277,7 @@ export const referenceParlee = (ref) => {
 };
 
 // Génère les 5 pistes d'un verset et renvoie leurs chemins (relatifs à public/), durées et minutages
-export const genererVoix = async (moteur, v, dossierPublic, cle, config) => {
+export const genererVoix = async (moteur, v, dossierPublic, cle, config, perso = null) => {
   const pauses = {...PAUSES, ...(config.voix?.pauses ?? {})};
   const textes = {
     accroche: v.question,
@@ -243,7 +289,8 @@ export const genererVoix = async (moteur, v, dossierPublic, cle, config) => {
   const res = {};
   for (const [nom, texte] of Object.entries(textes)) {
     const rel = `voix/${cle}/${nom}.wav`;
-    const {duree, segments} = await piste(moteur, texte, path.join(dossierPublic, rel), pauses);
+    const opts = {avant: nom === 'accroche' ? perso?.debut : null, apres: nom === 'cta' ? perso?.fin : null, remplace: perso?.lecture?.[nom] ?? null};
+    const {duree, segments} = await piste(moteur, texte, path.join(dossierPublic, rel), pauses, opts);
     res[nom] = {src: rel, duree, segments};
   }
   return res;

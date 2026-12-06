@@ -10,7 +10,7 @@ import {bundle} from '@remotion/bundler';
 import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
 import fs from 'node:fs';
 import path from 'node:path';
-import {creerMoteur, genererVoix} from './voix.mjs';
+import {creerMoteur, genererVoix, voixPerso} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
@@ -128,7 +128,10 @@ if (voixActive) {
     const voixDuJour = versets[i].voix ?? listeVoix[rang(i) % listeVoix.length];
     const configDuJour = {...config, voix: {...config.voix, edge: {...config.voix?.edge, voix: voixDuJour}}};
     const moteur = await creerMoteur(configDuJour);
-    voixParIndice[i] = await genererVoix(moteur, enrichir(versets[i]), dossierPublic, cle, configDuJour);
+    // ta voix (enregistrée dans le Studio) : seulement avec --ma-voix (essai) ou une fois activée dans config.json
+    const perso = args.includes('--ma-voix') || config.voix?.perso === true ? voixPerso(rang(i)) : null;
+    if (perso) console.log(`🎙  Ta voix : ${[perso.debut && 'début', perso.fin && 'fin'].filter(Boolean).join(' et ')}`);
+    voixParIndice[i] = await genererVoix(moteur, enrichir(versets[i]), dossierPublic, cle, configDuJour, perso);
     console.log(`🎙  Voix prête : ${cle} (${moteur.nom() === 'edge' ? voixDuJour : 'Piper, secours'})`);
   }
 }
