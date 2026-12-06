@@ -42,15 +42,6 @@ const jourDeLAnnee = () => {
   return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
 };
 
-// Séries du matin (6 versets chacune, toutes les références de data/versets.json)
-const SERIES = [
-  {nom: 'Paix', refs: ['Jean 14:27', 'Matthieu 11:28', 'Philippiens 4:6', '1 Pierre 5:7', 'Psaume 46:11', 'Matthieu 6:34']},
-  {nom: 'Courage', refs: ['Josué 1:9', 'Ésaïe 41:10', 'Philippiens 4:13', 'Ésaïe 40:31', '2 Timothée 1:7', 'Jean 16:33']},
-  {nom: 'Confiance', refs: ['Proverbes 3:5', 'Psaume 23:1', 'Jérémie 29:11', 'Romains 8:28', 'Psaume 37:5', 'Psaume 119:105']},
-  {nom: 'Protection', refs: ['Psaume 46:2', 'Psaume 27:1', 'Hébreux 13:5', 'Ésaïe 43:2', 'Psaume 121:1-2', 'Psaume 55:23']},
-  {nom: 'Espérance', refs: ['Lamentations 3:22-23', 'Romains 15:13', 'Psaume 34:19', '2 Corinthiens 12:9', 'Sophonie 3:17', 'Psaume 30:6']},
-];
-let serieDuJour = null;
 let indices;
 if (args.includes('--tous')) indices = versets.map((_, i) => i);
 else if (args.includes('--jour')) indices = [Number(args[args.indexOf('--jour') + 1]) - 1];
@@ -68,16 +59,7 @@ else if (EDITION !== 'matin') {
   indices = [duType[Math.floor(n / types.length) % duType.length][1]];
   console.log(`🕊  Édition ${EDITION} : ${TYPES[type].titre} — ${versets[indices[0]].reference}`);
 }
-else {
-  // Matin : des SÉRIES de 6 jours sur un même thème (Paix, Courage, Confiance, Protection, Espérance), puis le thème suivant
-  const n = Math.floor(Date.now() / 86400000);
-  const s = SERIES[Math.floor(n / 6) % SERIES.length];
-  const k = n % 6;
-  const i = versets.findIndex((v) => v.reference === s.refs[k]);
-  indices = [i >= 0 ? i : (jourDeLAnnee() - 1) % versets.length];
-  if (i >= 0) serieDuJour = {nom: s.nom, rang: k + 1, total: s.refs.length};
-  console.log(`🕊  Série « ${s.nom} » ${k + 1}/${s.refs.length} : ${versets[indices[0]].reference}`);
-}
+else indices = [(jourDeLAnnee() - 1) % versets.length];
 // textes propres au type (midi, soir) ajoutés au verset
 const enrichir = (v) => (v.type && TYPES[v.type] ? {...v, intro: TYPES[v.type].intro, cta: TYPES[v.type].cta} : v);
 
@@ -89,7 +71,6 @@ if (bonus) {
   const autres = versets.map((_, k) => k).filter((k) => k !== indices[0] && versets[k].mot !== duJour.mot && versets[k].palette !== duJour.palette);
   const choix = autres.length ? autres : versets.map((_, k) => k).filter((k) => k !== indices[0]);
   indices = [choix[Math.floor(Math.random() * choix.length)]];
-  serieDuJour = null;
   console.log(`✨ Autre verset : ${versets[indices[0]].reference} (au lieu de ${duJour.reference})`);
 }
 
@@ -149,7 +130,7 @@ for (const i of indices) {
   const ty = TYPES[v.type] ?? {};
   const inputProps = CARTE ? {...v, compte: config.compte, musique: IMAGE ? null : 'musique/carte.wav'} : {
     ...v,
-    etiquette: ty.etiquette ?? (serieDuJour ? `SÉRIE « ${serieDuJour.nom.toUpperCase()} » · ${serieDuJour.rang}/${serieDuJour.total}` : undefined), ctaMot: ty.ctaMot, ctaSous: ty.ctaSous, moment: ty.moment,
+    etiquette: ty.etiquette, ctaMot: ty.ctaMot, ctaSous: ty.ctaSous, moment: ty.moment,
     compte: config.compte,
     musique: musiques.length ? `music/${musiques[i % musiques.length]}` : null,
     voix: voixParIndice[i] ?? null,
@@ -171,7 +152,7 @@ for (const i of indices) {
   }
   // Métadonnées pour la publication
   fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify({
-    titre: CARTE ? `${v.meditation.split(/[.?!]/)[0]} | ${v.reference}` : ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : serieDuJour ? `${v.question} | ${v.reference} · Série ${serieDuJour.nom} ${serieDuJour.rang}/${serieDuJour.total} #versetdujour` : `${v.question} | ${v.reference} #versetdujour`,
+    titre: CARTE ? `${v.meditation.split(/[.?!]/)[0]} | ${v.reference}` : ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : `${v.question} | ${v.reference} #versetdujour`,
     description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏\n\n${config.hashtags}`,
     fichier: path.basename(sortie),
     edition: EDITION,
