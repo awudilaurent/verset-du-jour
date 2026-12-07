@@ -10,7 +10,7 @@ import {bundle} from '@remotion/bundler';
 import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
 import fs from 'node:fs';
 import path from 'node:path';
-import {creerMoteur, genererVoix} from './voix.mjs';
+import {creerMoteur, genererVoix, lecturePerso, voixPerso} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
@@ -127,9 +127,19 @@ if (voixActive) {
     const cle = `jour-${String(i + 1).padStart(3, '0')}`;
     const voixDuJour = versets[i].voix ?? listeVoix[rang(i) % listeVoix.length];
     const configDuJour = {...config, voix: {...config.voix, edge: {...config.voix?.edge, voix: voixDuJour}}};
+    // voix Gemini : seulement avec --voix-gemini (essai) ; femme si la voix du jour est Denise, homme si c'est Henri
+    // voix Gemini : avec --voix-gemini, ou une vidéo sur deux si config.voix.gemini.melange
+    const avecGemini = args.includes('--voix-gemini') || (config.voix?.gemini?.melange === true && rang(i) % 2 === 1);
+    if (avecGemini) configDuJour.voix.gemini = {voix: /Henri/.test(voixDuJour) ? 'Algieba' : 'Sulafat', ...config.voix?.gemini};
     const moteur = await creerMoteur(configDuJour);
-    voixParIndice[i] = await genererVoix(moteur, enrichir(versets[i]), dossierPublic, cle, configDuJour);
-    console.log(`🎙  Voix prête : ${cle} (${moteur.nom() === 'edge' ? voixDuJour : 'Piper, secours'})`);
+    // ta voix (enregistrée dans le Studio) : seulement avec --ma-voix (essai) ou une fois activée dans config.json
+    let perso = args.includes('--ma-voix') || config.voix?.perso === true ? voixPerso(rang(i)) : null;
+    // tes lectures (bouton « Refaire avec ma voix ») : --lecture <clé>, parties accroche, reference, verset, application, cta
+    const lecture = args.includes('--lecture') ? lecturePerso(args[args.indexOf('--lecture') + 1]) : null;
+    if (lecture) { perso = {...(perso ?? {}), lecture}; console.log(`🎙  Tes lectures : ${Object.keys(lecture).join(', ')}`); }
+    if (perso) console.log(`🎙  Ta voix : ${[perso.debut && 'début', perso.fin && 'fin'].filter(Boolean).join(' et ')}`);
+    voixParIndice[i] = await genererVoix(moteur, enrichir(versets[i]), dossierPublic, cle, configDuJour, perso);
+    console.log(`🎙  Voix prête : ${cle} (${moteur.nom() === 'edge' ? voixDuJour : moteur.nom().startsWith('Gemini') ? moteur.nom() : 'Piper, secours'})`);
   }
 }
 
@@ -140,6 +150,24 @@ if (voixActive) {
 const FONDS = ['particules', 'aurore', 'rayons', 'bokeh', 'etoiles', 'vagues', 'nuages'];
 const ANIMATIONS = ['monte', 'fondu', 'zoom', 'glisse', 'lumiere', 'descend'];
 
+// vraies photos en fond : seulement avec --photos (essai). Cherchées AVANT la préparation du rendu (bundle),
+// sinon elles ne font pas partie des fichiers de la vidéo.
+const photosParIndice = {};
+// photos : avec --photos, ou une vidéo sur deux si config.photos.melange (décalé par rapport à la voix)
+const photosMelange = config.photos?.melange === true;
+if ((args.includes('--photos') || photosMelange) && !CARTE) {
+  const {chercherPhotos} = await import('./photos.mjs');
+  for (const i of indices) {
+    const v = versets[i];
+    if (!v) continue;
+    if (!args.includes('--photos') && Math.floor(rang(i) / 2) % 2 !== 0) continue;
+    photosParIndice[i] = await chercherPhotos({
+      textes: [v.question, v.texte, v.application, `${v.mot} — ${v.texte}`],
+      dossierPublic: path.join(racine, 'public'), cle: `jour-${String(i + 1).padStart(3, '0')}`, graine: rang(i), defaut: 'peaceful nature light',
+      consigne: 'Vidéo chrétienne du verset du jour : photos paisibles et lumineuses (nature, ciel, lumière, mains, chemin, vie quotidienne simple), sans visage en gros plan, sans texte, sans symbole religieux d’une autre religion.',
+    });
+  }
+}
 const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});
 fs.mkdirSync(path.join(racine, 'out'), {recursive: true});
 
@@ -156,6 +184,7 @@ for (const i of indices) {
     fond: v.fond ?? FONDS[rang(i) % FONDS.length],
     animation: v.animation ?? ANIMATIONS[rang(i) % ANIMATIONS.length],
   };
+  if (photosParIndice[i]) inputProps.photos = photosParIndice[i];
   const navigateur = process.env.CHROME_PATH || null;
   const composition = await selectComposition({serveUrl, id: IMAGE ? 'CarteImage' : CARTE ? 'Carte' : 'Verset', inputProps, browserExecutable: navigateur});
   const prefixe = EDITION === 'matin' ? 'jour' : EDITION;

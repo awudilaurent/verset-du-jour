@@ -11,6 +11,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/800.css';
 import {Fond} from './Fond';
 import {SceneIllustree} from './Scene';
+import {FondPhotos} from './FondPhotos';
 import {etapesVerset} from './DessinsVerset';
 import {Narration, STYLES_NARRATION, StyleNarration} from './Narrations';
 import type {Etape} from './FilNarratif';
@@ -36,6 +37,7 @@ export type VersetProps = {
   ctaMot?: string; // mot à écrire en commentaire (sinon « Amen »)
   ctaSous?: string; // phrase sous l'appel (sinon « et partage à quelqu'un qui en a besoin »)
   moment?: string; // ciel imposé : jour, crepuscule, nuit
+  photos?: (string | null)[] | null; // vraies photos en fond, une par partie (essai)
 };
 
 // Façons de faire apparaître les mots du verset (une par vidéo, en rotation)
@@ -213,7 +215,9 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
   return (
     <AbsoluteFill>
       {/* Scène illustrée différente chaque jour (paysage + élément lié au verset) ; « fond: classique » garde l'ancien fond */}
-      {props.fond === 'classique'
+      {props.photos?.length
+        ? <FondPhotos photos={props.photos} plans={[0, t.debutVerset, t.debutApplication, t.debutCta]} voile={p.fond2} teinte={p.accent} />
+        : props.fond === 'classique'
         ? <Fond palette={p} graine={graine} style="particules" />
         : <SceneIllustree texte={`${props.texte} ${props.mot}`} graine={`${props.reference}-${props.fond}-${props.animation}`} plans={[0, t.debutVerset, t.debutApplication, t.debutCta]} moment={props.moment} />}
       {props.musique ? <Audio src={staticFile(props.musique)} volume={(f) =>

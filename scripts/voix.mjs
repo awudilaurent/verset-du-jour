@@ -30,11 +30,11 @@ const trouverFfmpeg = () => {
 };
 const FFMPEG = trouverFfmpeg();
 
-const versPcm = (entree) => {
+const versPcm = (entree, filtre = null) => {
   const sortie = `${entree}.pcm.wav`;
   const env = {...process.env};
   if (FFMPEG.dossier) env.LD_LIBRARY_PATH = [FFMPEG.dossier, env.LD_LIBRARY_PATH].filter(Boolean).join(':');
-  const r = spawnSync(FFMPEG.bin, ['-v', 'error', '-y', '-i', entree, '-ar', String(TAUX), '-ac', '1', '-c:a', 'pcm_s16le', sortie], {env, encoding: 'utf8'});
+  const r = spawnSync(FFMPEG.bin, ['-v', 'error', '-y', '-i', entree, ...(filtre ? ['-af', filtre] : []), '-ar', String(TAUX), '-ac', '1', '-c:a', 'pcm_s16le', sortie], {env, encoding: 'utf8'});
   if (r.status !== 0) throw new Error(`ffmpeg a échoué : ${r.stderr || r.error}`);
   const echantillons = lireWav(sortie);
   fs.rmSync(sortie, {force: true});
@@ -178,7 +178,82 @@ export const creerMoteur = async (config) => {
     fs.rmSync(`${base}.wav`, {force: true});
     return adoucir(rogner(ech));
   };
-  return {phrase, nom: () => moteur};
+  const m = {phrase, nom: () => (gem ? `Gemini ${gem.voix}` : moteur), texteEntier: null};
+
+  // Voix Gemini (ESSAI, seulement si config.voix.gemini est donné) : une seule demande par scène pour ménager le quota gratuit.
+  // En cas de refus (quota, panne), on revient à la voix habituelle pour le reste de la vidéo.
+  let gem = c.gemini?.voix && process.env.GEMINI_API_KEY ? {voix: 'Kore', ...c.gemini} : null;
+  if (c.gemini?.voix && !gem) console.warn('⚠ Voix Gemini demandée mais pas de clé GEMINI_API_KEY : voix habituelle.');
+  const API = 'https://generativelanguage.googleapis.com/v1beta';
+  const entetes = {'x-goog-api-key': process.env.GEMINI_API_KEY ?? '', 'Content-Type': 'application/json'};
+  let modeles = null;
+  const listeModeles = async () => {
+    if (modeles) return modeles;
+    const j = await (await fetch(`${API}/models?pageSize=200`, {headers: entetes})).json();
+    const tts = (j.models ?? []).map((x) => x.name.replace('models/', '')).filter((x) => /tts/.test(x));
+    modeles = [...new Set([...(gem.modeles ?? []), ...tts.filter((x) => /flash/.test(x)).sort().reverse(), ...tts])];
+    if (!modeles.length) throw new Error(j.error?.message ?? 'aucun modèle de voix Gemini');
+    console.log(`🗣  Voix Gemini : ${gem.voix} (modèles : ${modeles.join(', ')})`);
+    return modeles;
+  };
+  const demandeGemini = async (modele, texte) => {
+    for (let essai = 1; ; essai++) {
+      const r = await fetch(`${API}/models/${modele}:generateContent`, {method: 'POST', headers: entetes, signal: AbortSignal.timeout(120000),
+        body: JSON.stringify({contents: [{parts: [{text: texte}]}],
+          generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: gem.voix}}}}})});
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) {
+        const part = j.candidates?.[0]?.content?.parts?.find((x) => x.inlineData?.data);
+        if (!part) throw new Error('réponse sans audio');
+        const taux = Number(/rate=(\d+)/.exec(part.inlineData.mimeType ?? '')?.[1] ?? TAUX);
+        const b = Buffer.from(part.inlineData.data, 'base64');
+        let ech = new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.length & ~1)));
+        if (taux !== TAUX) {
+          const f = path.join(tmp, `g${n++}.wav`);
+          const h = Buffer.alloc(44);
+          h.write('RIFF', 0); h.writeUInt32LE(36 + ech.length * 2, 4); h.write('WAVE', 8); h.write('fmt ', 12); h.writeUInt32LE(16, 16);
+          h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(taux, 24); h.writeUInt32LE(taux * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+          h.write('data', 36); h.writeUInt32LE(ech.length * 2, 40);
+          fs.writeFileSync(f, Buffer.concat([h, Buffer.from(ech.buffer)]));
+          ech = versPcm(f); fs.rmSync(f, {force: true});
+        }
+        return ech;
+      }
+      const attente = Number(/(\d+)s/.exec(JSON.stringify(j.error?.details ?? []))?.[1] ?? 20);
+      if ((r.status === 429 || r.status >= 500) && essai < (r.status === 429 ? 2 : 3) && attente <= 65 && !/limit: 0(?![0-9])/.test(j.error?.message ?? "")) {
+        console.log(`  (voix Gemini occupée, nouvel essai dans ${attente} s)`);
+        await new Promise((ok) => setTimeout(ok, attente * 1000));
+        continue;
+      }
+      throw new Error(`Gemini ${r.status} : ${(j.error?.message ?? '').slice(0, 120)}`);
+    }
+  };
+  if (gem) m.texteEntier = async (texteEcrit) => {
+    const texte = prononcer(texteEcrit);
+    try {
+      for (const modele of await listeModeles()) {
+        try {
+          const ech = adoucir(rogner(await demandeGemini(modele, texte)));
+          const attendu = texte.length / 14; // environ 14 caractères par seconde en français parlé
+          if (ech.length / TAUX > attendu * 1.7 + 2) {
+            console.warn(`  ⚠ voix Gemini suspecte (${(ech.length / TAUX).toFixed(1)} s pour environ ${attendu.toFixed(1)} s attendues) : voix habituelle pour cette partie`);
+            return null;
+          }
+          return ech;
+        } catch (e) {
+          if (!/^Gemini (400|404|429) /.test(e.message)) throw e; // modèle absent ou sans quota : on essaie le suivant
+          modeles = modeles.filter((x) => x !== modele); // et on ne le redemande plus pour cette vidéo
+          console.log(`  (${modele} indisponible : ${e.message.slice(0, 60)}… → modèle suivant)`);
+        }
+      }
+      throw new Error('aucun modèle de voix Gemini n’a répondu');
+    } catch (e) {
+      console.warn(`⚠ Voix Gemini indisponible (${e.message}) : voix habituelle pour la suite.`);
+      gem = null; m.texteEntier = null;
+      return null;
+    }
+  };
+  return m;
 };
 
 // ---------- Découpage et pauses ----------
@@ -191,11 +266,40 @@ export const phrases = (texte) =>
 const pauseApres = (p, pauses) => (/[.!?…]["»]?$/.test(p) ? pauses.point : /[;:]$/.test(p) ? pauses.pointVirgule : pauses.virgule);
 
 // Synthétise un texte phrase par phrase et renvoie la piste + le minutage de chaque phrase
-const piste = async (moteur, texte, fichier, pauses) => {
-  const morceaux = phrases(texte);
+const piste = async (moteur, texte, fichier, pauses, perso = {}) => {
+  // perso.remplace : ta voix lit tout le texte ; perso.avant / perso.apres : ta voix avant ou après la voix de synthèse
+  const morceaux = perso.remplace ? [] : phrases(texte);
   const blocs = [];
   const segments = [];
   let t = 0;
+  const ajouterClip = (clip, pause) => {
+    if (pause && t) { const s = new Int16Array(Math.round(pause * TAUX)); blocs.push(s); t += s.length; }
+    segments.push({texte: clip.texte, debut: t / TAUX, fin: (t + clip.ech.length) / TAUX});
+    blocs.push(clip.ech);
+    t += clip.ech.length;
+  };
+  if (perso.avant) ajouterClip(perso.avant, 0);
+  if (perso.remplace) {
+    // ta lecture de toute la partie : les sous-titres sont répartis selon la longueur des phrases
+    if (t) { const s = new Int16Array(Math.round(0.35 * TAUX)); blocs.push(s); t += s.length; }
+    const ph = phrases(texte);
+    const total = ph.reduce((a, x) => a + x.length, 0) || 1;
+    const ech = perso.remplace.ech;
+    let d = t;
+    for (const x of ph) { const l = (ech.length * x.length) / total; segments.push({texte: x, debut: d / TAUX, fin: (d + l) / TAUX}); d += l; }
+    blocs.push(ech); t += ech.length;
+  }
+  if (perso.avant && morceaux.length) { const s = new Int16Array(Math.round(0.35 * TAUX)); blocs.push(s); t += s.length; }
+  if (morceaux.length && moteur.texteEntier) {
+    const ech = await moteur.texteEntier(morceaux.join(' '));
+    if (ech) {
+      const total = morceaux.reduce((a, x) => a + x.length, 0);
+      let d = t;
+      for (const x of morceaux) { const l = (ech.length * x.length) / total; segments.push({texte: x, debut: d / TAUX, fin: (d + l) / TAUX}); d += l; }
+      blocs.push(ech); t += ech.length;
+      morceaux.length = 0;
+    }
+  }
   for (let i = 0; i < morceaux.length; i++) {
     const ech = await moteur.phrase(morceaux[i]);
     segments.push({texte: morceaux[i], debut: t / TAUX, fin: (t + ech.length) / TAUX});
@@ -207,11 +311,59 @@ const piste = async (moteur, texte, fichier, pauses) => {
       t += silence.length;
     }
   }
+  if (perso.apres) ajouterClip(perso.apres, 0.45);
   const tout = new Int16Array(t);
   let pos = 0;
   for (const b of blocs) { tout.set(b, pos); pos += b.length; }
   ecrireWav(fichier, tout);
   return {duree: t / TAUX, segments};
+};
+
+// ---------- Ta voix (enregistrée dans l'app Studio, dossier perso/ du dépôt) ----------
+// Nettoyage : volume aligné sur la voix de synthèse (ffmpeg), puis graves parasites et silences retirés ici
+const FILTRE_PERSO = 'loudnorm=I=-18:TP=-1.5:LRA=11';
+const passeHaut = (ech, fc = 80) => {
+  const rc = 1 / (2 * Math.PI * fc), dt = 1 / TAUX, a = rc / (rc + dt);
+  const out = new Int16Array(ech.length);
+  let px = 0, py = 0;
+  for (let i = 0; i < ech.length; i++) { py = a * (py + ech[i] - px); px = ech[i]; out[i] = Math.max(-32768, Math.min(32767, Math.round(py))); }
+  return out;
+};
+// Coupe le silence (et le clic du micro) au début et à la fin : on cherche la première et la dernière fenêtre de 20 ms vraiment parlée
+const rognerPerso = (ech) => {
+  const f = Math.round(TAUX * 0.02), n = Math.floor(ech.length / f);
+  const rms = Array.from({length: n}, (_, k) => { let t = 0; for (let i = k * f; i < (k + 1) * f; i++) t += ech[i] * ech[i]; return Math.sqrt(t / f); });
+  const seuil = Math.max(600, Math.max(0, ...rms) * 0.035);
+  const parle = (k) => rms[k] > seuil && rms[k + 1] > seuil && rms[k + 2] > seuil; // 3 fenêtres de suite : pas un simple clic
+  let a = 0, b = n - 3;
+  while (a < n - 3 && !parle(a)) a++;
+  while (b > a && !parle(b)) b--;
+  if (a >= b) return ech;
+  return ech.subarray(Math.max(0, a * f - Math.round(TAUX * 0.1)), Math.min(ech.length, (b + 3) * f + Math.round(TAUX * 0.25)));
+};
+export const lireClip = (fichier, texte) => ({ech: adoucir(rognerPerso(passeHaut(versPcm(fichier, FILTRE_PERSO)))), texte});
+// Tes lectures d'une vidéo précise (bouton « Refaire avec ma voix » du Studio) : perso/lecture/<clé>/index.json
+// {parties: {"<numéro ou nom de la partie>": "fichier"}} ; renvoie {partie: clip} ou null
+export const lecturePerso = (cle) => {
+  const dossier = path.join(racine, 'perso', 'lecture', cle);
+  let index;
+  try { index = JSON.parse(fs.readFileSync(path.join(dossier, 'index.json'), 'utf8')); } catch { return null; }
+  const res = {};
+  for (const [partie, fichier] of Object.entries(index.parties ?? {})) {
+    if (fichier && fs.existsSync(path.join(dossier, fichier))) res[partie] = lireClip(path.join(dossier, fichier), '');
+  }
+  return Object.keys(res).length ? res : null;
+};
+// Un début et une fin enregistrés, choisis selon le jour (n) ; null s'il n'y en a pas
+export const voixPerso = (n) => {
+  const dossier = path.join(racine, 'perso');
+  let index;
+  try { index = JSON.parse(fs.readFileSync(path.join(dossier, 'index.json'), 'utf8')); } catch { return null; }
+  const prets = (liste) => (liste ?? []).filter((x) => x.fichier && fs.existsSync(path.join(dossier, x.fichier)));
+  const debuts = prets(index.debuts), fins = prets(index.fins);
+  if (!debuts.length && !fins.length) return null;
+  const pris = (liste, k) => (liste.length ? lireClip(path.join(dossier, liste[((k % liste.length) + liste.length) % liste.length].fichier), liste[((k % liste.length) + liste.length) % liste.length].texte) : null);
+  return {debut: pris(debuts, n), fin: pris(fins, n * 7 + 3)};
 };
 
 // "1 Pierre 5:7" → "Première épître de Pierre, chapitre 5, verset 7."
@@ -231,7 +383,7 @@ export const referenceParlee = (ref) => {
 };
 
 // Génère les 5 pistes d'un verset et renvoie leurs chemins (relatifs à public/), durées et minutages
-export const genererVoix = async (moteur, v, dossierPublic, cle, config) => {
+export const genererVoix = async (moteur, v, dossierPublic, cle, config, perso = null) => {
   const pauses = {...PAUSES, ...(config.voix?.pauses ?? {})};
   const textes = {
     accroche: v.question,
@@ -243,7 +395,8 @@ export const genererVoix = async (moteur, v, dossierPublic, cle, config) => {
   const res = {};
   for (const [nom, texte] of Object.entries(textes)) {
     const rel = `voix/${cle}/${nom}.wav`;
-    const {duree, segments} = await piste(moteur, texte, path.join(dossierPublic, rel), pauses);
+    const opts = {avant: nom === 'accroche' ? perso?.debut : null, apres: nom === 'cta' ? perso?.fin : null, remplace: perso?.lecture?.[nom] ?? null};
+    const {duree, segments} = await piste(moteur, texte, path.join(dossierPublic, rel), pauses, opts);
     res[nom] = {src: rel, duree, segments};
   }
   return res;
