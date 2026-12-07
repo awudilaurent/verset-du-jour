@@ -1,6 +1,7 @@
 // Musique créée par le code (aucun fichier externe, aucun droit d'auteur) : un petit synthétiseur qui écrit un WAV.
 //   « doux »  : nappes d'accords lentes + clochettes (Verset du jour)
-//   « pulse » : rythme léger, basse et accords (Tech en 60)
+//   « pulse » : rythme léger, basse et accords (Tech en 60, info choc)
+//   « fond »  : comme « pulse » mais plus discret (grosse caisse douce), pour passer sous la voix
 // La tonalité et l'enchaînement d'accords changent selon la « graine » (la date) : jamais deux fois la même musique.
 // Usage : node scripts/musique.mjs <doux|pulse> <durée en s> <graine> <fichier.wav>
 import fs from 'node:fs';
@@ -72,7 +73,7 @@ export const genererMusique = (style, duree, graine, sortie) => {
       const i0 = Math.floor(t0 * TAUX);
       for (let i = i0; i < Math.min(n, i0 + TAUX * 0.25); i++) {
         const t = (i - i0) / TAUX;
-        const v = Math.sin(2 * Math.PI * (50 + 110 * Math.exp(-t * 30)) * t) * Math.exp(-t * 14) * 0.5;
+        const v = Math.sin(2 * Math.PI * (50 + 110 * Math.exp(-t * 30)) * t) * Math.exp(-t * 14) * (style === 'fond' ? 0.2 : 0.5);
         g[i] += v; d[i] += v;
       }
       // charleston entre les temps : bruit très court
