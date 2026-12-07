@@ -182,7 +182,7 @@ export const creerMoteur = async (config) => {
 
   // Voix Gemini (ESSAI, seulement si config.voix.gemini est donné) : une seule demande par scène pour ménager le quota gratuit.
   // En cas de refus (quota, panne), on revient à la voix habituelle pour le reste de la vidéo.
-  let gem = c.gemini && process.env.GEMINI_API_KEY ? {voix: 'Kore', style: 'Lis ce texte en français, d’une voix naturelle et vivante', ...c.gemini} : null;
+  let gem = c.gemini && process.env.GEMINI_API_KEY ? {voix: 'Kore', ...c.gemini} : null;
   if (c.gemini && !gem) console.warn('⚠ Voix Gemini demandée mais pas de clé GEMINI_API_KEY : voix habituelle.');
   const API = 'https://generativelanguage.googleapis.com/v1beta';
   const entetes = {'x-goog-api-key': process.env.GEMINI_API_KEY ?? '', 'Content-Type': 'application/json'};
@@ -199,7 +199,7 @@ export const creerMoteur = async (config) => {
   const demandeGemini = async (modele, texte) => {
     for (let essai = 1; ; essai++) {
       const r = await fetch(`${API}/models/${modele}:generateContent`, {method: 'POST', headers: entetes, signal: AbortSignal.timeout(120000),
-        body: JSON.stringify({contents: [{parts: [{text: `${gem.style} : ${texte}`}]}],
+        body: JSON.stringify({contents: [{parts: [{text: texte}]}],
           generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: gem.voix}}}}})});
       const j = await r.json().catch(() => ({}));
       if (r.ok) {
@@ -232,7 +232,15 @@ export const creerMoteur = async (config) => {
     const texte = prononcer(texteEcrit);
     try {
       for (const modele of await listeModeles()) {
-        try { return adoucir(rogner(await demandeGemini(modele, texte))); } catch (e) {
+        try {
+          const ech = adoucir(rogner(await demandeGemini(modele, texte)));
+          const attendu = texte.length / 14; // environ 14 caractères par seconde en français parlé
+          if (ech.length / TAUX > attendu * 1.7 + 2) {
+            console.warn(`  ⚠ voix Gemini suspecte (${(ech.length / TAUX).toFixed(1)} s pour environ ${attendu.toFixed(1)} s attendues) : voix habituelle pour cette partie`);
+            return null;
+          }
+          return ech;
+        } catch (e) {
           if (!/^Gemini (400|404|429) /.test(e.message)) throw e; // modèle absent ou sans quota : on essaie le suivant
           console.log(`  (${modele} indisponible : ${e.message.slice(0, 60)}… → modèle suivant)`);
         }

@@ -128,7 +128,7 @@ if (voixActive) {
     const voixDuJour = versets[i].voix ?? listeVoix[rang(i) % listeVoix.length];
     const configDuJour = {...config, voix: {...config.voix, edge: {...config.voix?.edge, voix: voixDuJour}}};
     // voix Gemini : seulement avec --voix-gemini (essai) ; femme si la voix du jour est Denise, homme si c'est Henri
-    if (args.includes('--voix-gemini')) configDuJour.voix.gemini = {voix: /Henri/.test(voixDuJour) ? 'Algieba' : 'Sulafat', style: 'Lis ce texte en français, d’une voix douce, chaleureuse et posée, avec recueillement', ...config.voix?.gemini};
+    if (args.includes('--voix-gemini')) configDuJour.voix.gemini = {voix: /Henri/.test(voixDuJour) ? 'Algieba' : 'Sulafat', ...config.voix?.gemini};
     const moteur = await creerMoteur(configDuJour);
     // ta voix (enregistrée dans le Studio) : seulement avec --ma-voix (essai) ou une fois activée dans config.json
     let perso = args.includes('--ma-voix') || config.voix?.perso === true ? voixPerso(rang(i)) : null;
