@@ -269,8 +269,17 @@ const piste = async (moteur, texte, fichier, pauses, perso = {}) => {
     blocs.push(clip.ech);
     t += clip.ech.length;
   };
-  if (perso.remplace) ajouterClip(perso.remplace, 0);
   if (perso.avant) ajouterClip(perso.avant, 0);
+  if (perso.remplace) {
+    // ta lecture de toute la partie : les sous-titres sont répartis selon la longueur des phrases
+    if (t) { const s = new Int16Array(Math.round(0.35 * TAUX)); blocs.push(s); t += s.length; }
+    const ph = phrases(texte);
+    const total = ph.reduce((a, x) => a + x.length, 0) || 1;
+    const ech = perso.remplace.ech;
+    let d = t;
+    for (const x of ph) { const l = (ech.length * x.length) / total; segments.push({texte: x, debut: d / TAUX, fin: (d + l) / TAUX}); d += l; }
+    blocs.push(ech); t += ech.length;
+  }
   if (perso.avant && morceaux.length) { const s = new Int16Array(Math.round(0.35 * TAUX)); blocs.push(s); t += s.length; }
   if (morceaux.length && moteur.texteEntier) {
     const ech = await moteur.texteEntier(morceaux.join(' '));
@@ -324,6 +333,18 @@ const rognerPerso = (ech) => {
   return ech.subarray(Math.max(0, a * f - Math.round(TAUX * 0.1)), Math.min(ech.length, (b + 3) * f + Math.round(TAUX * 0.25)));
 };
 export const lireClip = (fichier, texte) => ({ech: adoucir(rognerPerso(passeHaut(versPcm(fichier, FILTRE_PERSO)))), texte});
+// Tes lectures d'une vidéo précise (bouton « Refaire avec ma voix » du Studio) : perso/lecture/<clé>/index.json
+// {parties: {"<numéro ou nom de la partie>": "fichier"}} ; renvoie {partie: clip} ou null
+export const lecturePerso = (cle) => {
+  const dossier = path.join(racine, 'perso', 'lecture', cle);
+  let index;
+  try { index = JSON.parse(fs.readFileSync(path.join(dossier, 'index.json'), 'utf8')); } catch { return null; }
+  const res = {};
+  for (const [partie, fichier] of Object.entries(index.parties ?? {})) {
+    if (fichier && fs.existsSync(path.join(dossier, fichier))) res[partie] = lireClip(path.join(dossier, fichier), '');
+  }
+  return Object.keys(res).length ? res : null;
+};
 // Un début et une fin enregistrés, choisis selon le jour (n) ; null s'il n'y en a pas
 export const voixPerso = (n) => {
   const dossier = path.join(racine, 'perso');

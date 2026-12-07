@@ -10,7 +10,7 @@ import {bundle} from '@remotion/bundler';
 import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
 import fs from 'node:fs';
 import path from 'node:path';
-import {creerMoteur, genererVoix, voixPerso} from './voix.mjs';
+import {creerMoteur, genererVoix, lecturePerso, voixPerso} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
@@ -131,7 +131,10 @@ if (voixActive) {
     if (args.includes('--voix-gemini')) configDuJour.voix.gemini = {voix: /Henri/.test(voixDuJour) ? 'Algieba' : 'Sulafat', style: 'Lis ce texte en français, d’une voix douce, chaleureuse et posée, avec recueillement', ...config.voix?.gemini};
     const moteur = await creerMoteur(configDuJour);
     // ta voix (enregistrée dans le Studio) : seulement avec --ma-voix (essai) ou une fois activée dans config.json
-    const perso = args.includes('--ma-voix') || config.voix?.perso === true ? voixPerso(rang(i)) : null;
+    let perso = args.includes('--ma-voix') || config.voix?.perso === true ? voixPerso(rang(i)) : null;
+    // tes lectures (bouton « Refaire avec ma voix ») : --lecture <clé>, parties accroche, reference, verset, application, cta
+    const lecture = args.includes('--lecture') ? lecturePerso(args[args.indexOf('--lecture') + 1]) : null;
+    if (lecture) { perso = {...(perso ?? {}), lecture}; console.log(`🎙  Tes lectures : ${Object.keys(lecture).join(', ')}`); }
     if (perso) console.log(`🎙  Ta voix : ${[perso.debut && 'début', perso.fin && 'fin'].filter(Boolean).join(' et ')}`);
     voixParIndice[i] = await genererVoix(moteur, enrichir(versets[i]), dossierPublic, cle, configDuJour, perso);
     console.log(`🎙  Voix prête : ${cle} (${moteur.nom() === 'edge' ? voixDuJour : 'Piper, secours'})`);
