@@ -2,7 +2,7 @@ name: Statistiques
 # Toutes les 3 h : chiffres des pages et des publications (YouTube, Facebook, Instagram) → branche « stats » (lue par le Studio)
 on:
   schedule:
-    - cron: '23 */3 * * *'
+    - cron: '23 6,18 * * *' # 2 fois par jour (minutes gratuites de GitHub)
   workflow_dispatch:
 
 permissions:

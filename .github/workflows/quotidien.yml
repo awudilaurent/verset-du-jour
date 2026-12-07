@@ -10,15 +10,15 @@ on:
   #   samedi et dimanche, 8 h – 10 h, une fois le verset du matin fait → « La série » (en ligne à 9 h)
   #   17 h – 23 h → soir (bénédiction / prière / méditation, en ligne à 20 h)
   # Une vidéo faite en avance est programmée sur YouTube pour sortir à son heure.
+  # Décembre 2026 : pour rester dans les 2 000 minutes gratuites de GitHub, plus de tentative toutes les 2 h,
+  # et seulement les créneaux des éditions actives (les éditions en pause sont listées dans config.json → « pause »).
+  # Pour reprendre une édition : la retirer de « pause » et remettre ses créneaux :
+  #   midi : '11 11 * * *' et '43 11 * * *' · carte / série du mercredi : '11 14 * * *' · série du week-end : '21 8 * * 0,6'
+  #   toutes les 2 h : '41 */2 * * *'
   schedule:
-    - cron: '41 */2 * * *' # toutes les 2 h
-    - cron: '11 5 * * *'   # renfort matin
+    - cron: '11 5 * * *'   # matin
     - cron: '17 6 * * *'   # renfort matin
-    - cron: '11 11 * * *'  # renfort midi
-    - cron: '43 11 * * *'  # renfort midi
-    - cron: '11 14 * * *'  # renfort carte du jour
-    - cron: '21 8 * * 0,6' # renfort série du week-end
-    - cron: '11 19 * * *'  # renfort soir
+    - cron: '11 19 * * *'  # soir
     - cron: '43 19 * * *'  # renfort soir
   workflow_dispatch: # lancé à la main ou depuis l'app
     inputs:
@@ -79,8 +79,12 @@ jobs:
           if [ "$ED" = "matin" ]; then CLE="$JOUR"; else CLE="$JOUR-$ED"; fi
           echo "edition=$ED" >> "$GITHUB_OUTPUT"
           echo "cle=$CLE" >> "$GITHUB_OUTPUT"
+          PAUSE=" $(node -p "(require('./config.json').pause || []).join(' ')" 2>/dev/null) "
+          if [ "${{ inputs.bonus }}" != "true" ] && [[ "$PAUSE" == *" $ED "* ]] && { [ "${{ github.event_name }}" = "schedule" ] || [ "$CHOIX" = "auto" ]; }; then
+            echo "Édition $ED en pause (config.json) : rien à faire."
+            echo "fait=oui" >> "$GITHUB_OUTPUT"
           # créneau programmé, ou bouton de l'app (sans « forcer ») : on ne refait pas une vidéo déjà publiée
-          if [ "${{ inputs.bonus }}" != "true" ] && [ "${{ inputs.forcer }}" != "true" ] && grep -q "^$CLE " historique.txt; then
+          elif [ "${{ inputs.bonus }}" != "true" ] && [ "${{ inputs.forcer }}" != "true" ] && grep -q "^$CLE " historique.txt; then
             echo "Édition $ED ($CLE) déjà fabriquée et publiée : rien à faire."
             echo "fait=oui" >> "$GITHUB_OUTPUT"
           else

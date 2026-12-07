@@ -31,5 +31,10 @@
   },
   "photos": {
     "melange": true
-  }
+  },
+  "pause": [
+    "midi",
+    "carte",
+    "serie"
+  ]
 }
