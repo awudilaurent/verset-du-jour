@@ -161,6 +161,15 @@ for (const i of indices) {
     fond: v.fond ?? FONDS[rang(i) % FONDS.length],
     animation: v.animation ?? ANIMATIONS[rang(i) % ANIMATIONS.length],
   };
+  // vraies photos en fond : seulement avec --photos (essai)
+  if (args.includes('--photos') && !CARTE) {
+    const {chercherPhotos} = await import('./photos.mjs');
+    inputProps.photos = await chercherPhotos({
+      textes: [inputProps.question, inputProps.texte, inputProps.application, `${inputProps.mot} — ${inputProps.texte}`],
+      dossierPublic: path.join(racine, 'public'), cle: `jour-${String(i + 1).padStart(3, '0')}`, graine: rang(i), defaut: 'peaceful nature light',
+      consigne: 'Vidéo chrétienne du verset du jour : photos paisibles et lumineuses (nature, ciel, lumière, mains, chemin, vie quotidienne simple), sans visage en gros plan, sans texte, sans symbole religieux d’une autre religion.',
+    });
+  }
   const navigateur = process.env.CHROME_PATH || null;
   const composition = await selectComposition({serveUrl, id: IMAGE ? 'CarteImage' : CARTE ? 'Carte' : 'Verset', inputProps, browserExecutable: navigateur});
   const prefixe = EDITION === 'matin' ? 'jour' : EDITION;
