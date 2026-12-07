@@ -168,6 +168,13 @@ if ((args.includes('--photos') || photosMelange) && !CARTE) {
     });
   }
 }
+// Pas de fichier dans public/music : une musique douce créée par le code (aucun droit d'auteur), différente chaque jour
+// (« musiqueFond »: false dans config.json pour l'enlever)
+let musiqueFond = null;
+if (!CARTE && !musiques.length && config.musiqueFond !== false) {
+  genererMusique('doux', 120, `${new Date().toISOString().slice(0, 10)}-${EDITION}-${decalage}`, path.join(racine, 'public', 'musique', 'fond.wav'));
+  musiqueFond = 'musique/fond.wav';
+}
 const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});
 fs.mkdirSync(path.join(racine, 'out'), {recursive: true});
 
@@ -179,7 +186,7 @@ for (const i of indices) {
     ...v,
     etiquette: ty.etiquette ?? (serieDuJour ? `SÉRIE « ${serieDuJour.nom.toUpperCase()} » · ${serieDuJour.rang}/${serieDuJour.total}` : undefined), ctaMot: ty.ctaMot, ctaSous: ty.ctaSous, moment: ty.moment,
     compte: config.compte,
-    musique: musiques.length ? `music/${musiques[i % musiques.length]}` : null,
+    musique: musiques.length ? `music/${musiques[i % musiques.length]}` : musiqueFond,
     voix: voixParIndice[i] ?? null,
     fond: v.fond ?? FONDS[rang(i) % FONDS.length],
     animation: v.animation ?? ANIMATIONS[rang(i) % ANIMATIONS.length],
