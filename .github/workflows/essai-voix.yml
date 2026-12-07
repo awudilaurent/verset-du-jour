@@ -77,7 +77,6 @@ jobs:
           # on garde les autres essais (une vidéo par sorte : ma-voix, gemini, les-deux)
           git fetch origin essai --depth=1 2>/dev/null && git --work-tree="$dossier" checkout origin/essai -- . 2>/dev/null || true
           git reset -q
-          rm -f "$dossier/essai-voix.mp4" "$dossier/essai-voix.json"
           cp "$(ls out/*.mp4 | head -1)" "$dossier/essai-$SORTE.mp4"
           node -e "require('fs').writeFileSync(process.argv[1], JSON.stringify({sorte: process.argv[2], script: process.argv[3], quand: new Date().toISOString()}, null, 2))" "$dossier/essai-$SORTE.json" "$SORTE" "${{ inputs.edition }}"
           cd "$dossier"
