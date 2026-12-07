@@ -29,7 +29,7 @@ permissions:
 
 concurrency:
   group: essai-voix
-  cancel-in-progress: true
+  cancel-in-progress: false # les essais passent l’un après l’autre
 
 jobs:
   essai:
