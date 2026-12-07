@@ -24,6 +24,12 @@
     "prononciation": {
       "Amen": "Amène"
     },
-    "cta": "Écris Amen. Et partage ce verset à quelqu'un qui en a besoin."
+    "cta": "Écris Amen. Et partage ce verset à quelqu'un qui en a besoin.",
+    "gemini": {
+      "melange": true
+    }
+  },
+  "photos": {
+    "melange": true
   }
 }
