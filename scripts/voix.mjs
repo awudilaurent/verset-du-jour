@@ -191,7 +191,7 @@ export const creerMoteur = async (config) => {
     if (modeles) return modeles;
     const j = await (await fetch(`${API}/models?pageSize=200`, {headers: entetes})).json();
     const tts = (j.models ?? []).map((x) => x.name.replace('models/', '')).filter((x) => /tts/.test(x));
-    modeles = [...new Set([...(gem.modeles ?? []), ...tts.filter((x) => /flash/.test(x)), ...tts])];
+    modeles = [...new Set([...(gem.modeles ?? []), ...tts.filter((x) => /flash/.test(x)).sort().reverse(), ...tts])];
     if (!modeles.length) throw new Error(j.error?.message ?? 'aucun modèle de voix Gemini');
     console.log(`🗣  Voix Gemini : ${gem.voix} (modèles : ${modeles.join(', ')})`);
     return modeles;
@@ -233,8 +233,8 @@ export const creerMoteur = async (config) => {
     try {
       for (const modele of await listeModeles()) {
         try { return adoucir(rogner(await demandeGemini(modele, texte))); } catch (e) {
-          if (!/ 404 | 400 /.test(` ${e.message.split(':')[0].split(' ')[1]} `)) throw e;
-          console.log(`  (${modele} indisponible → modèle suivant)`);
+          if (!/^Gemini (400|404|429) /.test(e.message)) throw e; // modèle absent ou sans quota : on essaie le suivant
+          console.log(`  (${modele} indisponible : ${e.message.slice(0, 60)}… → modèle suivant)`);
         }
       }
       throw new Error('aucun modèle de voix Gemini n’a répondu');
