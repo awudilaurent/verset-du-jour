@@ -242,6 +242,7 @@ export const creerMoteur = async (config) => {
           return ech;
         } catch (e) {
           if (!/^Gemini (400|404|429) /.test(e.message)) throw e; // modèle absent ou sans quota : on essaie le suivant
+          modeles = modeles.filter((x) => x !== modele); // et on ne le redemande plus pour cette vidéo
           console.log(`  (${modele} indisponible : ${e.message.slice(0, 60)}… → modèle suivant)`);
         }
       }
