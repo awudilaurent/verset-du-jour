@@ -71,16 +71,20 @@ jobs:
       - name: Rangement dans la branche essai
         env:
           GH_TOKEN: ${{ github.token }}
+          SORTE: ${{ inputs.gemini && inputs.ma_voix && 'les-deux' || inputs.gemini && 'gemini' || inputs.ma_voix && 'ma-voix' || 'habituelle' }}
         run: |
-          f=$(ls out/*.mp4 | head -1)
           dossier=$(mktemp -d)
-          cp "$f" "$dossier/essai-voix.mp4"
-          node -e "require('fs').writeFileSync(process.argv[1], JSON.stringify({script: process.argv[2], quand: new Date().toISOString(), maVoix: process.argv[3] === 'true', gemini: process.argv[4] === 'true'}, null, 2))" "$dossier/essai-voix.json" "${{ inputs.edition }}" "${{ inputs.ma_voix }}" "${{ inputs.gemini }}"
+          # on garde les autres essais (une vidéo par sorte : ma-voix, gemini, les-deux)
+          git fetch origin essai --depth=1 2>/dev/null && git --work-tree="$dossier" checkout origin/essai -- . 2>/dev/null || true
+          git reset -q
+          rm -f "$dossier/essai-voix.mp4" "$dossier/essai-voix.json"
+          cp "$(ls out/*.mp4 | head -1)" "$dossier/essai-$SORTE.mp4"
+          node -e "require('fs').writeFileSync(process.argv[1], JSON.stringify({sorte: process.argv[2], script: process.argv[3], quand: new Date().toISOString()}, null, 2))" "$dossier/essai-$SORTE.json" "$SORTE" "${{ inputs.edition }}"
           cd "$dossier"
-          git init -q -b essai
+          rm -rf .git && git init -q -b essai
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -q -m "Essai avec ma voix (${{ inputs.edition }})"
+          git add -A && git commit -q -m "Essai de voix ($SORTE)"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" essai
 
       - name: Notification
