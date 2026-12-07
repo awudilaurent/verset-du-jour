@@ -17,7 +17,7 @@ on:
         type: boolean
         default: false
       photos:
-        description: 'Avec de vraies photos en fond (Pexels)'
+        description: 'Avec de vraies photos en fond (Pixabay, Pexels ou Openverse)'
         type: boolean
         default: false
       edition:
@@ -72,6 +72,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
 
       - name: Rangement dans la branche essai
         env:

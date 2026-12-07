@@ -1,11 +1,15 @@
 // Vraies photos en fond (ESSAI) : seulement avec --photos.
 // 1. Gemini propose, pour chaque partie de la vidéo, une courte recherche de photo en anglais (concrète, sans marque ni logo).
-// 2. Pexels (photos libres de droits, gratuites) donne une photo verticale, téléchargée dans public/photos/<clé>/.
-// Sans clé PEXELS_API_KEY, ou si quelque chose échoue : pas de photo, la vidéo garde son fond habituel.
+// 2. Une banque de photos gratuites, utilisables commercialement sans citer l'auteur, donne une photo verticale,
+//    téléchargée dans public/photos/<clé>/ : Pixabay (clé PIXABAY_API_KEY), sinon Pexels (PEXELS_API_KEY),
+//    sinon Openverse (sans clé, seulement des photos du domaine public : licences CC0 et PDM).
+// Si quelque chose échoue : la partie garde la photo précédente (ou le fond habituel).
 import fs from 'node:fs';
 import path from 'node:path';
 
 const PEXELS = process.env.PEXELS_API_KEY ?? '';
+const PIXABAY = process.env.PIXABAY_API_KEY ?? '';
+const AGENT = {'User-Agent': 'StudioVideos/1.0 (generateur de videos)'};
 const GEMINI = process.env.GEMINI_API_KEY ?? '';
 const MODELES = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 
@@ -28,17 +32,27 @@ const recherches = async (textes, consigne, defaut) => {
   return textes.map(() => defaut);
 };
 
+// Renvoie une liste de photos {id, url, auteur, banque}
 const chercher = async (requete) => {
-  const r = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(requete)}&orientation=portrait&per_page=15`, {
-    headers: {Authorization: PEXELS}, signal: AbortSignal.timeout(30000),
-  });
-  if (!r.ok) throw new Error(`Pexels ${r.status}`);
-  return (await r.json()).photos ?? [];
+  const q = encodeURIComponent(requete);
+  if (PIXABAY) {
+    const r = await fetch(`https://pixabay.com/api/?key=${PIXABAY}&q=${q}&image_type=photo&orientation=vertical&safesearch=true&per_page=20`, {signal: AbortSignal.timeout(30000)});
+    if (!r.ok) throw new Error(`Pixabay ${r.status}`);
+    return ((await r.json()).hits ?? []).map((x) => ({id: `px${x.id}`, url: x.largeImageURL, auteur: x.user, banque: 'Pixabay'}));
+  }
+  if (PEXELS) {
+    const r = await fetch(`https://api.pexels.com/v1/search?query=${q}&orientation=portrait&per_page=15`, {headers: {Authorization: PEXELS}, signal: AbortSignal.timeout(30000)});
+    if (!r.ok) throw new Error(`Pexels ${r.status}`);
+    return ((await r.json()).photos ?? []).map((x) => ({id: `pe${x.id}`, url: x.src.portrait ?? x.src.large, auteur: x.photographer, banque: 'Pexels'}));
+  }
+  const r = await fetch(`https://api.openverse.org/v1/images/?q=${q}&license=cc0,pdm&category=photograph&aspect_ratio=tall&mature=false&page_size=20`, {headers: AGENT, signal: AbortSignal.timeout(30000)});
+  if (!r.ok) throw new Error(`Openverse ${r.status}`);
+  return ((await r.json()).results ?? []).filter((x) => x.url && (x.height ?? 0) >= 900)
+    .map((x) => ({id: `ov${x.id}`, url: x.url, auteur: x.creator ?? '?', banque: `Openverse ${x.license}`}));
 };
 
 // textes : un texte par partie de la vidéo ; renvoie la liste des photos (chemins pour staticFile), ou null
 export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defaut, graine = 0}) => {
-  if (!PEXELS) { console.warn('⚠ Pas de clé PEXELS_API_KEY : pas de photos, fond habituel.'); return null; }
   const dossier = path.join(dossierPublic, 'photos', cle);
   fs.rmSync(dossier, {recursive: true, force: true});
   fs.mkdirSync(dossier, {recursive: true});
@@ -53,12 +67,12 @@ export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defa
       const choix = libres[(graine + i) % Math.max(1, Math.min(5, libres.length))] ?? photos[0];
       if (!choix) throw new Error('aucune photo');
       prises.add(choix.id);
-      const img = await fetch(choix.src.portrait ?? choix.src.large2x ?? choix.src.large, {signal: AbortSignal.timeout(60000)});
+      const img = await fetch(choix.url, {headers: AGENT, signal: AbortSignal.timeout(60000)});
       if (!img.ok) throw new Error(`téléchargement ${img.status}`);
       const nom = `${String(i + 1).padStart(2, '0')}.jpg`;
       fs.writeFileSync(path.join(dossier, nom), Buffer.from(await img.arrayBuffer()));
       res.push(`photos/${cle}/${nom}`);
-      console.log(`  📷 ${i + 1}. « ${req[i]} » → ${choix.photographer} (Pexels)`);
+      console.log(`  📷 ${i + 1}. « ${req[i]} » → ${choix.auteur} (${choix.banque})`);
     } catch (e) {
       console.warn(`  ⚠ photo ${i + 1} (« ${req[i]} ») : ${e.message}`);
       res.push(res.at(-1) ?? null);
