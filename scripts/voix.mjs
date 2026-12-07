@@ -78,6 +78,29 @@ const rogner = (ech, seuil = 400) => {
   return ech.subarray(Math.max(0, a - marge), Math.min(ech.length, b + marge));
 };
 
+// La voix Gemini ajoute souvent un « clac » bref et fort (~80 ms) après un silence, à la fin (parfois au début) d'un paragraphe.
+// On repère les moments de voix (fenêtres de 10 ms) : un morceau isolé de moins de 300 ms, séparé du reste par 150 ms de silence
+// ou plus, au début ou à la fin, est retiré.
+export const retirerClaquements = (ech) => {
+  const f = Math.round(TAUX * 0.01);
+  const n = Math.floor(ech.length / f);
+  const groupes = [];
+  for (let k = 0; k < n; k++) {
+    let m = 0;
+    for (let i = k * f; i < (k + 1) * f; i++) m = Math.max(m, Math.abs(ech[i]));
+    if (m <= 1200) continue;
+    const g = groupes.at(-1);
+    if (g && k - g[1] < 5) { g[1] = k + 1; g[2] += m; g[3]++; } else groupes.push([k, k + 1, m, 1]);
+  }
+  // moins de 300 ms (souvent deux « clacs » collés) et fort de façon presque constante (un mot court, lui, varie)
+  const court = (g) => g[1] - g[0] < 30 && g[2] / g[3] >= 15000;
+  let retires = 0;
+  while (groupes.length > 1 && court(groupes.at(-1)) && groupes.at(-1)[0] - groupes.at(-2)[1] >= 15) { groupes.pop(); retires++; }
+  while (groupes.length > 1 && court(groupes[0]) && groupes[1][0] - groupes[0][1] >= 15) { groupes.shift(); retires++; }
+  if (!retires || !groupes.length) return ech;
+  return ech.subarray(Math.max(0, (groupes[0][0] - 5) * f), Math.min(ech.length, (groupes.at(-1)[1] + 10) * f));
+};
+
 // Petit fondu pour éviter les clics aux raccords
 const adoucir = (ech) => {
   const n = Math.min(ech.length >> 1, Math.round(TAUX * 0.01));
@@ -233,7 +256,7 @@ export const creerMoteur = async (config) => {
     try {
       for (const modele of await listeModeles()) {
         try {
-          const ech = adoucir(rogner(await demandeGemini(modele, texte)));
+          const ech = adoucir(rogner(retirerClaquements(await demandeGemini(modele, texte))));
           const attendu = texte.length / 14; // environ 14 caractères par seconde en français parlé
           if (ech.length / TAUX > attendu * 1.7 + 2) {
             console.warn(`  ⚠ voix Gemini suspecte (${(ech.length / TAUX).toFixed(1)} s pour environ ${attendu.toFixed(1)} s attendues) : voix habituelle pour cette partie`);
