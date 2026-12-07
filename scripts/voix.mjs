@@ -220,7 +220,7 @@ export const creerMoteur = async (config) => {
         return ech;
       }
       const attente = Number(/(\d+)s/.exec(JSON.stringify(j.error?.details ?? []))?.[1] ?? 20);
-      if ((r.status === 429 || r.status >= 500) && essai < (r.status === 429 ? 2 : 3) && attente <= 65 && !/limit: 0b/.test(j.error?.message ?? "")) {
+      if ((r.status === 429 || r.status >= 500) && essai < (r.status === 429 ? 2 : 3) && attente <= 65 && !/limit: 0/.test(j.error?.message ?? "")) {
         console.log(`  (voix Gemini occupée, nouvel essai dans ${attente} s)`);
         await new Promise((ok) => setTimeout(ok, attente * 1000));
         continue;
