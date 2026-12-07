@@ -148,6 +148,21 @@ if (voixActive) {
 const FONDS = ['particules', 'aurore', 'rayons', 'bokeh', 'etoiles', 'vagues', 'nuages'];
 const ANIMATIONS = ['monte', 'fondu', 'zoom', 'glisse', 'lumiere', 'descend'];
 
+// vraies photos en fond : seulement avec --photos (essai). Cherchées AVANT la préparation du rendu (bundle),
+// sinon elles ne font pas partie des fichiers de la vidéo.
+const photosParIndice = {};
+if (args.includes('--photos') && !CARTE) {
+  const {chercherPhotos} = await import('./photos.mjs');
+  for (const i of indices) {
+    const v = versets[i];
+    if (!v) continue;
+    photosParIndice[i] = await chercherPhotos({
+      textes: [v.question, v.texte, v.application, `${v.mot} — ${v.texte}`],
+      dossierPublic: path.join(racine, 'public'), cle: `jour-${String(i + 1).padStart(3, '0')}`, graine: rang(i), defaut: 'peaceful nature light',
+      consigne: 'Vidéo chrétienne du verset du jour : photos paisibles et lumineuses (nature, ciel, lumière, mains, chemin, vie quotidienne simple), sans visage en gros plan, sans texte, sans symbole religieux d’une autre religion.',
+    });
+  }
+}
 const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});
 fs.mkdirSync(path.join(racine, 'out'), {recursive: true});
 
@@ -164,15 +179,7 @@ for (const i of indices) {
     fond: v.fond ?? FONDS[rang(i) % FONDS.length],
     animation: v.animation ?? ANIMATIONS[rang(i) % ANIMATIONS.length],
   };
-  // vraies photos en fond : seulement avec --photos (essai)
-  if (args.includes('--photos') && !CARTE) {
-    const {chercherPhotos} = await import('./photos.mjs');
-    inputProps.photos = await chercherPhotos({
-      textes: [inputProps.question, inputProps.texte, inputProps.application, `${inputProps.mot} — ${inputProps.texte}`],
-      dossierPublic: path.join(racine, 'public'), cle: `jour-${String(i + 1).padStart(3, '0')}`, graine: rang(i), defaut: 'peaceful nature light',
-      consigne: 'Vidéo chrétienne du verset du jour : photos paisibles et lumineuses (nature, ciel, lumière, mains, chemin, vie quotidienne simple), sans visage en gros plan, sans texte, sans symbole religieux d’une autre religion.',
-    });
-  }
+  if (photosParIndice[i]) inputProps.photos = photosParIndice[i];
   const navigateur = process.env.CHROME_PATH || null;
   const composition = await selectComposition({serveUrl, id: IMAGE ? 'CarteImage' : CARTE ? 'Carte' : 'Verset', inputProps, browserExecutable: navigateur});
   const prefixe = EDITION === 'matin' ? 'jour' : EDITION;
