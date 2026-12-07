@@ -182,8 +182,8 @@ export const creerMoteur = async (config) => {
 
   // Voix Gemini (ESSAI, seulement si config.voix.gemini est donné) : une seule demande par scène pour ménager le quota gratuit.
   // En cas de refus (quota, panne), on revient à la voix habituelle pour le reste de la vidéo.
-  let gem = c.gemini && process.env.GEMINI_API_KEY ? {voix: 'Kore', ...c.gemini} : null;
-  if (c.gemini && !gem) console.warn('⚠ Voix Gemini demandée mais pas de clé GEMINI_API_KEY : voix habituelle.');
+  let gem = c.gemini?.voix && process.env.GEMINI_API_KEY ? {voix: 'Kore', ...c.gemini} : null;
+  if (c.gemini?.voix && !gem) console.warn('⚠ Voix Gemini demandée mais pas de clé GEMINI_API_KEY : voix habituelle.');
   const API = 'https://generativelanguage.googleapis.com/v1beta';
   const entetes = {'x-goog-api-key': process.env.GEMINI_API_KEY ?? '', 'Content-Type': 'application/json'};
   let modeles = null;
