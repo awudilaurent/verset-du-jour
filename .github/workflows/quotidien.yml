@@ -30,6 +30,10 @@ on:
         description: "Refaire la vidéo même si elle est déjà publiée (sinon on s'arrête)"
         type: boolean
         default: false
+      malgre_pause:
+        description: "Faire cette édition même si elle est en pause (bouton « La faire quand même » du Studio)"
+        type: boolean
+        default: false
       edition:
         description: "Édition (auto = selon l'heure)"
         type: choice
@@ -80,7 +84,7 @@ jobs:
           echo "edition=$ED" >> "$GITHUB_OUTPUT"
           echo "cle=$CLE" >> "$GITHUB_OUTPUT"
           PAUSE=" $(node -p "(require('./config.json').pause || []).join(' ')" 2>/dev/null) "
-          if [ "${{ inputs.bonus }}" != "true" ] && [[ "$PAUSE" == *" $ED "* ]] && { [ "${{ github.event_name }}" = "schedule" ] || [ "$CHOIX" = "auto" ]; }; then
+          if [ "${{ inputs.bonus }}" != "true" ] && [[ "$PAUSE" == *" $ED "* ]] && [ "${{ inputs.malgre_pause }}" != "true" ]; then
             echo "Édition $ED en pause (config.json) : rien à faire."
             echo "fait=oui" >> "$GITHUB_OUTPUT"
           # créneau programmé, ou bouton de l'app (sans « forcer ») : on ne refait pas une vidéo déjà publiée
