@@ -20,13 +20,17 @@ on:
         description: 'Avec de vraies photos en fond (Pixabay, Pexels ou Openverse)'
         type: boolean
         default: false
+      appel:
+        description: 'Fin personnalisée selon le verset (au lieu de « Écris Amen et partage »)'
+        type: boolean
+        default: false
       edition:
         description: 'Édition à essayer'
         type: choice
         options: [matin, midi, soir, serie]
         default: matin
 
-run-name: Essai de voix ${{ inputs.photos && 'photos' || '' }} ${{ inputs.gemini && 'Gemini' || '' }} ${{ inputs.ma_voix && '+ ma voix' || '' }} (${{ inputs.edition }})
+run-name: Essai de voix ${{ inputs.appel && 'fin perso' || '' }} ${{ inputs.photos && 'photos' || '' }} ${{ inputs.gemini && 'Gemini' || '' }} ${{ inputs.ma_voix && '+ ma voix' || '' }} (${{ inputs.edition }})
 
 permissions:
   contents: write
@@ -68,7 +72,7 @@ jobs:
           key: voix-${{ hashFiles('config.json') }}
 
       - name: Fabrication de la vidéo d'essai (avec ta voix)
-        run: node scripts/rendu.mjs --edition "${{ inputs.edition }}" ${{ inputs.ma_voix && '--ma-voix' || '' }} ${{ inputs.gemini && '--voix-gemini' || '' }} ${{ inputs.photos && '--photos' || '' }}
+        run: node scripts/rendu.mjs --edition "${{ inputs.edition }}" ${{ inputs.ma_voix && '--ma-voix' || '' }} ${{ inputs.gemini && '--voix-gemini' || '' }} ${{ inputs.photos && '--photos' || '' }} ${{ inputs.appel && '--appel' || '' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
@@ -79,7 +83,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # nom de l'essai : ma-voix, gemini, les-deux, photos… (une vidéo gardée par sorte)
-          SORTE=$(echo "${{ inputs.ma_voix && 'ma-voix' || '' }} ${{ inputs.gemini && 'gemini' || '' }} ${{ inputs.photos && 'photos' || '' }}" | xargs | tr ' ' '-')
+          SORTE=$(echo "${{ inputs.ma_voix && 'ma-voix' || '' }} ${{ inputs.gemini && 'gemini' || '' }} ${{ inputs.photos && 'photos' || '' }} ${{ inputs.appel && 'appel' || '' }}" | xargs | tr ' ' '-')
           [ "$SORTE" = "ma-voix-gemini" ] && SORTE=les-deux
           [ -n "$SORTE" ] || SORTE=habituelle
           dossier=$(mktemp -d)

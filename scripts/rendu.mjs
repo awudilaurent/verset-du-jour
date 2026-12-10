@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {creerMoteur, genererVoix, lecturePerso, voixPerso} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
+import {appelPersonnalise} from './appel.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
 const argsEd = process.argv.slice(2);
@@ -80,7 +81,10 @@ else if (EDITION !== 'matin') {
 }
 else indices = [(jourDeLAnnee() - 1) % versets.length];
 // textes propres au type (midi, soir) ajoutés au verset
-const enrichir = (v) => (v.type && TYPES[v.type] ? {...v, intro: TYPES[v.type].intro, cta: TYPES[v.type].cta} : v);
+const enrichir0 = (v) => (v.type && TYPES[v.type] ? {...v, intro: TYPES[v.type].intro, cta: TYPES[v.type].cta} : v);
+// Fin personnalisée selon le verset (--appel, ou "appelPersonnalise": true dans config.json) : voir scripts/appel.mjs
+const appels = {};
+const enrichir = (v, i) => (appels[i] ? {...enrichir0(v), cta: appels[i].voix} : enrichir0(v));
 
 // --bonus : « un autre verset » (bouton de l'app). Un verset au hasard, d'un autre thème que celui du jour,
 // avec un autre décor et une autre voix. Il ne remplace pas la vidéo du jour et n'est jamais publié.
@@ -138,7 +142,12 @@ if (voixActive) {
     const lecture = args.includes('--lecture') ? lecturePerso(args[args.indexOf('--lecture') + 1]) : null;
     if (lecture) { perso = {...(perso ?? {}), lecture}; console.log(`🎙  Tes lectures : ${Object.keys(lecture).join(', ')}`); }
     if (perso) console.log(`🎙  Ta voix : ${[perso.debut && 'début', perso.fin && 'fin'].filter(Boolean).join(' et ')}`);
-    voixParIndice[i] = await genererVoix(moteur, enrichir(versets[i]), dossierPublic, cle, configDuJour, perso);
+    if (args.includes('--appel') || config.appelPersonnalise === true) {
+      const moment = TYPES[versets[i].type]?.moment;
+      appels[i] = await appelPersonnalise(versets[i], moment === 'nuit' || moment === 'crepuscule' ? 'nuit' : moment === 'jour' ? 'jour' : 'matin');
+      console.log(appels[i] ? `💬 Fin personnalisée : « ${appels[i].mot} » · ${appels[i].sous}` : '💬 Fin habituelle');
+    }
+    voixParIndice[i] = await genererVoix(moteur, enrichir(versets[i], i), dossierPublic, cle, configDuJour, perso);
     console.log(`🎙  Voix prête : ${cle} (${moteur.nom() === 'edge' ? voixDuJour : moteur.nom().startsWith('Gemini') ? moteur.nom() : 'Piper, secours'})`);
   }
 }
@@ -184,7 +193,7 @@ for (const i of indices) {
   const ty = TYPES[v.type] ?? {};
   const inputProps = CARTE ? {...v, compte: config.compte, musique: IMAGE ? null : 'musique/carte.wav'} : {
     ...v,
-    etiquette: ty.etiquette ?? (serieDuJour ? `SÉRIE « ${serieDuJour.nom.toUpperCase()} » · ${serieDuJour.rang}/${serieDuJour.total}` : undefined), ctaMot: ty.ctaMot, ctaSous: ty.ctaSous, moment: ty.moment,
+    etiquette: ty.etiquette ?? (serieDuJour ? `SÉRIE « ${serieDuJour.nom.toUpperCase()} » · ${serieDuJour.rang}/${serieDuJour.total}` : undefined), ctaMot: appels[i]?.mot ?? ty.ctaMot, ctaSous: appels[i]?.sous ?? ty.ctaSous, moment: ty.moment,
     compte: config.compte,
     musique: musiques.length ? `music/${musiques[i % musiques.length]}` : musiqueFond,
     voix: voixParIndice[i] ?? null,
@@ -208,7 +217,7 @@ for (const i of indices) {
   // Métadonnées pour la publication
   fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify({
     titre: CARTE ? `${v.meditation.split(/[.?!]/)[0]} | ${v.reference}` : ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : serieDuJour ? `${v.question} | ${v.reference} · Série ${serieDuJour.nom} ${serieDuJour.rang}/${serieDuJour.total} #versetdujour` : `${v.question} | ${v.reference} #versetdujour`,
-    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏\n\n${config.hashtags}`,
+    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${appels[i] ? `Écris « ${appels[i].mot} » ${appels[i].sous} 🙏` : `${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏`}\n\n${config.hashtags}`,
     fichier: path.basename(sortie),
     edition: EDITION,
     ...(IMAGE ? {format: 'image'} : {}),

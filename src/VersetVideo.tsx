@@ -177,7 +177,7 @@ const Cta: React.FC<{compte: string; p: Palette; duree: number; mot?: string; so
   const s = spring({frame: f - 8, fps, config: {damping: 10}});
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: 100, opacity: o}}>
-      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: mot.length > 6 ? 76 : 92, color: p.texte, textAlign: 'center', lineHeight: 1.2}}>
+      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: mot.length > 16 ? 60 : mot.length > 11 ? 68 : mot.length > 6 ? 76 : 92, color: p.texte, textAlign: 'center', lineHeight: 1.2}}>
         Écris <span style={{color: p.accent, fontStyle: 'italic', whiteSpace: 'nowrap'}}>«&nbsp;{mot}&nbsp;»</span>
       </div>
       <div style={{
