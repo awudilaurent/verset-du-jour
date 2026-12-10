@@ -214,8 +214,30 @@ for (const i of indices) {
       x264Preset: 'veryfast',
     });
   }
+  // Aperçu (miniature YouTube, couverture Instagram) : la question 4 fois sur 5, le verset 1 fois sur 5.
+  // Tu peux en choisir un autre dans le Studio (bouton « Choisir l'aperçu »).
+  let apercu = null;
+  if (!IMAGE && !CARTE) {
+    try {
+      const img = (sec) => Math.ceil((sec ?? 0) * 30);
+      const vx = voixParIndice[i];
+      const dureeApp = vx ? Math.max(150, 9 + img(vx.application.duree) + 24) : 150;
+      const dureeCta = vx ? Math.max(105, 9 + img(vx.cta.duree) + 24) : 105;
+      const dureeAccroche = vx ? Math.max(105, 9 + img(vx.accroche.duree) + 15) : 105;
+      const sorte = bonus || rang(i) % 5 !== 4 ? 'question' : 'verset';
+      const frameQuestion = Math.min(45, dureeAccroche - 15);
+      const frameVerset = composition.durationInFrames - dureeCta - dureeApp - 15; // tout le verset est affiché
+      const frame = sorte === 'question' ? frameQuestion : frameVerset;
+      const fichierApercu = `apercu-${path.basename(sortie, '.mp4')}.jpg`;
+      await renderStill({composition, serveUrl, output: path.join(racine, 'out', fichierApercu), frame, inputProps, browserExecutable: navigateur, imageFormat: 'jpeg', jpegQuality: 90});
+      const sec = (f) => Math.round((f / 30) * 10) / 10;
+      apercu = {apercu: fichierApercu, apercuSorte: sorte, apercuSec: sec(frame), apercuQuestion: sec(frameQuestion), apercuVerset: sec(frameVerset)};
+      console.log(`🖼  Aperçu : ${sorte} (${apercu.apercuSec} s)`);
+    } catch (e) { console.warn(`⚠ Aperçu non créé : ${e.message}`); }
+  }
   // Métadonnées pour la publication
   fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify({
+    ...(apercu ?? {}),
     titre: CARTE ? `${v.meditation.split(/[.?!]/)[0]} | ${v.reference}` : ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : serieDuJour ? `${v.question} | ${v.reference} · Série ${serieDuJour.nom} ${serieDuJour.rang}/${serieDuJour.total} #versetdujour` : `${v.question} | ${v.reference} #versetdujour`,
     description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${appels[i] ? `Écris « ${appels[i].mot} » ${appels[i].sous} 🙏` : `${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏`}\n\n${config.hashtags}`,
     fichier: path.basename(sortie),

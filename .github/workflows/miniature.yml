@@ -1,0 +1,39 @@
+name: Miniature YouTube
+
+on:
+  workflow_dispatch: # lancé par l'app Studio quand tu choisis un autre aperçu pour une vidéo déjà publiée
+    inputs:
+      date:
+        description: 'Nom de la vidéo dans la branche videos (ex. 2026-12-10 ou 2026-12-10-midi)'
+        required: true
+
+run-name: Miniature du ${{ inputs.date }}
+
+permissions:
+  contents: read
+
+jobs:
+  miniature:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DATE: ${{ inputs.date }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aperçu choisi
+        run: |
+          [[ "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z]+)?$ ]] || { echo "Nom invalide"; exit 1; }
+          git fetch origin videos --depth=1
+          mkdir -p out
+          git --work-tree=out checkout origin/videos -- "$DATE.json" "$DATE.jpg"
+          git reset -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/miniature.mjs "$DATE"
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

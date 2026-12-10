@@ -53,6 +53,13 @@ for (const m of metas) {
     media: {body: fs.createReadStream(path.join(dossier, meta.fichier))},
   });
   meta.youtube = `https://youtube.com/shorts/${res.data.id}`;
+  // Miniature : l'aperçu choisi (la question ou le verset) plutôt qu'une image prise au hasard
+  if (meta.apercu && fs.existsSync(path.join(dossier, meta.apercu))) {
+    try {
+      await youtube.thumbnails.set({videoId: res.data.id, media: {mimeType: 'image/jpeg', body: fs.createReadStream(path.join(dossier, meta.apercu))}});
+      console.log('🖼  Miniature envoyée');
+    } catch (e) { console.warn(`⚠ Miniature refusée par YouTube (${e.message})`); }
+  }
   meta.publication = programmer ? 'programme' : 'publie';
   if (programmer) meta.enLigneA = sixHeures.toISOString();
   fs.writeFileSync(path.join(dossier, m), JSON.stringify(meta, null, 2)); // le lien apparaît ensuite dans l'app Studio

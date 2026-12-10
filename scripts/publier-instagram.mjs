@@ -52,7 +52,7 @@ for (const fichierMeta of cibles) {
     if (essai > 1) { console.log(`  ↻ Instagram : nouvel essai (${essai}/3)`); await attendre(30_000); }
     // 1. conteneur Reel (envoi « resumable » : pas besoin d'adresse publique pour la vidéo)
     const legende = `${meta.titre}\n\n${meta.description ?? ''}`.slice(0, 2200);
-    const {id, uri} = await graph(`${IG_USER_ID}/media`, {media_type: 'REELS', upload_type: 'resumable', caption: legende, share_to_feed: 'true'});
+    const {id, uri} = await graph(`${IG_USER_ID}/media`, {media_type: 'REELS', upload_type: 'resumable', caption: legende, share_to_feed: 'true', ...(meta.apercuSec != null ? {thumb_offset: String(Math.round(meta.apercuSec * 1000))} : {})});
     // 2. envoi du fichier
     const octets = fs.readFileSync(video);
     const r = await fetch(uri ?? `https://rupload.facebook.com/ig-api-upload/${V}/${id}`, {
