@@ -81,7 +81,7 @@ const rogner = (ech, seuil = 400) => {
 // La voix Gemini ajoute souvent un « clac » bref et fort (~80 ms) après un silence, à la fin (parfois au début) d'un paragraphe.
 // On repère les moments de voix (fenêtres de 10 ms) : un morceau isolé de moins de 300 ms, séparé du reste par 150 ms de silence
 // ou plus, au début ou à la fin, est retiré.
-export const retirerClaquements = (ech) => {
+const retirerClaquementsIsoles = (ech) => {
   const f = Math.round(TAUX * 0.01);
   const n = Math.floor(ech.length / f);
   const groupes = [];
@@ -99,6 +99,40 @@ export const retirerClaquements = (ech) => {
   while (groupes.length > 1 && court(groupes[0]) && groupes[1][0] - groupes[0][1] >= 15) { groupes.shift(); retires++; }
   if (!retires || !groupes.length) return ech;
   return ech.subarray(Math.max(0, (groupes[0][0] - 5) * f), Math.min(ech.length, (groupes.at(-1)[1] + 10) * f));
+};
+
+// Autre forme du « clac » : collé au dernier (ou premier) mot, sans silence entre les deux. Bloc très fort et presque constant
+// de 30 à 250 ms qui surgit d'un coup (une voix ne fait pas ça : elle monte et retombe).
+const clacColle = (ech, sens = 1) => {
+  const f = Math.round(TAUX * 0.01);
+  const n = Math.floor(ech.length / f);
+  const m = new Array(n);
+  for (let k = 0; k < n; k++) { let x = 0; for (let i = k * f; i < (k + 1) * f; i++) x = Math.max(x, Math.abs(ech[i])); m[k] = x; }
+  const at = (j) => (sens > 0 ? m[n - 1 - j] : m[j]); // j : distance depuis le bord
+  let j = 0;
+  while (j < n && at(j) <= 1200) j++;
+  for (let s = 0; s < 6 && j < n && at(j) < 12000; s++) j++; // petite traîne du clac (60 ms au plus)
+  const debut = j; let fin = j; let creux = 0;
+  for (; j < n; j++) {
+    if (at(j) >= 12000) { fin = j; creux = 0; } else if (++creux > 3) break;
+  }
+  const bloc = []; for (let x = debut; x <= fin; x++) bloc.push(at(x));
+  if (at(debut) < 12000 || bloc.length < 3 || bloc.length > 25) return null;
+  const haut = Math.max(...bloc);
+  if (haut < 15000 || bloc.filter((v) => v >= 0.7 * haut).length < 0.75 * bloc.length) return null;
+  const avant = []; for (let x = fin + 1; x <= fin + 8 && x < n; x++) avant.push(at(x));
+  if (!avant.length || Math.max(...avant) >= 0.5 * haut) return null;
+  return (fin + 1) * f; // nombre d'échantillons à retirer depuis le bord
+};
+
+export const retirerClaquements = (ech) => {
+  let e = retirerClaquementsIsoles(ech);
+  const fin = clacColle(e, 1);
+  if (fin) e = e.subarray(0, e.length - fin);
+  const debut = clacColle(e, -1);
+  if (debut) e = e.subarray(debut);
+  if (fin || debut) console.log(`  (clac retiré ${fin ? "à la fin" : ""}${fin && debut ? " et " : ""}${debut ? "au début" : ""})`);
+  return e;
 };
 
 // Petit fondu pour éviter les clics aux raccords
