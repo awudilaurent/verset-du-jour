@@ -52,13 +52,25 @@ for (const fichierMeta of cibles) {
     if (essai > 1) { console.log(`  ↻ Instagram : nouvel essai (${essai}/3)`); await attendre(30_000); }
     // 1. conteneur Reel (envoi « resumable » : pas besoin d'adresse publique pour la vidéo)
     const legende = `${meta.titre}\n\n${meta.description ?? ''}`.slice(0, 2200);
-    const {id, uri} = await graph(`${IG_USER_ID}/media`, {media_type: 'REELS', upload_type: 'resumable', caption: legende, share_to_feed: 'true', ...(meta.apercuSec != null ? {thumb_offset: String(Math.round(meta.apercuSec * 1000))} : {})});
-    // 2. envoi du fichier
-    const octets = fs.readFileSync(video);
-    const r = await fetch(uri ?? `https://rupload.facebook.com/ig-api-upload/${V}/${id}`, {
-      method: 'POST', headers: {Authorization: `OAuth ${FB_PAGE_TOKEN}`, offset: '0', file_size: String(octets.length)}, body: octets,
-    });
-    if (!r.ok) throw new Error(`envoi refusé (${r.status}) ${await r.text()}`);
+    const commun = {media_type: 'REELS', caption: legende, share_to_feed: 'true', ...(meta.apercuSec != null ? {thumb_offset: String(Math.round(meta.apercuSec * 1000))} : {})};
+    // Après un refus de l'envoi direct (fréquent pour les vidéos de plus de 30 s) : Instagram va chercher lui-même
+    // la même vidéo, déjà publiée sur la page Facebook (adresse fournie par Facebook)
+    const fbId = /\/reel\/(\d+)/.exec(meta.facebook ?? '')?.[1];
+    const adresseFb = essai > 1 && fbId ? (await graph(`${fbId}?fields=source`).catch((e) => { console.warn(`  (adresse Facebook introuvable : ${e.message})`); return {}; })).source : null;
+    let id;
+    if (adresseFb) {
+      console.log('  → Instagram va chercher la vidéo publiée sur Facebook');
+      ({id} = await graph(`${IG_USER_ID}/media`, {...commun, video_url: adresseFb}));
+    } else {
+      const c = await graph(`${IG_USER_ID}/media`, {...commun, upload_type: 'resumable'});
+      id = c.id;
+      // 2. envoi du fichier
+      const octets = fs.readFileSync(video);
+      const r = await fetch(c.uri ?? `https://rupload.facebook.com/ig-api-upload/${V}/${id}`, {
+        method: 'POST', headers: {Authorization: `OAuth ${FB_PAGE_TOKEN}`, offset: '0', file_size: String(octets.length)}, body: octets,
+      });
+      if (!r.ok) throw new Error(`envoi refusé (${r.status}) ${await r.text()}`);
+    }
     // 3. Instagram traite la vidéo (quelques secondes à quelques minutes)
     let statut = '';
     for (let k = 0; k < 40 && statut !== 'FINISHED'; k++) {
