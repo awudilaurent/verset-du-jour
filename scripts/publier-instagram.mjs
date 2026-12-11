@@ -75,8 +75,9 @@ for (const fichierMeta of cibles) {
     let statut = '';
     for (let k = 0; k < 40 && statut !== 'FINISHED'; k++) {
       await attendre(10_000);
-      statut = (await graph(`${id}?fields=status_code`)).status_code;
-      if (statut === 'ERROR' || statut === 'EXPIRED') throw new Error(`traitement Instagram : ${statut}`);
+      const etat = await graph(`${id}?fields=status_code,status`);
+      statut = etat.status_code;
+      if (statut === 'ERROR' || statut === 'EXPIRED') throw new Error(`traitement Instagram : ${statut} (${etat.status ?? 'sans détail'})`);
     }
     if (statut !== 'FINISHED') throw new Error('traitement Instagram trop long');
     // 4. publication
