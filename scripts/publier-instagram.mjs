@@ -68,9 +68,9 @@ for (const fichierMeta of cibles) {
       // 2. envoi du fichier
       let fichier = video;
       if (essai === 2) {
-        fichier = video.replace(/.mp4$/, '-ig.mp4');
+        fichier = video.replace(/[.]mp4$/, '-ig.mp4');
         try {
-          execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', video, '-c:v', 'libx264', '-profile:v', 'main', '-preset', 'veryfast', '-crf', '21', '-r', '30', '-pix_fmt', 'yuv420p',
+          execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', '-y', '-i', video, '-c:v', 'libx264', '-profile:v', 'main', '-preset', 'veryfast', '-crf', '21', '-r', '30', '-pix_fmt', 'yuv420p',
             '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2', '-movflags', '+faststart', fichier]);
           console.log('  → vidéo réencodée pour Instagram');
         } catch (e) { console.warn(`  (réencodage impossible : ${e.message.slice(0, 80)})`); fichier = video; }
