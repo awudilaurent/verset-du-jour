@@ -4,6 +4,7 @@
 // Instagram ne permet pas de programmer par l'API : le Reel part dès que la vidéo est fabriquée.
 import fs from 'node:fs';
 import path from 'node:path';
+import {execFileSync} from 'node:child_process';
 
 const {IG_USER_ID, FB_PAGE_TOKEN} = process.env;
 if (!IG_USER_ID || !FB_PAGE_TOKEN) { console.log('Instagram non relié : rien publié sur Instagram.'); process.exit(0); }
@@ -53,10 +54,10 @@ for (const fichierMeta of cibles) {
     // 1. conteneur Reel (envoi « resumable » : pas besoin d'adresse publique pour la vidéo)
     const legende = `${meta.titre}\n\n${meta.description ?? ''}`.slice(0, 2200);
     const commun = {media_type: 'REELS', caption: legende, share_to_feed: 'true', ...(meta.apercuSec != null ? {thumb_offset: String(Math.round(meta.apercuSec * 1000))} : {})};
-    // Après un refus de l'envoi direct (fréquent pour les vidéos de plus de 30 s) : Instagram va chercher lui-même
-    // la même vidéo, déjà publiée sur la page Facebook (adresse fournie par Facebook)
+    // 2e essai : la vidéo réencodée dans un format très classique (AAC 44,1 kHz, H.264 Main, « faststart »).
+    // 3e essai : Instagram va chercher lui-même la même vidéo, déjà publiée sur la page Facebook
     const fbId = /\/reel\/(\d+)/.exec(meta.facebook ?? '')?.[1];
-    const adresseFb = essai > 1 && fbId ? (await graph(`${fbId}?fields=source`).catch((e) => { console.warn(`  (adresse Facebook introuvable : ${e.message})`); return {}; })).source : null;
+    const adresseFb = essai > 2 && fbId ? (await graph(`${fbId}?fields=source`).catch((e) => { console.warn(`  (adresse Facebook introuvable : ${e.message})`); return {}; })).source : null;
     let id;
     if (adresseFb) {
       console.log('  → Instagram va chercher la vidéo publiée sur Facebook');
@@ -65,7 +66,16 @@ for (const fichierMeta of cibles) {
       const c = await graph(`${IG_USER_ID}/media`, {...commun, upload_type: 'resumable'});
       id = c.id;
       // 2. envoi du fichier
-      const octets = fs.readFileSync(video);
+      let fichier = video;
+      if (essai === 2) {
+        fichier = video.replace(/.mp4$/, '-ig.mp4');
+        try {
+          execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', video, '-c:v', 'libx264', '-profile:v', 'main', '-preset', 'veryfast', '-crf', '21', '-r', '30', '-pix_fmt', 'yuv420p',
+            '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2', '-movflags', '+faststart', fichier]);
+          console.log('  → vidéo réencodée pour Instagram');
+        } catch (e) { console.warn(`  (réencodage impossible : ${e.message.slice(0, 80)})`); fichier = video; }
+      }
+      const octets = fs.readFileSync(fichier);
       const r = await fetch(c.uri ?? `https://rupload.facebook.com/ig-api-upload/${V}/${id}`, {
         method: 'POST', headers: {Authorization: `OAuth ${FB_PAGE_TOKEN}`, offset: '0', file_size: String(octets.length)}, body: octets,
       });
