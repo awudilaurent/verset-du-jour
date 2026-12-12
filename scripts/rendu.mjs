@@ -145,7 +145,7 @@ if (voixActive) {
     if (args.includes('--appel') || config.appelPersonnalise === true) {
       const moment = TYPES[versets[i].type]?.moment;
       appels[i] = await appelPersonnalise(versets[i], moment === 'nuit' || moment === 'crepuscule' ? 'nuit' : moment === 'jour' ? 'jour' : 'matin',
-        args.includes('--style-fin') ? args[args.indexOf('--style-fin') + 1] : styleDuJour(({midi: 1, soir: 1, serie: 1}[EDITION] ?? 0) + i));
+        args.includes('--style-fin') ? args[args.indexOf('--style-fin') + 1] : styleDuJour({midi: 1, soir: 1, serie: 1}[EDITION] ?? 0));
       console.log(appels[i] ? `💬 Fin personnalisée (${appels[i].style}) : « ${appels[i].mot} » · ${appels[i].sous}` : '💬 Fin habituelle');
     }
     voixParIndice[i] = await genererVoix(moteur, enrichir(versets[i], i), dossierPublic, cle, configDuJour, perso);
