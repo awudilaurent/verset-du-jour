@@ -34,7 +34,6 @@
   },
   "pause": [
     "midi",
-    "carte",
     "serie",
     "soir"
   ],
