@@ -125,12 +125,39 @@ const clacColle = (ech, sens = 1) => {
   return (fin + 1) * f; // nombre d'échantillons à retirer depuis le bord
 };
 
+// Garde-fou : le même « clac » au milieu d'un texte (entre deux phrases). Bloc très fort (≥ 15 000), presque plat,
+// de 30 à 250 ms, qui surgit et s'arrête d'un coup : on le remplace par du silence (avec un petit fondu).
+const effacerClacsInterieurs = (ech) => {
+  const f = Math.round(TAUX * 0.01);
+  const n = Math.floor(ech.length / f);
+  const m = new Array(n);
+  for (let k = 0; k < n; k++) { let x = 0; for (let i = k * f; i < (k + 1) * f; i++) x = Math.max(x, Math.abs(ech[i])); m[k] = x; }
+  let out = null; let nb = 0;
+  for (let k = 1; k < n; k++) {
+    if (m[k] < 15000 || m[k - 1] >= 0.5 * m[k]) continue;
+    let fin = k; let creux = 0;
+    for (let j = k; j < n && j < k + 30; j++) { if (m[j] >= 12000) { fin = j; creux = 0; } else if (++creux > 3) break; }
+    const bloc = m.slice(k, fin + 1); const haut = Math.max(...bloc);
+    if (bloc.length < 3 || bloc.length > 25 || bloc.filter((v) => v >= 0.7 * haut).length < 0.75 * bloc.length) continue;
+    const avant = Math.max(0, ...m.slice(Math.max(0, k - 8), k)); const apres = Math.max(0, ...m.slice(fin + 1, fin + 9));
+    if (avant >= 0.5 * haut || apres >= 0.5 * haut) continue;
+    out ??= Int16Array.from(ech);
+    const a = k * f; const b = Math.min(out.length, (fin + 2) * f); const fondu = Math.round(TAUX * 0.005);
+    for (let i = a; i < b; i++) out[i] = 0;
+    for (let i = 0; i < fondu && a - 1 - i >= 0; i++) out[a - 1 - i] = Math.round(out[a - 1 - i] * (i / fondu));
+    nb++; k = fin;
+  }
+  if (nb) console.log(`  (garde-fou : ${nb} clac${nb > 1 ? 's' : ''} effacé${nb > 1 ? 's' : ''} au milieu)`);
+  return out ?? ech;
+};
+
 export const retirerClaquements = (ech) => {
   let e = retirerClaquementsIsoles(ech);
   const fin = clacColle(e, 1);
   if (fin) e = e.subarray(0, e.length - fin);
   const debut = clacColle(e, -1);
   if (debut) e = e.subarray(debut);
+  e = effacerClacsInterieurs(e);
   if (fin || debut) console.log(`  (clac retiré ${fin ? "à la fin" : ""}${fin && debut ? " et " : ""}${debut ? "au début" : ""})`);
   return e;
 };
