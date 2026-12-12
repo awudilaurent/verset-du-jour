@@ -184,7 +184,7 @@ jobs:
           git fetch origin videos --depth=1 2>/dev/null && git --work-tree="$dossier" checkout origin/videos -- . 2>/dev/null || true
           git reset -q
           # vidéo (.mp4) ou image du jour (.jpg), avec sa fiche (.json)
-          f=$(ls out/*.mp4 out/*.jpg 2>/dev/null | head -1)
+          f=$(ls out/*.mp4 2>/dev/null | head -1); [ -n "$f" ] || f=$(ls out/*.jpg 2>/dev/null | grep -v '/apercu-' | head -1) # (l'aperçu n'est pas la vidéo)
           ext="${f##*.}"
           NOM="$CLE"; [ "${{ inputs.bonus }}" = "true" ] && NOM="$JOUR-bonus"
           cp "$f" "$dossier/$NOM.$ext"
