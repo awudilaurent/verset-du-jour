@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {creerMoteur, genererVoix, lecturePerso, voixPerso} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
-import {appelPersonnalise} from './appel.mjs';
+import {appelPersonnalise, styleDuJour} from './appel.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
 const argsEd = process.argv.slice(2);
@@ -144,8 +144,9 @@ if (voixActive) {
     if (perso) console.log(`🎙  Ta voix : ${[perso.debut && 'début', perso.fin && 'fin'].filter(Boolean).join(' et ')}`);
     if (args.includes('--appel') || config.appelPersonnalise === true) {
       const moment = TYPES[versets[i].type]?.moment;
-      appels[i] = await appelPersonnalise(versets[i], moment === 'nuit' || moment === 'crepuscule' ? 'nuit' : moment === 'jour' ? 'jour' : 'matin');
-      console.log(appels[i] ? `💬 Fin personnalisée : « ${appels[i].mot} » · ${appels[i].sous}` : '💬 Fin habituelle');
+      appels[i] = await appelPersonnalise(versets[i], moment === 'nuit' || moment === 'crepuscule' ? 'nuit' : moment === 'jour' ? 'jour' : 'matin',
+        args.includes('--style-fin') ? args[args.indexOf('--style-fin') + 1] : styleDuJour(({midi: 1, soir: 1, serie: 1}[EDITION] ?? 0) + i));
+      console.log(appels[i] ? `💬 Fin personnalisée (${appels[i].style}) : « ${appels[i].mot} » · ${appels[i].sous}` : '💬 Fin habituelle');
     }
     voixParIndice[i] = await genererVoix(moteur, enrichir(versets[i], i), dossierPublic, cle, configDuJour, perso);
     console.log(`🎙  Voix prête : ${cle} (${moteur.nom() === 'edge' ? voixDuJour : moteur.nom().startsWith('Gemini') ? moteur.nom() : 'Piper, secours'})`);
