@@ -32,9 +32,7 @@
   "photos": {
     "melange": true
   },
-  "pause": [
-    "soir"
-  ],
+  "pause": [],
   "appelPersonnalise": true,
   "lienChaines": "https://awudilaurent.github.io/liens/"
 }
