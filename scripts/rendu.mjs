@@ -116,7 +116,7 @@ const rang = (i) => (modeJour ? Math.floor(Date.now() / 86400000) : i) + decalag
 const CARTE = EDITION === 'carte';
 // un jour sur deux, la carte est une IMAGE fixe (Facebook, Instagram, TikTok) ; en alternance avec l'info choc de Tech en 60
 const formatImpose = args.includes('--format') ? args[args.indexOf('--format') + 1] : null;
-const IMAGE = CARTE && (formatImpose ? formatImpose === 'image' : Math.floor(Date.now() / 86400000) % 2 === 0);
+const IMAGE = CARTE && (formatImpose ? formatImpose === 'image' : config.carteImage === true && Math.floor(Date.now() / 86400000) % 2 === 0); // par défaut : toujours en vidéo avec une musique douce (pour aller aussi sur YouTube)
 if (CARTE && !IMAGE) genererMusique('doux', 10.6, `${new Date().toISOString().slice(0, 10)}-carte`, path.join(racine, 'public', 'musique', 'carte.wav'));
 const voixActive = !CARTE && config.voix?.active !== false && !args.includes('--sans-voix');
 const voixParIndice = {};
