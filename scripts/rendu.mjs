@@ -182,7 +182,11 @@ if ((args.includes('--photos') || photosMelange) && !CARTE) {
 // (« musiqueFond »: false dans config.json pour l'enlever)
 let musiqueFond = null;
 if (!CARTE && !musiques.length && config.musiqueFond !== false) {
-  genererMusique('doux', 120, `${new Date().toISOString().slice(0, 10)}-${EDITION}-${decalage}`, path.join(racine, 'public', 'musique', 'fond.wav'));
+  // ambiance qui change chaque jour (et entre le matin et le soir) : nappe douce, piano, harpe, orgue, aube
+  const AMBIANCES = config.ambiances ?? ['doux', 'piano', 'harpe', 'orgue', 'aube'];
+  const ambiance = AMBIANCES[(Math.floor(Date.now() / 86400000) + decalage) % AMBIANCES.length];
+  console.log(`🎵 Ambiance : ${ambiance}`);
+  genererMusique(ambiance, 120, `${new Date().toISOString().slice(0, 10)}-${EDITION}-${decalage}`, path.join(racine, 'public', 'musique', 'fond.wav'));
   musiqueFond = 'musique/fond.wav';
 }
 const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});

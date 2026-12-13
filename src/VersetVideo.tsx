@@ -218,7 +218,7 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
   const p = getPalette(props.palette);
   const t = calculer(props.texte, props.voix);
   const voix = props.voix;
-  const volumeMusique = voix ? 0.15 : 0.5;
+  const volumeMusique = voix ? 0.09 : 0.35; // fond plus discret (demande du 13/12)
   const graine = props.reference;
   return (
     <AbsoluteFill>
