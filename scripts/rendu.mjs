@@ -13,6 +13,9 @@ import path from 'node:path';
 import {creerMoteur, genererVoix, lecturePerso, voixPerso} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
 import {appelPersonnalise, styleDuJour} from './appel.mjs';
+// Pas de tiret cadratin (« — ») dans les textes ni les descriptions : remplacé par une virgule
+const sansTirets = (x) => (typeof x === 'string' ? x.replace(/\s*—\s*/g, ', ').replace(/\s+–\s+/g, ', ').replace(/^, /gm, '')
+  : Array.isArray(x) ? x.map(sansTirets) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sansTirets(v)])) : x);
 
 const racine = path.resolve(import.meta.dirname, '..');
 const argsEd = process.argv.slice(2);
@@ -207,6 +210,7 @@ for (const i of indices) {
   };
   if (photosParIndice[i]) inputProps.photos = photosParIndice[i];
   const navigateur = process.env.CHROME_PATH || null;
+  Object.assign(inputProps, sansTirets(inputProps)); // textes affichés sans tiret cadratin
   const composition = await selectComposition({serveUrl, id: IMAGE ? 'CarteImage' : CARTE ? 'Carte' : 'Verset', inputProps, browserExecutable: navigateur});
   const prefixe = EDITION === 'matin' ? 'jour' : EDITION;
   const sortie = path.join(racine, 'out', bonus ? 'bonus.mp4' : `${prefixe}-${String(i + 1).padStart(3, '0')}.${IMAGE ? 'jpg' : 'mp4'}`);
@@ -241,14 +245,14 @@ for (const i of indices) {
     } catch (e) { console.warn(`⚠ Aperçu non créé : ${e.message}`); }
   }
   // Métadonnées pour la publication
-  fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify({
+  fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify(sansTirets({
     ...(apercu ?? {}),
     titre: CARTE ? `${v.meditation.split(/[.?!]/)[0]} | ${v.reference}` : ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : serieDuJour ? `${v.question} | ${v.reference} · Série ${serieDuJour.nom} ${serieDuJour.rang}/${serieDuJour.total} #versetdujour` : `${v.question} | ${v.reference} #versetdujour`,
-    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${appels[i] ? `Écris « ${appels[i].mot} » ${appels[i].sous} 🙏` : `${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏`}\n\n${config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}\n\n` : ''}${config.hashtags}`,
+    description: `« ${v.texte} »\n${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${appels[i] ? `Écris « ${appels[i].mot} » ${appels[i].sous} 🙏` : `${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏`}\n\n${config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}\n\n` : ''}${config.hashtags}`,
     fichier: path.basename(sortie),
     edition: EDITION,
     ...(IMAGE ? {format: 'image'} : {}),
     type: v.type ?? 'verset',
-  }, null, 2));
+  }), null, 2));
   console.log(`✔ ${sortie}${CARTE ? ' (carte du jour)' : ` (fond : ${inputProps.fond}, animation : ${inputProps.animation})`}`);
 }

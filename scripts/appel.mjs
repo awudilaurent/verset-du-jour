@@ -33,6 +33,7 @@ ${consigneMot[style]}
   qui a besoin de ce verset (ex. « et envoie-la à quelqu'un qui se sent seul »). ${moment === 'nuit' ? 'Ton doux du soir.' : ''}
 Règles : simple, respectueux, fidèle au sens du verset, aucune promesse de miracle, d'argent ou de guérison, pas de « lien en bio », pas de « abonne-toi ».
 Écris en français correct, avec tous les accents (é, è, à, ê…).
+Jamais de tiret cadratin (« — »).
 Réponds seulement par un objet JSON : {"mot": "...", "sous": "..."}`;
 
 const propre = (x) => String(x ?? '').replace(/[«»"“”]/g, '').replace(/\s+/g, ' ').trim();
