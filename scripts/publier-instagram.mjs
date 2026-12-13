@@ -13,6 +13,9 @@ const dossier = path.resolve(import.meta.dirname, '..', 'out');
 const cibles = process.argv[2] ? [path.resolve(process.argv[2])]
   : fs.readdirSync(dossier).filter((f) => f.endsWith('.json')).map((f) => path.join(dossier, f));
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+// Story : la même vidéo est aussi mise en story juste après le Reel (« story »: false dans config.json pour l'arrêter)
+const config = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', 'config.json'), 'utf8')); } catch { return {}; } })();
+const AVEC_STORY = config.story !== false;
 const graph = async (chemin, corps = null) => {
   const url = `https://graph.facebook.com/${V}/${chemin}${corps ? '' : `${chemin.includes('?') ? '&' : '?'}access_token=${FB_PAGE_TOKEN}`}`;
   const r = await fetch(url, corps ? {method: 'POST', body: new URLSearchParams({...corps, access_token: FB_PAGE_TOKEN})} : {});
@@ -99,6 +102,41 @@ for (const fichierMeta of cibles) {
   } catch (e) {
     console.warn(`⚠ Instagram : ${path.basename(fichierMeta)} non publié, essai ${essai}/3 (${e.message})`);
   }
+  }
+  // Story Instagram : la même vidéo, juste après le Reel (un échec ne touche pas au Reel)
+  if (AVEC_STORY && meta.instagram && !meta.instagramStory) {
+    for (let essai = 1; essai <= 2 && !meta.instagramStory; essai++) {
+      try {
+        let id;
+        const fbId = /\/reel\/(\d+)/.exec(meta.facebook ?? '')?.[1];
+        const adresseFb = essai > 1 && fbId ? (await graph(`${fbId}?fields=source`).catch(() => ({}))).source : null;
+        if (adresseFb) ({id} = await graph(`${IG_USER_ID}/media`, {media_type: 'STORIES', video_url: adresseFb}));
+        else {
+          const c = await graph(`${IG_USER_ID}/media`, {media_type: 'STORIES', upload_type: 'resumable'});
+          id = c.id;
+          const autre = video.replace(/[.]mp4$/, '-ig.mp4');
+          const octets = fs.readFileSync(fs.existsSync(autre) ? autre : video);
+          const r = await fetch(c.uri ?? `https://rupload.facebook.com/ig-api-upload/${V}/${id}`, {
+            method: 'POST', headers: {Authorization: `OAuth ${FB_PAGE_TOKEN}`, offset: '0', file_size: String(octets.length)}, body: octets,
+          });
+          if (!r.ok) throw new Error(`envoi refusé (${r.status}) ${await r.text()}`);
+        }
+        let statut = '';
+        for (let k = 0; k < 30 && statut !== 'FINISHED'; k++) {
+          await attendre(10_000);
+          const etat = await graph(`${id}?fields=status_code,status`);
+          statut = etat.status_code;
+          if (statut === 'ERROR' || statut === 'EXPIRED') throw new Error(`traitement : ${statut} (${etat.status ?? 'sans détail'})`);
+        }
+        if (statut !== 'FINISHED') throw new Error('traitement trop long');
+        const pub = await graph(`${IG_USER_ID}/media_publish`, {creation_id: id});
+        meta.instagramStory = pub.id;
+        fs.writeFileSync(fichierMeta, JSON.stringify(meta, null, 2));
+        console.log('✔ Instagram : story publiée');
+      } catch (e) {
+        console.warn(`⚠ Instagram : story non publiée, essai ${essai}/2 (${e.message})`);
+      }
+    }
   }
 }
 // un échec Instagram ne doit jamais bloquer YouTube : on termine toujours sans erreur
