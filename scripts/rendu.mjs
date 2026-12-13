@@ -244,7 +244,7 @@ for (const i of indices) {
   fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify({
     ...(apercu ?? {}),
     titre: CARTE ? `${v.meditation.split(/[.?!]/)[0]} | ${v.reference}` : ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : serieDuJour ? `${v.question} | ${v.reference} · Série ${serieDuJour.nom} ${serieDuJour.rang}/${serieDuJour.total} #versetdujour` : `${v.question} | ${v.reference} #versetdujour`,
-    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${appels[i] ? `Écris « ${appels[i].mot} » ${appels[i].sous} 🙏` : `${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏`}\n\n${config.hashtags}`,
+    description: `« ${v.texte} »\n— ${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${appels[i] ? `Écris « ${appels[i].mot} » ${appels[i].sous} 🙏` : `${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏`}\n\n${config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}\n\n` : ''}${config.hashtags}`,
     fichier: path.basename(sortie),
     edition: EDITION,
     ...(IMAGE ? {format: 'image'} : {}),
