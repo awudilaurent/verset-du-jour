@@ -10,5 +10,17 @@
         "auth": "iF9Sv-D9au2B_J0gVqUUJQ"
       }
     }
+  },
+  {
+    "appareil": "Android",
+    "date": "2026-12-13T15:22:20.388Z",
+    "abonnement": {
+      "endpoint": "https://fcm.googleapis.com/fcm/send/fcBLQEquNM0:APA91bFFJCg0LE2KQAmw07aqN55TJKDano_hR84K-4e014vEfst35M7bMGHIcSEgxd59qAJw5njs8fmYKFYDB81WT-J0a3TLxRIm75ZfO03fIYJ_oa-AIUbrfDGtnfYDQPFM8eDlrYhp",
+      "expirationTime": null,
+      "keys": {
+        "p256dh": "BDgxAIgDUFFSEtj4jdnSYWRnpCYC7WmcZqyLKU6Y0FvID8MBO69xQ86nG4hWPpieGo4vlR8-MTk7fUZT8SbXtR0",
+        "auth": "IHuihITYEw6gjzqHn20mew"
+      }
+    }
   }
 ]
