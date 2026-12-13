@@ -19,6 +19,20 @@ const api = async (chemin, corps) => {
   return j;
 };
 
+// Story : la même vidéo est aussi mise en story sur la page, si le Reel part tout de suite
+// (une story ne se programme pas ; « story »: false dans config.json pour l'arrêter)
+const config = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', 'config.json'), 'utf8')); } catch { return {}; } })();
+const storyFacebook = async (video) => {
+  const {video_id: id, upload_url: adresse} = await api(`${FB_PAGE_ID}/video_stories`, {upload_phase: 'start'});
+  const octets = fs.readFileSync(video);
+  const r = await fetch(adresse ?? `https://rupload.facebook.com/video-upload/${V}/${id}`, {
+    method: 'POST', headers: {Authorization: `OAuth ${FB_PAGE_TOKEN}`, offset: '0', file_size: String(octets.length)}, body: octets,
+  });
+  if (!r.ok) throw new Error(`envoi refusé (${r.status}) ${await r.text()}`);
+  const fin = await api(`${FB_PAGE_ID}/video_stories`, {upload_phase: 'finish', video_id: id});
+  return fin.post_id ?? id;
+};
+
 let erreurs = 0;
 for (const fichierMeta of cibles) {
   const meta = JSON.parse(fs.readFileSync(fichierMeta, 'utf8'));
@@ -70,6 +84,13 @@ for (const fichierMeta of cibles) {
     meta.facebook = `https://www.facebook.com/reel/${id}`;
     fs.writeFileSync(fichierMeta, JSON.stringify(meta, null, 2));
     console.log(`✔ Facebook ${programme ? `(programmé pour ${meta.enLigneA})` : ''} : ${meta.facebook}`);
+    if (config.story !== false && !programme) {
+      try {
+        meta.facebookStory = await storyFacebook(video);
+        fs.writeFileSync(fichierMeta, JSON.stringify(meta, null, 2));
+        console.log('✔ Facebook : story publiée');
+      } catch (e) { console.warn(`⚠ Facebook : story non publiée (${e.message})`); }
+    } else if (programme && config.story !== false) console.log('  (Reel programmé : pas de story, elle partirait avant la vidéo)');
   } catch (e) {
     erreurs++;
     console.warn(`⚠ Facebook : ${path.basename(fichierMeta)} non publié (${e.message})`);
