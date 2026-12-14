@@ -18,6 +18,10 @@ on:
         description: "Heure de mise en ligne (ISO, ex. 2026-12-14T19:00:00Z) ; vide = heure habituelle du format"
         type: string
         default: ''
+      sans_youtube:
+        description: "Facebook seulement (YouTube déjà fait)"
+        type: boolean
+        default: false
 
 run-name: ${{ format('Vidéo longue {0}{1}', inputs.release, inputs.id) }}
 
@@ -66,6 +70,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          SANS_YOUTUBE: ${{ inputs.sans_youtube && '1' || '' }}
 
       - name: Liens
         run: cat out/long-*.json

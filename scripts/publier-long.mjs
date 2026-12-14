@@ -19,7 +19,7 @@ console.log(`${meta.titre}\n${programmer ? `Programmé pour ${quand.toISOString(
 
 // ---------- YouTube ----------
 const {YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN} = process.env;
-if (YT_CLIENT_ID && YT_CLIENT_SECRET && YT_REFRESH_TOKEN) {
+if (YT_CLIENT_ID && YT_CLIENT_SECRET && YT_REFRESH_TOKEN && process.env.SANS_YOUTUBE !== '1') {
   const auth = new google.auth.OAuth2(YT_CLIENT_ID, YT_CLIENT_SECRET);
   auth.setCredentials({refresh_token: YT_REFRESH_TOKEN});
   const youtube = google.youtube({version: 'v3', auth});
@@ -40,15 +40,29 @@ if (YT_CLIENT_ID && YT_CLIENT_SECRET && YT_REFRESH_TOKEN) {
 const {FB_PAGE_ID, FB_PAGE_TOKEN} = process.env;
 if (FB_PAGE_ID && FB_PAGE_TOKEN) {
   try {
-    const form = new FormData();
-    form.append('access_token', FB_PAGE_TOKEN);
-    form.append('title', meta.titre.slice(0, 250));
-    form.append('description', meta.description);
-    if (programmer) { form.append('published', 'false'); form.append('scheduled_publish_time', String(Math.floor(quand / 1000))); }
-    form.append('source', new Blob([fs.readFileSync(video)], {type: 'video/mp4'}), meta.fichier);
-    const r = await fetch(`https://graph-video.facebook.com/v21.0/${FB_PAGE_ID}/videos`, {method: 'POST', body: form, signal: AbortSignal.timeout(20 * 60 * 1000)});
-    const j = await r.json();
-    if (!r.ok || !j.id) throw new Error(JSON.stringify(j.error ?? j).slice(0, 200));
+    // envoi par morceaux (obligatoire pour les gros fichiers)
+    const G = `https://graph-video.facebook.com/v21.0/${FB_PAGE_ID}/videos`;
+    const appel = async (champs, morceau) => {
+      const form = new FormData();
+      form.append('access_token', FB_PAGE_TOKEN);
+      for (const [k, v] of Object.entries(champs)) form.append(k, v);
+      if (morceau) form.append('video_file_chunk', new Blob([morceau], {type: 'application/octet-stream'}), 'morceau');
+      const r = await fetch(G, {method: 'POST', body: form, signal: AbortSignal.timeout(10 * 60 * 1000)});
+      const texte = await r.text();
+      let j; try { j = JSON.parse(texte); } catch { throw new Error(`réponse ${r.status} : ${texte.slice(0, 150)}`); }
+      if (!r.ok || j.error) throw new Error(JSON.stringify(j.error ?? j).slice(0, 200));
+      return j;
+    };
+    const octets = fs.readFileSync(video);
+    const debut = await appel({upload_phase: 'start', file_size: String(octets.length)});
+    let {start_offset: a, end_offset: b} = debut;
+    while (Number(a) < Number(b)) {
+      const k = await appel({upload_phase: 'transfer', upload_session_id: debut.upload_session_id, start_offset: String(a)}, octets.subarray(Number(a), Number(b)));
+      ({start_offset: a, end_offset: b} = k);
+    }
+    await appel({upload_phase: 'finish', upload_session_id: debut.upload_session_id, title: meta.titre.slice(0, 250), description: meta.description,
+      ...(programmer ? {published: 'false', scheduled_publish_time: String(Math.floor(quand / 1000))} : {})});
+    const j = {id: debut.video_id};
     meta.facebook = `https://www.facebook.com/${FB_PAGE_ID}/videos/${j.id}`;
     console.log(`✔ Facebook : ${meta.facebook}`);
   } catch (e) { console.warn(`⚠ Facebook : ${e.message}`); }
