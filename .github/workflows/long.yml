@@ -1,0 +1,71 @@
+name: Vidéo longue
+
+# Vidéos longues en paysage : méditation d'un verset (jeudi, en ligne à 19 h) et étude d'un chapitre (samedi, en ligne à 16 h).
+# Heure de Lomé = UTC. Lancement à la main : soit une vidéo déjà faite (brouillon de « release » GitHub),
+# soit une fiche de data/longs/ à fabriquer.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Brouillon de release contenant la vidéo déjà faite (long-<id>.mp4 + .json)"
+        type: string
+        default: ''
+      id:
+        description: "Fiche data/longs/<id>.json à fabriquer (si pas de release)"
+        type: string
+        default: ''
+      heure:
+        description: "Heure de mise en ligne (ISO, ex. 2026-12-14T19:00:00Z) ; vide = heure habituelle du format"
+        type: string
+        default: ''
+
+run-name: ${{ format('Vidéo longue {0}{1}', inputs.release, inputs.id) }}
+
+concurrency:
+  group: long-${{ inputs.release }}${{ inputs.id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  long:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Vidéo déjà faite
+        if: ${{ inputs.release != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mkdir -p out && gh release download "${{ inputs.release }}" -D out -p 'long-*'
+
+      - uses: actions/setup-python@v5
+        if: ${{ inputs.release == '' }}
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - if: ${{ inputs.release == '' }}
+        run: pip install -r requirements.txt
+      - name: Fabrication
+        if: ${{ inputs.release == '' }}
+        run: node scripts/long.mjs "${{ inputs.id }}"
+
+      - name: Publication YouTube et Facebook
+        run: for f in out/long-*.json; do node scripts/publier-long.mjs "$f" "${{ inputs.heure }}"; done
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+
+      - name: Liens
+        run: cat out/long-*.json

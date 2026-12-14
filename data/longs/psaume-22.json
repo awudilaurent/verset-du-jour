@@ -1,0 +1,175 @@
+{
+  "id": "psaume-22",
+  "format": "meditation",
+  "titreYoutube": "« Mon Dieu, pourquoi m'as-tu abandonné ? » Psaume 22:2 | Méditation",
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "MÉDITATION",
+          "titre": "Psaume 22",
+          "sous": "Mon Dieu, pourquoi m'as-tu abandonné ?",
+          "voix": "Tu as peut-être déjà eu l'impression que Dieu était loin. Que tu priais, et que rien ne se passait. Aujourd'hui, on médite ensemble un seul verset : Psaume 22, verset 2."
+        }
+      ]
+    },
+    {
+      "nom": "Le verset",
+      "fond": "etoiles",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 1,
+          "titre": "Le verset",
+          "voix": "Prends un moment, respire, et écoute."
+        },
+        {
+          "k": "lecture",
+          "livre": 19,
+          "chapitre": 22,
+          "nomLivre": "Psaume",
+          "de": 2,
+          "a": 2
+        },
+        {
+          "k": "idee",
+          "grand": "Le cri de David… et de Jésus",
+          "petit": "Matthieu 27:46",
+          "voix": "C'est le cri de David. Et ce cri, Jésus l'a repris sur la croix, dans Matthieu chapitre 27, verset 46."
+        },
+        {
+          "k": "liste",
+          "titre": "Mot à mot",
+          "items": [
+            {
+              "t": "« Mon Dieu ! mon Dieu ! »",
+              "s": "il appelle encore Dieu le sien",
+              "voix": "Regardons-le mot à mot. D'abord : Mon Dieu, mon Dieu. Même dans la douleur, David dit encore « mon » Dieu."
+            },
+            {
+              "t": "« pourquoi »",
+              "s": "il ose dire ce qu'il ressent",
+              "voix": "Ensuite : pourquoi. David ne cache pas sa question. Il ose dire à Dieu ce qu'il ressent."
+            },
+            {
+              "t": "« m'as-tu abandonné »",
+              "s": "le sentiment n'est pas la réalité",
+              "voix": "Enfin : m'as-tu abandonné. C'est ce qu'il ressent. Mais ce qu'on ressent n'est pas toujours ce qui est vrai."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "La méditation",
+      "fond": "aurore",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 2,
+          "titre": "La méditation",
+          "voix": "Maintenant, méditons."
+        },
+        {
+          "k": "idee",
+          "grand": "Il dit encore « Mon Dieu »",
+          "voix": "David traverse une profonde détresse. Il a l'impression que Dieu est loin. Pourtant, regarde bien : il continue de dire « Mon Dieu »."
+        },
+        {
+          "k": "idee",
+          "grand": "Le silence de Dieu n'est pas son absence",
+          "voix": "Cela nous rappelle une chose importante : le silence de Dieu ne signifie pas son absence. Même quand tu ne comprends pas ta saison, tu peux continuer à lui faire confiance."
+        },
+        {
+          "k": "idee",
+          "grand": "Du cri… à la louange",
+          "petit": "Psaume 22:23",
+          "voix": "Et ce psaume ne s'arrête pas sur ce cri. À la fin, David témoigne de la fidélité de Dieu et proclame sa grandeur devant les autres : « Je publierai ton nom parmi mes frères. »"
+        },
+        {
+          "k": "liste",
+          "titre": "Aujourd'hui, ne lâche pas",
+          "items": [
+            {
+              "t": "Continue de prier",
+              "voix": "Alors ne laisse pas ce que tu traverses aujourd'hui te faire abandonner Dieu. Continue de prier."
+            },
+            {
+              "t": "Continue de croire",
+              "voix": "Continue de croire."
+            },
+            {
+              "t": "Continue d'avancer",
+              "s": "même sans voir encore la réponse",
+              "voix": "Et continue d'avancer, même si tu ne vois pas encore la réponse."
+            }
+          ]
+        },
+        {
+          "k": "idee",
+          "grand": "Ta détresse d'aujourd'hui, ton témoignage de demain",
+          "voix": "Dieu travaille aussi dans les saisons que tu ne comprends pas. Ce que tu traverses aujourd'hui peut devenir demain un témoignage de sa fidélité."
+        }
+      ]
+    },
+    {
+      "nom": "La prière",
+      "fond": "bokeh",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 3,
+          "titre": "Prions ensemble",
+          "voix": "Prions ensemble."
+        },
+        {
+          "k": "priere",
+          "voix": "Seigneur, parfois tu me sembles loin."
+        },
+        {
+          "k": "priere",
+          "voix": "Mais comme David, je veux encore te dire : mon Dieu."
+        },
+        {
+          "k": "priere",
+          "voix": "Merci, parce que ton silence n'est pas ton absence."
+        },
+        {
+          "k": "priere",
+          "voix": "Donne-moi la force de continuer à prier, à croire, et à avancer."
+        },
+        {
+          "k": "priere",
+          "voix": "Transforme ce que je traverse en témoignage de ta fidélité."
+        },
+        {
+          "k": "priere",
+          "voix": "Au nom de Jésus. Amen."
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "question",
+          "texte": "Qu'est-ce que tu traverses en ce moment ?",
+          "voix": "Et toi, qu'est-ce que tu traverses en ce moment ? Écris-le en commentaire, et prenons le temps de prier les uns pour les autres. Écris Amen si cette parole te parle."
+        },
+        {
+          "k": "fin",
+          "voix": "Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt."
+        }
+      ]
+    }
+  ]
+}
