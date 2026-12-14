@@ -61,7 +61,7 @@ jobs:
       edition: ${{ steps.deja.outputs.edition }}
       cle: ${{ steps.deja.outputs.cle }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: historique.txt
       - id: deja
@@ -104,22 +104,22 @@ jobs:
       EDITION: ${{ needs.verif.outputs.edition }}
       CLE: ${{ needs.verif.outputs.cle }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
 
       # Voix off gratuite et hors ligne (Piper)
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements.txt
       - run: pip install -r requirements.txt
       - name: Cache du modèle de voix
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .voix
           key: voix-${{ hashFiles('config.json') }}
@@ -154,7 +154,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
       - name: Vidéo téléchargeable (pour TikTok / Instagram / WhatsApp)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: verset-du-jour
           path: out/
