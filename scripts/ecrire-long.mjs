@@ -1,0 +1,225 @@
+// Écrit la prochaine vidéo longue avec Gemini (gratuit) : méditation d'un verset ou étude d'un chapitre (4 questions).
+//   node scripts/ecrire-long.mjs meditation|etude      → data/longs/<id>.json, et affiche l'id
+// Le texte biblique vient de la Louis Segond 1910. Contrôles avant d'accepter la réponse de Gemini :
+//  - chaque citation doit se trouver telle quelle dans le chapitre (pas de verset inventé) ;
+//  - chaque personnage cité doit apparaître dans le texte ;
+//  - références limitées au chapitre étudié, longueurs maîtrisées, pas de tiret cadratin.
+// Si aucune réponse ne passe les contrôles, le script s'arrête en erreur : rien n'est fabriqué ni publié.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const racine = path.resolve(import.meta.dirname, '..');
+const format = process.argv[2];
+if (!['meditation', 'etude'].includes(format)) throw new Error('Usage : node scripts/ecrire-long.mjs meditation|etude');
+const GEMINI = process.env.GEMINI_API_KEY ?? '';
+if (!GEMINI) throw new Error('Clé GEMINI_API_KEY absente');
+const MODELES = ['gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
+
+// ---------- Prochain passage ----------
+const programme = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'longs', 'programme.json'), 'utf8'))[format];
+const fHisto = path.join(racine, 'historique-longs.txt');
+const histo = fs.existsSync(fHisto) ? fs.readFileSync(fHisto, 'utf8') : '';
+const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const idDe = (p) => slug(format === 'meditation' ? `${p.nom} ${p.chapitre} ${p.verset}` : `${p.nom} ${p.chapitre}`);
+const faits = programme.filter((p) => histo.includes(` ${idDe(p)} `));
+// une fois la liste finie, on recommence au début (les plus anciennes d'abord)
+const p = programme.find((x) => !faits.includes(x)) ?? programme[0];
+const id = idDe(p);
+
+const fBible = path.join(racine, 'data', 'longs', 'bible', `${p.livre}-${p.chapitre}.json`);
+if (!fs.existsSync(fBible)) {
+  const r = await fetch(`https://api.getbible.net/v2/ls1910/${p.livre}/${p.chapitre}.json`, {signal: AbortSignal.timeout(30000)});
+  if (!r.ok) throw new Error(`Texte biblique introuvable (${r.status})`);
+  fs.writeFileSync(fBible, await r.text());
+}
+const versets = JSON.parse(fs.readFileSync(fBible, 'utf8')).verses.map((v) => ({n: v.verse, texte: v.text.replace(/\s+/g, ' ').replace(/\s*-\s*$/, '').trim()}));
+const chapitre = versets.map((v) => `${v.n} ${v.texte}`).join('\n');
+const leVerset = format === 'meditation' ? versets.find((v) => v.n === p.verset) : null;
+if (format === 'meditation' && !leVerset) throw new Error(`Verset ${p.nom} ${p.chapitre}:${p.verset} introuvable`);
+const ref = format === 'meditation' ? `${p.nom} ${p.chapitre}:${p.verset}` : `${p.nom} ${p.chapitre}`;
+console.error(`📖 ${format === 'meditation' ? 'Méditation' : 'Étude'} : ${ref}`);
+
+// ---------- Consignes ----------
+const commun = `Public : chrétiens d'Afrique francophone, tutoiement, mots simples, ton chaleureux et respectueux.
+Texte biblique : Louis Segond 1910 (donné ci-dessous). Ne cite JAMAIS un mot qui n'est pas dans ce texte quand tu cites.
+Les champs "voix" sont lus à voix haute : phrases courtes, naturelles, sans abréviation, références écrites en toutes lettres (« chapitre 22, verset 2 »).
+Fidèle au sens du texte, aucune promesse de miracle, d'argent ou de guérison, aucune doctrine propre à une dénomination.
+Français correct avec tous les accents. Jamais de tiret cadratin (« — »). Pas d'emoji.`;
+
+const consigneMeditation = `Tu écris une vidéo YouTube de méditation sur UN SEUL verset : ${ref}.
+Verset : « ${leVerset?.texte} »
+Contexte (le chapitre entier) :
+${chapitre}
+
+${commun}
+Réponds seulement par un objet JSON :
+{
+ "titreYoutube": "titre accrocheur, 90 caractères au plus, avec la référence ${ref}, finit par « | Méditation »",
+ "sous": "sous-titre de 3 à 7 mots",
+ "intro": "voix : 2 ou 3 phrases qui parlent à la vie de la personne, puis « Aujourd'hui, on médite ensemble un seul verset : … »",
+ "echo": {"grand": "4 à 8 mots", "voix": "2 phrases : qui parle, à qui, dans quelle situation (d'après le chapitre)"},
+ "motAMot": [ 3 éléments {"t": "extrait EXACT du verset, 1 à 6 mots", "s": "explication en 3 à 8 mots", "voix": "2 phrases"} ],
+ "idees": [ 3 éléments {"grand": "phrase-choc de 4 à 9 mots", "voix": "2 à 4 phrases qui appliquent le verset à la vie"} ],
+ "encouragements": {"titre": "2 à 5 mots", "items": [ 3 éléments {"t": "2 à 5 mots, à l'impératif", "voix": "1 à 2 phrases"} ]},
+ "conclusion": {"grand": "5 à 10 mots", "voix": "2 phrases d'espérance"},
+ "priere": [ 5 à 7 phrases courtes de prière à la première personne, la dernière finit par « Au nom de Jésus. Amen. » ],
+ "question": {"texte": "question de 5 à 12 mots pour les commentaires", "voix": "la question + invitation à commenter + « Écris Amen si cette parole te parle. »"}
+}`;
+
+const consigneEtude = `Tu écris une étude biblique YouTube d'un chapitre entier : ${ref}, avec 4 questions :
+1. Quels sont les acteurs de ce texte ? 2. Quelles sont les actions menées par chaque personnage ? 3. Quels sont les détails particuliers ? 4. Quelles leçons ce texte enseigne-t-il ?
+Texte :
+${chapitre}
+
+${commun}
+Réponds seulement par un objet JSON :
+{
+ "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par « ${ref} : », finit par « | Étude biblique en 4 questions »",
+ "sous": "sous-titre de 2 à 5 mots",
+ "intro": "voix : 2 ou 3 phrases qui présentent le chapitre et donnent envie",
+ "acteurs": [ 3 à 6 éléments {"nom": "nom tel qu'il est écrit dans le texte, 1 à 4 mots", "role": "3 à 7 mots", "voix": "1 phrase"} ],
+ "actions": [ 3 à 5 éléments {"qui": "nom tel qu'il est écrit dans le texte", "quoi": "3 à 8 mots", "voix": "1 à 3 phrases"} ],
+ "details": [ 3 à 5 éléments {"citation": "extrait EXACT du texte, 3 à 14 mots, recopié mot pour mot", "verset": numéro, "voix": "2 à 3 phrases : ce que ce détail révèle"} ],
+ "lecons": [ 3 ou 4 éléments {"t": "3 à 7 mots", "s": "4 à 9 mots (ou vide)", "voix": "1 à 3 phrases, commence par « Première leçon », « Deuxième leçon »…"} ],
+ "question": {"texte": "question de 5 à 12 mots pour les commentaires", "voix": "la question + invitation à commenter + « Et partage cette étude à quelqu'un qui en a besoin. »"}
+}`;
+
+// ---------- Contrôles ----------
+const norm = (s) => String(s ?? '').normalize('NFC').toLowerCase().replace(/[’`]/g, "'").replace(/[^\p{L}\p{N}']+/gu, ' ').replace(/\s+/g, ' ').trim();
+const texteNorm = norm(chapitre.replace(/^\d+ /gm, ''));
+const OUTILS = new Set(['le', 'la', 'les', 'de', 'des', 'du', 'et', 'un', 'une', 'son', 'sa', 'ses', 'deux', 'trois', 'au', 'aux', "l'", 'fils', 'homme', 'femme']);
+const dansTexte = (extrait) => extrait.split(/…|\.\.\./).map(norm).filter((x) => x.length >= 3).every((x) => texteNorm.includes(x));
+const nomDansTexte = (nom) => norm(nom).split(' ').filter((m) => m.length >= 3 && !OUTILS.has(m)).some((m) => texteNorm.includes(m.replace(/s$/, '')));
+const erreurs = [];
+const verifier = (j) => {
+  erreurs.length = 0;
+  const err = (m) => erreurs.push(m);
+  const tout = JSON.stringify(j);
+  if (/—/.test(tout)) err('tiret cadratin');
+  if (/\p{Extended_Pictographic}/u.test(tout)) err('emoji');
+  const court = (x, max, nom) => { if (typeof x !== 'string' || !x.trim() || x.length > max) err(`${nom} manquant ou trop long`); };
+  court(j.titreYoutube, 100, 'titre'); court(j.sous, 60, 'sous-titre'); court(j.intro, 450, 'intro');
+  court(j.question?.texte, 90, 'question'); court(j.question?.voix, 400, 'question (voix)');
+  if (format === 'meditation') {
+    if (!j.titreYoutube?.includes(`${p.chapitre}:${p.verset}`)) err('titre sans la référence');
+    court(j.echo?.grand, 60, 'écho'); court(j.echo?.voix, 400, 'écho (voix)');
+    if (j.motAMot?.length !== 3) err('mot à mot : 3 éléments attendus');
+    for (const m of j.motAMot ?? []) { if (!norm(leVerset.texte).includes(norm(m.t))) err(`mot à mot absent du verset : « ${m.t} »`); court(m.voix, 350, 'mot à mot (voix)'); }
+    if (!(j.idees?.length >= 2 && j.idees.length <= 4)) err('idées : 3 attendues');
+    for (const x of j.idees ?? []) { court(x.grand, 70, 'idée'); court(x.voix, 500, 'idée (voix)'); }
+    if (j.encouragements?.items?.length !== 3) err('encouragements : 3 attendus');
+    for (const x of j.encouragements?.items ?? []) { court(x.t, 40, 'encouragement'); court(x.voix, 300, 'encouragement (voix)'); }
+    court(j.conclusion?.grand, 80, 'conclusion'); court(j.conclusion?.voix, 400, 'conclusion (voix)');
+    if (!(j.priere?.length >= 4 && j.priere.length <= 8)) err('prière : 5 à 7 phrases');
+    for (const x of j.priere ?? []) court(x, 160, 'ligne de prière');
+  } else {
+    if (!j.titreYoutube?.startsWith(ref)) err('titre sans la référence au début');
+    if (!(j.acteurs?.length >= 3 && j.acteurs.length <= 6)) err('acteurs : 3 à 6');
+    for (const a of j.acteurs ?? []) { court(a.nom, 40, 'acteur'); if (!nomDansTexte(a.nom)) err(`acteur absent du texte : « ${a.nom} »`); court(a.voix, 250, 'acteur (voix)'); }
+    if (!(j.actions?.length >= 3 && j.actions.length <= 6)) err('actions : 3 à 5');
+    for (const a of j.actions ?? []) { court(a.qui, 40, 'action (qui)'); if (!nomDansTexte(a.qui)) err(`personnage absent du texte : « ${a.qui} »`); court(a.quoi, 60, 'action'); court(a.voix, 400, 'action (voix)'); }
+    if (!(j.details?.length >= 3 && j.details.length <= 5)) err('détails : 3 à 5');
+    for (const d of j.details ?? []) {
+      court(d.citation, 110, 'détail'); court(d.voix, 450, 'détail (voix)');
+      if (!dansTexte(d.citation ?? '')) err(`citation introuvable dans le texte : « ${d.citation} »`);
+      const v = versets.find((x) => x.n === Number(d.verset));
+      if (!v || !norm(v.texte).includes(norm(String(d.citation).split(/…|\.\.\./)[0]))) {
+        const bon = versets.find((x) => norm(x.texte).includes(norm(String(d.citation).split(/…|\.\.\./)[0])));
+        if (bon) d.verset = bon.n; else err(`numéro de verset faux pour « ${d.citation} »`);
+      }
+    }
+    if (!(j.lecons?.length >= 3 && j.lecons.length <= 4)) err('leçons : 3 ou 4');
+    for (const l of j.lecons ?? []) { court(l.t, 50, 'leçon'); court(l.voix, 400, 'leçon (voix)'); }
+  }
+  return erreurs.length === 0;
+};
+
+// ---------- Gemini ----------
+const demander = async (modele, consigne) => {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent`, {
+    method: 'POST', signal: AbortSignal.timeout(180000), headers: {'x-goog-api-key': GEMINI, 'Content-Type': 'application/json'},
+    body: JSON.stringify({contents: [{parts: [{text: consigne}]}], generationConfig: {responseMimeType: 'application/json', temperature: 0.7}}),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Gemini ${r.status} : ${(j.error?.message ?? '').slice(0, 100)}`);
+  return JSON.parse(j.candidates?.[0]?.content?.parts?.map((x) => x.text ?? '').join('') ?? '{}');
+};
+
+let res = null;
+const base = format === 'meditation' ? consigneMeditation : consigneEtude;
+recherche: for (const modele of MODELES) {
+  let consigne = base;
+  for (let essai = 1; essai <= 3; essai++) {
+    try {
+      const j = await demander(modele, consigne);
+      if (verifier(j)) { res = j; console.error(`✔ Texte accepté (${modele}, essai ${essai})`); break recherche; }
+      console.error(`⚠ ${modele}, essai ${essai} refusé : ${erreurs.slice(0, 5).join(' ; ')}`);
+      consigne = `${base}\n\nTa réponse précédente a été refusée pour ces raisons, corrige-les : ${erreurs.join(' ; ')}`;
+    } catch (e) {
+      console.error(`⚠ ${modele} : ${e.message}`);
+      if (/Gemini (400|404|429)/.test(e.message)) continue recherche;
+    }
+  }
+}
+if (!res) throw new Error('Aucun texte n’a passé les contrôles : pas de vidéo longue cette fois.');
+
+// ---------- Fiche de la vidéo (même forme que les fiches écrites à la main) ----------
+const sansTiret = (o) => JSON.parse(JSON.stringify(o).replace(/\s*—\s*/g, ', '));
+const r = sansTiret(res);
+const doc = format === 'meditation' ? {
+  id, format, titreYoutube: r.titreYoutube,
+  sections: [
+    {nom: 'Introduction', fond: 'rayons', palette: 'aube', plans: [{k: 'titre', surtitre: 'MÉDITATION', titre: `${p.nom} ${p.chapitre}:${p.verset}`, sous: r.sous, voix: r.intro}]},
+    {nom: 'Le verset', fond: 'etoiles', palette: 'nuit', plans: [
+      {k: 'chapitre', num: 1, titre: 'Le verset', voix: 'Prends un moment, respire, et écoute.'},
+      {k: 'lecture', livre: p.livre, chapitre: p.chapitre, nomLivre: p.nom, de: p.verset, a: p.verset},
+      {k: 'idee', grand: r.echo.grand, voix: r.echo.voix},
+      {k: 'liste', titre: 'Mot à mot', items: r.motAMot.map((m) => ({t: `« ${m.t.replace(/[«»"]/g, '').trim()} »`, s: m.s, voix: m.voix}))},
+    ]},
+    {nom: 'La méditation', fond: 'aurore', palette: 'aube', plans: [
+      {k: 'chapitre', num: 2, titre: 'La méditation', voix: 'Maintenant, méditons.'},
+      ...r.idees.map((x) => ({k: 'idee', grand: x.grand, voix: x.voix})),
+      {k: 'liste', titre: r.encouragements.titre, items: r.encouragements.items.map((x) => ({t: x.t, voix: x.voix}))},
+      {k: 'idee', grand: r.conclusion.grand, voix: r.conclusion.voix},
+    ]},
+    {nom: 'La prière', fond: 'bokeh', palette: 'or', plans: [{k: 'chapitre', num: 3, titre: 'Prions ensemble', voix: 'Prions ensemble.'}, ...r.priere.map((l) => ({k: 'priere', voix: l}))]},
+    {nom: 'Et toi ?', fond: 'particules', palette: 'aube', plans: [{k: 'question', texte: r.question.texte, voix: r.question.voix},
+      {k: 'fin', voix: 'Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt.'}]},
+  ],
+} : {
+  id, format, titreYoutube: r.titreYoutube,
+  sections: [
+    {nom: 'Introduction', fond: 'rayons', palette: 'mer', plans: [
+      {k: 'titre', surtitre: 'ÉTUDE BIBLIQUE', titre: ref, sous: r.sous, voix: r.intro},
+      {k: 'liste', titre: 'Les 4 questions', numeros: true, items: [
+        {t: 'Qui sont les acteurs ?', voix: 'On va le lire avec quatre questions simples. Un : quels sont les acteurs de ce texte ?'},
+        {t: 'Que fait chacun ?', voix: 'Deux : quelles sont les actions menées par chaque personnage ?'},
+        {t: 'Quels détails particuliers ?', voix: 'Trois : quels sont les détails particuliers ?'},
+        {t: 'Quelles leçons ?', voix: 'Et quatre : quelles leçons ce texte nous enseigne-t-il ?'}]},
+    ]},
+    {nom: 'La lecture', fond: 'etoiles', palette: 'nuit', plans: [
+      {k: 'chapitre', num: 0, titre: 'La lecture', voix: `Commençons par lire le texte. ${p.nom}, chapitre ${p.chapitre}.`},
+      {k: 'lecture', livre: p.livre, chapitre: p.chapitre, nomLivre: p.nom, de: versets[0].n, a: versets.at(-1).n},
+    ]},
+    {nom: 'Les acteurs', fond: 'vagues', palette: 'mer', plans: [
+      {k: 'chapitre', num: 1, titre: 'Les acteurs', voix: 'Première question : qui sont les acteurs de ce texte ?'},
+      {k: 'liste', titre: 'Les acteurs', items: r.acteurs.map((a) => ({t: a.nom, s: a.role, voix: a.voix}))},
+    ]},
+    {nom: 'Les actions', fond: 'aurore', palette: 'foret', plans: [
+      {k: 'chapitre', num: 2, titre: 'Les actions', voix: 'Deuxième question : que fait chaque personnage ?'},
+      {k: 'liste', titre: 'Qui fait quoi ?', items: r.actions.map((a) => ({t: a.qui, s: a.quoi, voix: a.voix}))},
+    ]},
+    {nom: 'Les détails', fond: 'bokeh', palette: 'nuit', plans: [
+      {k: 'chapitre', num: 3, titre: 'Les détails', voix: 'Troisième question : quels sont les détails particuliers ?'},
+      ...r.details.map((d) => ({k: 'citation', texte: d.citation, ref: `${p.nom} ${p.chapitre}:${d.verset}`, voix: d.voix})),
+    ]},
+    {nom: 'Les leçons', fond: 'rayons', palette: 'or', plans: [
+      {k: 'chapitre', num: 4, titre: 'Les leçons', voix: 'Quatrième question : quelles leçons ce texte nous enseigne-t-il ?'},
+      {k: 'liste', titre: `Ce que ${ref} nous enseigne`, numeros: true, items: r.lecons.map((l) => ({t: l.t, ...(l.s ? {s: l.s} : {}), voix: l.voix}))},
+    ]},
+    {nom: 'Et toi ?', fond: 'particules', palette: 'mer', plans: [{k: 'question', texte: r.question.texte, voix: r.question.voix},
+      {k: 'fin', voix: 'Abonne-toi pour ne rater aucune étude. À bientôt.'}]},
+  ],
+};
+fs.writeFileSync(path.join(racine, 'data', 'longs', `${id}.json`), JSON.stringify(doc, null, 2));
+console.log(id);

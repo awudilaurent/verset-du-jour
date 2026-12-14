@@ -1,29 +1,52 @@
 name: Vidéo longue
 
-# Vidéos longues en paysage : méditation d'un verset (jeudi, en ligne à 19 h) et étude d'un chapitre (samedi, en ligne à 16 h).
-# Heure de Lomé = UTC. Lancement à la main : soit une vidéo déjà faite (brouillon de « release » GitHub),
-# soit une fiche de data/longs/ à fabriquer.
+# Vidéos longues en paysage (heure de Lomé = UTC) :
+#   jeudi  → méditation d'un seul verset, en ligne à 19 h
+#   samedi → étude d'un chapitre en 4 questions, en ligne à 16 h
+# Gemini écrit le texte (data/longs/programme.json donne l'ordre des passages), le code le contrôle,
+# puis la vidéo est fabriquée et programmée sur YouTube et Facebook. GitHub retarde souvent les tâches
+# programmées : on tente tôt le matin, avec deux renforts ; une vidéo déjà faite n'est pas refaite.
 on:
+  schedule:
+    - cron: '17 2 * * 4'   # jeudi : méditation
+    - cron: '17 8 * * 4'
+    - cron: '17 12 * * 4'
+    - cron: '17 2 * * 6'   # samedi : étude
+    - cron: '17 7 * * 6'
+    - cron: '17 11 * * 6'
   workflow_dispatch:
     inputs:
+      format:
+        description: "Vidéo à écrire et fabriquer (auto = selon le jour)"
+        type: choice
+        options: [auto, meditation, etude]
+        default: auto
       release:
-        description: "Brouillon de release contenant la vidéo déjà faite (long-<id>.mp4 + .json)"
+        description: "OU : brouillon de release contenant une vidéo déjà faite (long-<id>.mp4 + .json)"
         type: string
         default: ''
       id:
-        description: "Fiche data/longs/<id>.json à fabriquer (si pas de release)"
+        description: "OU : fiche data/longs/<id>.json déjà écrite à fabriquer"
         type: string
         default: ''
       heure:
-        description: "Heure de mise en ligne (ISO, ex. 2026-12-14T19:00:00Z) ; vide = heure habituelle du format"
+        description: "Heure de mise en ligne (ISO, ex. 2026-12-14T19:00:00Z) ; vide = heure habituelle du format, aujourd'hui"
         type: string
         default: ''
       sans_youtube:
         description: "Facebook seulement (YouTube déjà fait)"
         type: boolean
         default: false
+      forcer:
+        description: "Refaire même si la vidéo du jour est déjà faite"
+        type: boolean
+        default: false
+      essai:
+        description: "Essai : fabriquer sans publier (la vidéo est jointe au lancement)"
+        type: boolean
+        default: false
 
-run-name: ${{ format('Vidéo longue {0}{1}', inputs.release, inputs.id) }}
+run-name: ${{ format('Vidéo longue {0}{1}{2}', inputs.release, inputs.id, inputs.format || 'auto') }}
 
 concurrency:
   group: long-${{ inputs.release }}${{ inputs.id }}
@@ -35,34 +58,73 @@ permissions:
 jobs:
   long:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+
+      - name: Quelle vidéo ?
+        id: quoi
+        run: |
+          F="${{ inputs.format || 'auto' }}"
+          if [ -z "${{ inputs.release }}${{ inputs.id }}" ]; then
+            J=$(date -u +%u)
+            if [ "$F" = "auto" ]; then
+              if [ "$J" = "4" ]; then F=meditation; elif [ "$J" = "6" ]; then F=etude; else F=aucune; fi
+            fi
+            if [ "$F" = "aucune" ]; then echo "Pas de vidéo longue aujourd'hui."; echo "faire=non" >> "$GITHUB_OUTPUT"; exit 0; fi
+            if [ "${{ inputs.forcer }}" != "true" ] && [ "${{ inputs.essai }}" != "true" ] && grep -q "^$(date -u +%F) .* $F$" historique-longs.txt 2>/dev/null; then
+              echo "Vidéo longue du jour ($F) déjà faite."; echo "faire=non" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
+          echo "format=$F" >> "$GITHUB_OUTPUT"
+          echo "faire=oui" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-node@v4
+        if: ${{ steps.quoi.outputs.faire == 'oui' }}
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - if: ${{ steps.quoi.outputs.faire == 'oui' }}
+        run: npm ci
 
       - name: Vidéo déjà faite
-        if: ${{ inputs.release != '' }}
+        if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.release != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: mkdir -p out && gh release download "${{ inputs.release }}" -D out -p 'long-*'
 
+      - name: Texte écrit par Gemini et contrôlé
+        id: texte
+        if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.release == '' && inputs.id == '' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: echo "id=$(node scripts/ecrire-long.mjs ${{ steps.quoi.outputs.format }})" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-python@v5
-        if: ${{ inputs.release == '' }}
+        if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.release == '' }}
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements.txt
-      - if: ${{ inputs.release == '' }}
+      - if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.release == '' }}
         run: pip install -r requirements.txt
       - name: Fabrication
-        if: ${{ inputs.release == '' }}
-        run: node scripts/long.mjs "${{ inputs.id }}"
+        if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.release == '' }}
+        run: node scripts/long.mjs "${{ inputs.id || steps.texte.outputs.id }}"
+
+      - name: Essai (sans publier)
+        if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.essai }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: essai-long
+          path: |
+            out/long-*.mp4
+            out/long-*.json
+            data/longs/*.json
+          retention-days: 3
 
       - name: Publication YouTube et Facebook
+        if: ${{ steps.quoi.outputs.faire == 'oui' && !inputs.essai }}
         run: for f in out/long-*.json; do node scripts/publier-long.mjs "$f" "${{ inputs.heure }}"; done
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -72,5 +134,15 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           SANS_YOUTUBE: ${{ inputs.sans_youtube && '1' || '' }}
 
-      - name: Liens
-        run: cat out/long-*.json
+      - name: Historique
+        if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.release == '' && !inputs.essai }}
+        run: |
+          for f in out/long-*.json; do
+            node -e "const m=require('./$f'); console.log(new Date().toISOString().slice(0,10)+' '+m.id+' '+(m.youtube||'-')+' '+m.format)" >> historique-longs.txt
+          done
+          cat historique-longs.txt | tail -3
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add historique-longs.txt data/longs
+          git commit -m "Vidéo longue : $(tail -1 historique-longs.txt)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
