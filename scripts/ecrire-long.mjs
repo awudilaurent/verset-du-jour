@@ -166,6 +166,7 @@ if (!res) throw new Error('Aucun texte n’a passé les contrôles : pas de vid�
 // ---------- Fiche de la vidéo (même forme que les fiches écrites à la main) ----------
 const sansTiret = (o) => JSON.parse(JSON.stringify(o).replace(/\s*—\s*/g, ', '));
 const r = sansTiret(res);
+const maj = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : x);
 const doc = format === 'meditation' ? {
   id, format, titreYoutube: r.titreYoutube,
   sections: [
@@ -203,11 +204,11 @@ const doc = format === 'meditation' ? {
     ]},
     {nom: 'Les acteurs', fond: 'vagues', palette: 'mer', plans: [
       {k: 'chapitre', num: 1, titre: 'Les acteurs', voix: 'Première question : qui sont les acteurs de ce texte ?'},
-      {k: 'liste', titre: 'Les acteurs', items: r.acteurs.map((a) => ({t: a.nom, s: a.role, voix: a.voix}))},
+      {k: 'liste', titre: 'Les acteurs', items: r.acteurs.map((a) => ({t: maj(a.nom), s: a.role, voix: a.voix}))},
     ]},
     {nom: 'Les actions', fond: 'aurore', palette: 'foret', plans: [
       {k: 'chapitre', num: 2, titre: 'Les actions', voix: 'Deuxième question : que fait chaque personnage ?'},
-      {k: 'liste', titre: 'Qui fait quoi ?', items: r.actions.map((a) => ({t: a.qui, s: a.quoi, voix: a.voix}))},
+      {k: 'liste', titre: 'Qui fait quoi ?', items: r.actions.map((a) => ({t: maj(a.qui), s: a.quoi, voix: a.voix}))},
     ]},
     {nom: 'Les détails', fond: 'bokeh', palette: 'nuit', plans: [
       {k: 'chapitre', num: 3, titre: 'Les détails', voix: 'Troisième question : quels sont les détails particuliers ?'},
