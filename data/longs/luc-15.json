@@ -1,0 +1,92 @@
+{
+  "id": "luc-15",
+  "format": "etude",
+  "titreYoutube": "Luc 15 : perdus et retrouvés | Étude biblique en 4 questions",
+  "sections": [
+    {
+      "nom": "Introduction", "fond": "rayons", "palette": "mer",
+      "plans": [
+        {"k": "titre", "surtitre": "ÉTUDE BIBLIQUE", "titre": "Luc 15", "sous": "Perdus et retrouvés",
+         "voix": "Aujourd'hui, on étudie ensemble un chapitre entier : Luc, chapitre 15. Trois histoires que Jésus raconte : une brebis perdue, une pièce perdue, et un fils perdu."},
+        {"k": "liste", "titre": "Les 4 questions", "numeros": true, "items": [
+          {"t": "Qui sont les acteurs ?", "voix": "On va le lire avec quatre questions simples. Un : quels sont les acteurs de ce texte ?"},
+          {"t": "Que fait chacun ?", "voix": "Deux : quelles sont les actions menées par chaque personnage ?"},
+          {"t": "Quels détails particuliers ?", "voix": "Trois : quels sont les détails particuliers ?"},
+          {"t": "Quelles leçons ?", "voix": "Et quatre : quelles leçons ce texte nous enseigne-t-il ?"}
+        ]}
+      ]
+    },
+    {
+      "nom": "La lecture", "fond": "etoiles", "palette": "nuit",
+      "plans": [
+        {"k": "chapitre", "num": 0, "titre": "La lecture", "voix": "Commençons par lire le texte. Luc, chapitre 15."},
+        {"k": "lecture", "livre": 42, "chapitre": 15, "nomLivre": "Luc", "de": 1, "a": 32}
+      ]
+    },
+    {
+      "nom": "Les acteurs", "fond": "vagues", "palette": "mer",
+      "plans": [
+        {"k": "chapitre", "num": 1, "titre": "Les acteurs", "voix": "Première question : qui sont les acteurs de ce texte ?"},
+        {"k": "liste", "titre": "Les acteurs", "items": [
+          {"t": "Jésus", "s": "celui qui raconte", "voix": "Jésus, qui raconte les trois histoires."},
+          {"t": "Publicains et pécheurs", "s": "ils s'approchent pour l'entendre", "voix": "Les publicains et les gens de mauvaise vie, qui s'approchent pour l'entendre."},
+          {"t": "Pharisiens et scribes", "s": "ils murmurent", "voix": "Les pharisiens et les scribes, qui murmurent contre lui."},
+          {"t": "Le berger et la femme", "s": "100 brebis, 10 drachmes", "voix": "Dans les deux premières histoires : un homme qui a cent brebis, et une femme qui a dix drachmes."},
+          {"t": "Le père et ses deux fils", "s": "le plus jeune et l'aîné", "voix": "Dans la troisième : un père, et ses deux fils. Le plus jeune, et l'aîné."},
+          {"t": "Les serviteurs", "s": "ils préparent la fête", "voix": "Sans oublier les serviteurs, qui préparent la fête."}
+        ]}
+      ]
+    },
+    {
+      "nom": "Les actions", "fond": "aurore", "palette": "foret",
+      "plans": [
+        {"k": "chapitre", "num": 2, "titre": "Les actions", "voix": "Deuxième question : que fait chaque personnage ?"},
+        {"k": "liste", "titre": "Qui fait quoi ?", "items": [
+          {"t": "Le berger", "s": "laisse les 99, cherche, porte sur ses épaules", "voix": "Le berger laisse les quatre-vingt-dix-neuf brebis et cherche celle qui est perdue, jusqu'à la retrouver. Puis il la porte avec joie sur ses épaules."},
+          {"t": "La femme", "s": "allume, balaie, cherche avec soin", "voix": "La femme allume une lampe, balaie la maison, et cherche avec soin."},
+          {"t": "Le fils cadet", "s": "part, dépense tout, revient", "voix": "Le fils cadet demande sa part, part loin et dépense tout. Puis il rentre en lui-même, se lève, et revient vers son père."},
+          {"t": "Le père", "s": "voit, court, embrasse, fait la fête", "voix": "Le père le voit de loin, il est ému, il court se jeter à son cou, et il organise une fête."},
+          {"t": "Le fils aîné", "s": "se fâche, refuse d'entrer", "voix": "Le fils aîné se met en colère et refuse d'entrer. Et le père sort pour le prier d'entrer."}
+        ]}
+      ]
+    },
+    {
+      "nom": "Les détails", "fond": "bokeh", "palette": "nuit",
+      "plans": [
+        {"k": "chapitre", "num": 3, "titre": "Les détails", "voix": "Troisième question : quels sont les détails particuliers ?"},
+        {"k": "idee", "grand": "1 sur 100 · 1 sur 10 · 1 sur 2",
+         "voix": "D'abord, les nombres. Une brebis sur cent, une pièce sur dix, puis un fils sur deux. Plus l'histoire avance, plus la perte touche de près."},
+        {"k": "citation", "texte": "Comme il était encore loin, son père le vit", "ref": "Luc 15:20",
+         "voix": "Au verset 20 : le fils était encore loin quand son père le vit. Le père guettait son retour."},
+        {"k": "citation", "texte": "il courut se jeter à son cou", "ref": "Luc 15:20",
+         "voix": "Et le père court. On dit que dans la culture de l'époque, un homme âgé et respecté ne courait pas en public. Mais ce père-là court vers son fils."},
+        {"k": "citation", "texte": "traite-moi comme l'un de tes mercenaires", "ref": "Luc 15:19",
+         "voix": "Autre détail : le fils avait préparé sa phrase. Traite-moi comme l'un de tes mercenaires. Mais au verset 21, il ne va pas jusqu'au bout de sa phrase : le père appelle déjà ses serviteurs pour la fête."},
+        {"k": "idee", "grand": "Robe · anneau · souliers", "petit": "Luc 15:22",
+         "voix": "Le père lui donne la plus belle robe, un anneau et des souliers. Il ne le reprend pas comme serviteur : il le rétablit comme fils."},
+        {"k": "idee", "grand": "« Ton fils »… « ton frère »", "petit": "Luc 15:30-32",
+         "voix": "Enfin, l'aîné dit à son père : ton fils. Mais le père lui répond : ton frère. Il lui rappelle qu'ils sont une famille."}
+      ]
+    },
+    {
+      "nom": "Les leçons", "fond": "rayons", "palette": "or",
+      "plans": [
+        {"k": "chapitre", "num": 4, "titre": "Les leçons", "voix": "Quatrième question : quelles leçons ce texte nous enseigne-t-il ?"},
+        {"k": "liste", "titre": "Ce que Luc 15 nous enseigne", "numeros": true, "items": [
+          {"t": "Dieu cherche ce qui est perdu", "voix": "Première leçon : Dieu cherche ce qui est perdu. Il ne laisse personne de côté, même un seul."},
+          {"t": "Il y a de la joie au ciel", "s": "pour un seul pécheur qui se repent", "voix": "Deuxième leçon : il y a de la joie dans le ciel pour un seul pécheur qui se repent."},
+          {"t": "Il n'est jamais trop tard pour revenir", "voix": "Troisième leçon : il n'est jamais trop tard pour revenir. Le père attendait son fils."},
+          {"t": "Attention au cœur de l'aîné", "s": "on peut être à la maison et loin du Père", "voix": "Quatrième leçon : on peut être à la maison, et pourtant loin du cœur du Père. Attention à la jalousie et au jugement, comme les pharisiens au début du chapitre."}
+        ]}
+      ]
+    },
+    {
+      "nom": "Et toi ?", "fond": "particules", "palette": "mer",
+      "plans": [
+        {"k": "question", "texte": "Tu te reconnais dans le fils cadet, ou dans l'aîné ?",
+         "voix": "Et toi, dans cette histoire, tu te reconnais plutôt dans le fils cadet, ou dans le fils aîné ? Dis-le en commentaire. Et partage cette étude à quelqu'un qui a besoin de revenir à la maison."},
+        {"k": "fin", "voix": "Abonne-toi pour ne rater aucune étude. À bientôt."}
+      ]
+    }
+  ]
+}

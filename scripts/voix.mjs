@@ -350,7 +350,7 @@ export const phrases = (texte) =>
 const pauseApres = (p, pauses) => (/[.!?…]["»]?$/.test(p) ? pauses.point : /[;:]$/.test(p) ? pauses.pointVirgule : pauses.virgule);
 
 // Synthétise un texte phrase par phrase et renvoie la piste + le minutage de chaque phrase
-const piste = async (moteur, texte, fichier, pauses, perso = {}) => {
+export const piste = async (moteur, texte, fichier, pauses, perso = {}) => {
   // perso.remplace : ta voix lit tout le texte ; perso.avant / perso.apres : ta voix avant ou après la voix de synthèse
   const morceaux = perso.remplace ? [] : phrases(texte);
   const blocs = [];

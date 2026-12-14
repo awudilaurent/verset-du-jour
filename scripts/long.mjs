@@ -1,0 +1,111 @@
+// Vidéo longue en paysage (16:9) : méditation ou étude d'un chapitre.
+//   node scripts/long.mjs psaume-22        → out/long-psaume-22.mp4
+// Le contenu est dans data/longs/<id>.json (sections → plans). Les plans « lecture » sont remplis avec le texte
+// Louis Segond 1910 (domaine public) gardé dans data/longs/bible/<livre>-<chapitre>.json.
+// Deux voix : Henri lit la Bible, Denise parle. Musique douce créée par le code.
+import fs from 'node:fs';
+import path from 'node:path';
+import {bundle} from '@remotion/bundler';
+import {renderMedia, selectComposition} from '@remotion/renderer';
+import {creerMoteur, piste} from './voix.mjs';
+import {genererMusique} from './musique.mjs';
+
+const racine = path.resolve(import.meta.dirname, '..');
+const args = process.argv.slice(2);
+const id = args.find((a) => !a.startsWith('--'));
+if (!id) throw new Error('Donne l’identifiant : node scripts/long.mjs psaume-22');
+const config = JSON.parse(fs.readFileSync(path.join(racine, 'config.json'), 'utf8'));
+const doc = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'longs', `${id}.json`), 'utf8'));
+const FPS = 30;
+const dossierPublic = path.join(racine, 'public');
+const sansTirets = (t) => t.replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim();
+
+// ---------- Texte biblique ----------
+const chapitreBible = async (livre, chap) => {
+  const f = path.join(racine, 'data', 'longs', 'bible', `${livre}-${chap}.json`);
+  if (!fs.existsSync(f)) {
+    const r = await fetch(`https://api.getbible.net/v2/ls1910/${livre}/${chap}.json`, {signal: AbortSignal.timeout(30000)});
+    if (!r.ok) throw new Error(`Texte biblique introuvable (${r.status})`);
+    fs.writeFileSync(f, await r.text());
+  }
+  return JSON.parse(fs.readFileSync(f, 'utf8')).verses.map((v) => ({n: v.verse, texte: v.text.replace(/\s+/g, ' ').replace(/\s*-\s*$/, '').trim()}));
+};
+
+// ---------- Plans à plat ----------
+const plans = [];
+const sections = [];
+for (const [si, s] of doc.sections.entries()) {
+  sections.push({nom: s.nom, fond: s.fond, palette: s.palette});
+  for (const p of s.plans) {
+    if (p.k === 'lecture') {
+      const vs = (await chapitreBible(p.livre, p.chapitre)).filter((v) => v.n >= p.de && v.n <= p.a);
+      vs.forEach((v, i) => plans.push({section: si, qui: 'henri', voix: v.texte, vis: {k: 'verset', n: v.n, texte: v.texte, ref: `${p.nomLivre} ${p.chapitre}`, rang: i, total: vs.length}}));
+    } else if (p.k === 'liste') {
+      p.items.forEach((it, i) => plans.push({section: si, qui: p.qui ?? 'denise', voix: it.voix, vis: {k: 'liste', titre: p.titre, numeros: !!p.numeros, items: p.items.map(({t, s: st}) => ({t, s: st})), actif: i}}));
+    } else {
+      const {voix, qui, ...vis} = p;
+      plans.push({section: si, qui: qui ?? 'denise', voix, vis: p.k === 'priere' ? {...vis, texte: voix} : vis});
+    }
+  }
+}
+for (const p of plans) p.voix = sansTirets(p.voix);
+
+// ---------- Voix ----------
+const moteurs = {
+  denise: await creerMoteur({voix: {...config.voix, gemini: undefined, edge: {...config.voix.edge, voix: 'fr-FR-DeniseNeural', debit: '-6%'}}}),
+  henri: await creerMoteur({voix: {...config.voix, gemini: undefined, edge: {...config.voix.edge, voix: 'fr-FR-HenriNeural', debit: '-10%'}}}),
+};
+const pauses = {virgule: 0, pointVirgule: 0.45, point: 0.7, ...(config.voix?.pauses ?? {})};
+const dossierVoix = path.join(dossierPublic, 'voix', `long-${id}`);
+fs.rmSync(dossierVoix, {recursive: true, force: true});
+// Moment où chaque mot est dit (réparti selon la longueur des mots dans chaque phrase)
+const motsDatés = (segments) => segments.flatMap((s) => {
+  const mots = s.texte.replace(/«\s+/g, '«\u00a0').replace(/\s+([»?!:;])/g, '\u00a0$1').split(/[ \t\n]+/).filter(Boolean);
+  const total = mots.reduce((a, m) => a + m.length + 1, 0);
+  let c = 0;
+  return mots.map((m) => { const t = s.debut + ((s.fin - s.debut) * c) / total; c += m.length + 1; return {m, t}; });
+});
+const MARGE = {verset: 0.45, chapitre: 1.2, titre: 1.4, liste: 0.6, priere: 1.0, fin: 2.5, question: 1.5};
+const DEBUT_VOIX = 8; // images avant la voix
+let t = 0;
+for (const [i, p] of plans.entries()) {
+  const rel = `voix/long-${id}/${String(i).padStart(3, '0')}.wav`;
+  const {duree, segments} = await piste(moteurs[p.qui], p.voix, path.join(dossierPublic, rel), pauses);
+  p.audio = rel;
+  p.mots = motsDatés(segments);
+  p.debut = t;
+  p.duree = Math.ceil((duree + (MARGE[p.vis.k] ?? 0.8)) * FPS) + DEBUT_VOIX;
+  if (p.vis.k === 'chapitre') p.duree = Math.max(p.duree, 3 * FPS);
+  t += p.duree;
+  process.stdout.write(`\r🎙  Voix ${i + 1}/${plans.length}`);
+}
+console.log(`\n⏱  Durée : ${(t / FPS / 60).toFixed(1)} min`);
+for (const [si, s] of sections.entries()) {
+  const ps = plans.filter((p) => p.section === si);
+  s.debut = ps[0].debut;
+  s.duree = ps.at(-1).debut + ps.at(-1).duree - s.debut;
+}
+
+// ---------- Musique ----------
+const style = doc.musique ?? (doc.format === 'etude' ? 'harpe' : 'piano');
+genererMusique(style, t / FPS + 2, `${id}-${style}`, path.join(dossierPublic, 'musique', `long-${id}.wav`));
+console.log(`🎵 Musique : ${style}`);
+
+// ---------- Rendu ----------
+const inputProps = {plans: plans.map(({section, audio, mots, debut, duree, vis, qui}) => ({section, audio, mots, debut, duree, vis, qui})),
+  sections, musique: `musique/long-${id}.wav`, compte: config.compte, total: t, format: doc.format};
+const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});
+const composition = await selectComposition({serveUrl, id: 'VersetLong', inputProps, browserExecutable: process.env.CHROME_PATH || null});
+fs.mkdirSync(path.join(racine, 'out'), {recursive: true});
+const sortie = path.join(racine, 'out', `long-${id}.mp4`);
+let dernier = -1;
+await renderMedia({composition, serveUrl, codec: 'h264', outputLocation: sortie, inputProps, browserExecutable: process.env.CHROME_PATH || null,
+  x264Preset: 'veryfast', onProgress: ({progress}) => { const p = Math.floor(progress * 100); if (p !== dernier && p % 5 === 0) { dernier = p; console.log(`🎬 ${p} %`); } }});
+const chapitres = sections.map((s) => `${new Date((s.debut / FPS) * 1000).toISOString().slice(14, 19)} ${s.nom}`);
+const intro = sansTirets(plans[0].voix);
+const question = plans.find((p) => p.vis.k === 'question');
+const hashtags = doc.format === 'etude' ? '#bible #étudebiblique #parolededieu #foi #jésus #versetdujour' : '#méditation #bible #prière #foi #parolededieu #versetdujour';
+const description = `${intro}\n\n${chapitres.join('\n')}\n\n${question ? `💬 ${question.vis.texte} Réponds en commentaire.\n\n` : ''}Texte biblique : Louis Segond 1910.\n\n${config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}\n\n` : ''}${hashtags}`;
+fs.writeFileSync(path.join(racine, 'out', `long-${id}.json`), JSON.stringify({id, format: doc.format, titre: doc.titreYoutube, fichier: `long-${id}.mp4`, duree: t / FPS,
+  chapitres, description}, null, 2));
+console.log(`✅ ${sortie}`);
