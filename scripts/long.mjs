@@ -86,6 +86,29 @@ for (const [si, s] of sections.entries()) {
   s.duree = ps.at(-1).debut + ps.at(-1).duree - s.debut;
 }
 
+// ---------- Photos en fond ----------
+// Une photo par moment de la vidéo (un plan, 3 versets lus, ou une liste entière), fondu enchaîné et lent zoom.
+// Pixabay (clé PIXABAY_API_KEY), sinon Pexels, sinon Openverse ; si rien ne marche, on garde les fonds animés.
+let photos = null;
+if (!process.env.SANS_PHOTOS) {
+  const groupes = [];
+  for (const [i, p] of plans.entries()) {
+    const prec = groupes.at(-1);
+    const memeListe = prec && p.vis.k === 'liste' && plans[i - 1].vis.k === 'liste' && plans[i - 1].section === p.section && p.vis.actif > 0;
+    const memeLecture = prec && p.vis.k === 'verset' && prec.k === 'verset' && prec.n < 3;
+    if (memeListe || memeLecture) { prec.texte += ` ${p.voix}`; prec.n++; continue; }
+    groupes.push({debut: p.debut, k: p.vis.k, n: 1, texte: p.vis.k === 'liste' ? `${p.vis.titre} : ${p.voix}` : p.voix});
+  }
+  try {
+    const {chercherPhotos} = await import('./photos.mjs');
+    const srcs = await chercherPhotos({
+      textes: groupes.map((g) => g.texte.slice(0, 260)), dossierPublic, cle: `long-${id}`, paysage: true, defaut: 'peaceful nature light',
+      consigne: `Vidéo chrétienne ${doc.format === 'etude' ? `d'étude biblique sur ${doc.titreYoutube}` : 'de méditation d’un verset'} : photos paysage belles et lumineuses qui évoquent le texte (paysages de la Bible : désert, collines, mer, berger et moutons, chemin, village ancien, ciel, lumière, mains, prière), sans visage en gros plan, sans texte, sans symbole d’une autre religion.`,
+    });
+    if (srcs) photos = groupes.map((g, k) => ({debut: g.debut, src: srcs[k]})).filter((x) => x.src);
+  } catch (e) { console.warn(`⚠ photos : ${e.message} (on garde les fonds animés)`); }
+}
+
 // ---------- Musique ----------
 const style = doc.musique ?? (doc.format === 'etude' ? 'harpe' : 'piano');
 genererMusique(style, t / FPS + 2, `${id}-${style}`, path.join(dossierPublic, 'musique', `long-${id}.wav`));
@@ -93,7 +116,7 @@ console.log(`🎵 Musique : ${style}`);
 
 // ---------- Rendu ----------
 const inputProps = {plans: plans.map(({section, audio, mots, debut, duree, vis, qui}) => ({section, audio, mots, debut, duree, vis, qui})),
-  sections, musique: `musique/long-${id}.wav`, compte: config.compte, total: t, format: doc.format};
+  sections, musique: `musique/long-${id}.wav`, compte: config.compte, total: t, format: doc.format, photos};
 const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});
 const composition = await selectComposition({serveUrl, id: 'VersetLong', inputProps, browserExecutable: process.env.CHROME_PATH || null});
 fs.mkdirSync(path.join(racine, 'out'), {recursive: true});

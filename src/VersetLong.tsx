@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Easing, interpolate, random, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Fond} from './Fond';
+import {FondPhotos} from './FondPhotos';
 import {getPalette, Palette} from './palettes';
 
 // Vidéo longue en paysage (1920×1080) : méditation ou étude d'un chapitre. Tout bouge en permanence :
@@ -10,7 +11,8 @@ type Mot = {m: string; t: number};
 type Vis = Record<string, any> & {k: string};
 export type PlanLong = {section: number; audio: string; mots: Mot[]; debut: number; duree: number; vis: Vis; qui: string};
 export type SectionLong = {nom: string; fond: string; palette: string; debut: number; duree: number};
-export type LongProps = {plans: PlanLong[]; sections: SectionLong[]; musique: string | null; compte: string; total: number; format?: string};
+export type LongProps = {plans: PlanLong[]; sections: SectionLong[]; musique: string | null; compte: string; total: number; format?: string;
+  photos?: {debut: number; src: string}[] | null};
 
 const SERIF = '"Playfair Display", serif';
 const SANS = 'Inter, sans-serif';
@@ -276,7 +278,7 @@ const Habillage: React.FC<{sections: SectionLong[]; total: number; p: Palette}> 
   );
 };
 
-export const VersetLong: React.FC<LongProps> = ({plans, sections, musique, compte, total}) => {
+export const VersetLong: React.FC<LongProps> = ({plans, sections, musique, compte, total, photos}) => {
   const f = useCurrentFrame();
   const cour = Math.max(0, sections.findIndex((s) => f >= s.debut && f < s.debut + s.duree));
   return (
@@ -291,6 +293,10 @@ export const VersetLong: React.FC<LongProps> = ({plans, sections, musique, compt
           </Sequence>
         );
       })}
+      {photos?.length ? (
+        <FondPhotos photos={photos.map((x) => x.src)} plans={photos.map((x) => x.debut)} voile={getPalette(sections[cour]?.palette ?? 'nuit').fond2}
+          teinte={getPalette(sections[cour]?.palette ?? 'nuit').accent} leger />
+      ) : null}
       {plans.map((pl, i) => {
         const p = getPalette(sections[pl.section].palette);
         const v = pl.vis;

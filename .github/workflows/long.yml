@@ -111,6 +111,9 @@ jobs:
       - name: Fabrication
         if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.release == '' }}
         run: node scripts/long.mjs "${{ inputs.id || steps.texte.outputs.id }}"
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
       - name: Essai (sans publier)
         if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.essai }}
