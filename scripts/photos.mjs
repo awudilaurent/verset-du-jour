@@ -33,26 +33,26 @@ const recherches = async (textes, consigne, defaut) => {
 };
 
 // Renvoie une liste de photos {id, url, auteur, banque}
-const chercher = async (requete) => {
+const chercher = async (requete, paysage = false) => {
   const q = encodeURIComponent(requete);
   if (PIXABAY) {
-    const r = await fetch(`https://pixabay.com/api/?key=${PIXABAY}&q=${q}&image_type=photo&orientation=vertical&safesearch=true&per_page=20`, {signal: AbortSignal.timeout(30000)});
+    const r = await fetch(`https://pixabay.com/api/?key=${PIXABAY}&q=${q}&image_type=photo&orientation=${paysage ? 'horizontal' : 'vertical'}&safesearch=true&per_page=20`, {signal: AbortSignal.timeout(30000)});
     if (!r.ok) throw new Error(`Pixabay ${r.status}`);
     return ((await r.json()).hits ?? []).map((x) => ({id: `px${x.id}`, url: x.largeImageURL, auteur: x.user, banque: 'Pixabay'}));
   }
   if (PEXELS) {
-    const r = await fetch(`https://api.pexels.com/v1/search?query=${q}&orientation=portrait&per_page=15`, {headers: {Authorization: PEXELS}, signal: AbortSignal.timeout(30000)});
+    const r = await fetch(`https://api.pexels.com/v1/search?query=${q}&orientation=${paysage ? 'landscape' : 'portrait'}&per_page=15`, {headers: {Authorization: PEXELS}, signal: AbortSignal.timeout(30000)});
     if (!r.ok) throw new Error(`Pexels ${r.status}`);
-    return ((await r.json()).photos ?? []).map((x) => ({id: `pe${x.id}`, url: x.src.portrait ?? x.src.large, auteur: x.photographer, banque: 'Pexels'}));
+    return ((await r.json()).photos ?? []).map((x) => ({id: `pe${x.id}`, url: paysage ? (x.src.landscape ?? x.src.large2x ?? x.src.large) : (x.src.portrait ?? x.src.large), auteur: x.photographer, banque: 'Pexels'}));
   }
-  const r = await fetch(`https://api.openverse.org/v1/images/?q=${q}&license=cc0,pdm&category=photograph&aspect_ratio=tall&mature=false&page_size=20`, {headers: AGENT, signal: AbortSignal.timeout(30000)});
+  const r = await fetch(`https://api.openverse.org/v1/images/?q=${q}&license=cc0,pdm&category=photograph&aspect_ratio=${paysage ? 'wide' : 'tall'}&mature=false&page_size=20`, {headers: AGENT, signal: AbortSignal.timeout(30000)});
   if (!r.ok) throw new Error(`Openverse ${r.status}`);
-  return ((await r.json()).results ?? []).filter((x) => x.url && (x.height ?? 0) >= 900)
+  return ((await r.json()).results ?? []).filter((x) => x.url && (paysage ? (x.width ?? 0) >= 1600 : (x.height ?? 0) >= 900))
     .map((x) => ({id: `ov${x.id}`, url: x.url, auteur: x.creator ?? '?', banque: `Openverse ${x.license}`}));
 };
 
 // textes : un texte par partie de la vidéo ; renvoie la liste des photos (chemins pour staticFile), ou null
-export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defaut, graine = 0}) => {
+export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defaut, graine = 0, paysage = false}) => {
   const dossier = path.join(dossierPublic, 'photos', cle);
   fs.rmSync(dossier, {recursive: true, force: true});
   fs.mkdirSync(dossier, {recursive: true});
@@ -61,8 +61,8 @@ export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defa
   const res = [];
   for (let i = 0; i < textes.length; i++) {
     try {
-      let photos = await chercher(req[i]);
-      if (!photos.length) photos = await chercher(defaut);
+      let photos = await chercher(req[i], paysage);
+      if (!photos.length) photos = await chercher(defaut, paysage);
       const libres = photos.filter((p) => !prises.has(p.id));
       const choix = libres[(graine + i) % Math.max(1, Math.min(5, libres.length))] ?? photos[0];
       if (!choix) throw new Error('aucune photo');

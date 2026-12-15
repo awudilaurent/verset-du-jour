@@ -7,7 +7,8 @@ const FONDU = 15;
 const bloque = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const alpha = (hex: string, a: number) => (/^#[0-9a-f]{6}$/i.test(hex) ? `${hex}${Math.round(a * 255).toString(16).padStart(2, '0')}` : `rgba(0,0,0,${a})`);
 
-export const FondPhotos: React.FC<{photos: (string | null)[]; plans: number[]; voile: string; teinte?: string}> = ({photos, plans, voile, teinte}) => {
+// leger : voile plus clair (vidéos paysage, où le texte est au centre) pour que la photo se voie vraiment
+export const FondPhotos: React.FC<{photos: (string | null)[]; plans: number[]; voile: string; teinte?: string; leger?: boolean}> = ({photos, plans, voile, teinte, leger}) => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{backgroundColor: voile}}>
@@ -26,7 +27,9 @@ export const FondPhotos: React.FC<{photos: (string | null)[]; plans: number[]; v
           </AbsoluteFill>
         );
       })}
-      <AbsoluteFill style={{background: `linear-gradient(180deg, ${alpha(voile, 0.82)} 0%, ${alpha(voile, 0.55)} 38%, ${alpha(voile, 0.62)} 65%, ${alpha(voile, 0.9)} 100%)`}} />
+      <AbsoluteFill style={{background: leger
+        ? `radial-gradient(ellipse at 50% 50%, ${alpha(voile, 0.5)} 0%, ${alpha(voile, 0.62)} 55%, ${alpha(voile, 0.85)} 100%)`
+        : `linear-gradient(180deg, ${alpha(voile, 0.82)} 0%, ${alpha(voile, 0.55)} 38%, ${alpha(voile, 0.62)} 65%, ${alpha(voile, 0.9)} 100%)`}} />
       {teinte ? <AbsoluteFill style={{backgroundColor: teinte, opacity: 0.1, mixBlendMode: 'color'}} /> : null}
     </AbsoluteFill>
   );
