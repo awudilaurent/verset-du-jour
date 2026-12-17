@@ -1,0 +1,172 @@
+{
+  "id": "esaie-41-10",
+  "format": "meditation",
+  "titreYoutube": "Ne crains rien, Dieu est avec toi : Ésaïe 41:10 | Méditation",
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "MÉDITATION",
+          "titre": "Ésaïe 41:10",
+          "sous": "Trouve la paix dans Sa présence",
+          "voix": "Tu traverses peut-être un moment de doute où les soucis du quotidien pèsent lourd sur ton cœur. Sache que tu n'es pas seul face à tes épreuves et que Dieu connaît ta situation. Aujourd'hui, on médite ensemble un seul verset : Ésaïe chapitre 41, verset 10."
+        }
+      ]
+    },
+    {
+      "nom": "Le verset",
+      "fond": "etoiles",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 1,
+          "titre": "Le verset",
+          "voix": "Prends un moment, respire, et écoute."
+        },
+        {
+          "k": "lecture",
+          "livre": 23,
+          "chapitre": 41,
+          "nomLivre": "Ésaïe",
+          "de": 10,
+          "a": 10
+        },
+        {
+          "k": "idee",
+          "grand": "Dieu parle à son peuple craintif",
+          "voix": "Dans ce chapitre, l'Éternel s'adresse à son serviteur Israël qui se trouve inquiet et entouré de peuples menaçants. Il lui rappelle son choix divin et lui promet sa présence pour dissiper toute peur."
+        },
+        {
+          "k": "liste",
+          "titre": "Mot à mot",
+          "items": [
+            {
+              "t": "« Ne crains rien »",
+              "s": "Une invitation à déposer toute peur",
+              "voix": "Dieu commence par chasser l'angoisse qui cherche à paralyser ton cœur. Il te demande de placer ta confiance entière en sa bienveillance."
+            },
+            {
+              "t": "« je suis avec toi »",
+              "s": "La certitude d'une présence permanente",
+              "voix": "Tu n'as aucune raison de craindre, car le Créateur marche à tes côtés chaque jour. Sa présence constante est ton plus grand rempart dans l'épreuve."
+            },
+            {
+              "t": "« Je te fortifie »",
+              "s": "Un renouvellement de tes forces épuisées",
+              "voix": "Quand tes propres forces diminuent, le Seigneur injecte sa puissance dans ton être. Il te donne le courage nécessaire pour surmonter chaque obstacle."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "La méditation",
+      "fond": "aurore",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 2,
+          "titre": "La méditation",
+          "voix": "Maintenant, méditons."
+        },
+        {
+          "k": "idee",
+          "grand": "Arrête de regarder tes problèmes avec inquiétude",
+          "voix": "Lorsque tu fixes ton attention sur les difficultés, la peur grandit en toi. Tourne plutôt tes yeux vers Dieu qui contrôle toute situation. Il est le seul capable de calmer tes tempêtes intérieures."
+        },
+        {
+          "k": "idee",
+          "grand": "La présence de Dieu chasse la solitude",
+          "voix": "Même si tu te sens abandonné par ton entourage, Dieu ne te délaissera jamais. Il est plus proche de toi que n'importe quelle difficulté. Tu peux avancer avec l'assurance qu'il veille sur toi."
+        },
+        {
+          "k": "idee",
+          "grand": "La main de Dieu te maintient debout",
+          "voix": "Sa droite triomphante te tient fermement pour que tu ne tombes pas. Quand les charges de la vie deviennent trop lourdes, appuie-toi sur sa force. C'est lui qui combat pour toi au quotidien."
+        },
+        {
+          "k": "liste",
+          "titre": "Conseils pour ton quotidien",
+          "items": [
+            {
+              "t": "Refuse la peur chaque matin",
+              "voix": "Rappelle-toi dès ton réveil que Dieu est ton protecteur et ton soutien."
+            },
+            {
+              "t": "Appuie-toi sur sa force",
+              "voix": "Reconnais tes limites et laisse la puissance divine agir dans ta faiblesse."
+            },
+            {
+              "t": "Fixe tes yeux sur Dieu",
+              "voix": "Ne laisse pas les circonstances troubler ta paix intérieure."
+            }
+          ]
+        },
+        {
+          "k": "idee",
+          "grand": "Dieu est avec toi et te soutient toujours",
+          "voix": "Ne laisse plus l'inquiétude dominer ta vie, car ton Dieu marche à tes côtés. Il est ta force, ton secours et ta victoire dans chaque épreuve."
+        }
+      ]
+    },
+    {
+      "nom": "La prière",
+      "fond": "bokeh",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 3,
+          "titre": "Prions ensemble",
+          "voix": "Prions ensemble."
+        },
+        {
+          "k": "priere",
+          "voix": "Seigneur, je viens à toi avec mes craintes et mes incertitudes."
+        },
+        {
+          "k": "priere",
+          "voix": "Je te remercie pour ta présence rassurante dans ma vie."
+        },
+        {
+          "k": "priere",
+          "voix": "Aide-moi à ne plus promener des regards inquiets sur mes problèmes."
+        },
+        {
+          "k": "priere",
+          "voix": "Fortifie mon cœur et donne-moi la force d'avancer chaque jour."
+        },
+        {
+          "k": "priere",
+          "voix": "Je me confie en ta droite triomphante qui me soutient."
+        },
+        {
+          "k": "priere",
+          "voix": "Au nom de Jésus. Amen."
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "question",
+          "texte": "Quelle crainte veux-tu remettre à Dieu aujourd'hui ?",
+          "voix": "Quelle crainte veux-tu remettre à Dieu aujourd'hui ? Partage ta pensée dans les commentaires pour qu'on puisse prier ensemble. Écris Amen si cette parole te parle."
+        },
+        {
+          "k": "fin",
+          "voix": "Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt."
+        }
+      ]
+    }
+  ]
+}
