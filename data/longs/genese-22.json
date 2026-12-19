@@ -1,0 +1,220 @@
+{
+  "id": "genese-22",
+  "format": "etude",
+  "titreYoutube": "Genèse 22 : L'épreuve de la foi | Étude biblique en 4 questions",
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "ÉTUDE BIBLIQUE",
+          "titre": "Genèse 22",
+          "sous": "L'obéissance et la promesse",
+          "voix": "Bienvenue dans cette nouvelle étude biblique où nous découvrons ensemble le chapitre 22 de la Genèse. C'est un passage très fort qui touche le cœur et fortifie notre confiance en Dieu. Prépare ta Bible et découvrons ce texte à travers quatre questions simples."
+        },
+        {
+          "k": "liste",
+          "titre": "Les 4 questions",
+          "numeros": true,
+          "items": [
+            {
+              "t": "Qui sont les acteurs ?",
+              "voix": "On va le lire avec quatre questions simples. Un : quels sont les acteurs de ce texte ?"
+            },
+            {
+              "t": "Que fait chacun ?",
+              "voix": "Deux : quelles sont les actions menées par chaque personnage ?"
+            },
+            {
+              "t": "Quels détails particuliers ?",
+              "voix": "Trois : quels sont les détails particuliers ?"
+            },
+            {
+              "t": "Quelles leçons ?",
+              "voix": "Et quatre : quelles leçons ce texte nous enseigne-t-il ?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "La lecture",
+      "fond": "etoiles",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 0,
+          "titre": "La lecture",
+          "voix": "Commençons par lire le texte. Genèse, chapitre 22."
+        },
+        {
+          "k": "lecture",
+          "livre": 1,
+          "chapitre": 22,
+          "nomLivre": "Genèse",
+          "de": 1,
+          "a": 24
+        }
+      ]
+    },
+    {
+      "nom": "Les acteurs",
+      "fond": "vagues",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 1,
+          "titre": "Les acteurs",
+          "voix": "Première question : qui sont les acteurs de ce texte ?"
+        },
+        {
+          "k": "liste",
+          "titre": "Les acteurs",
+          "items": [
+            {
+              "t": "Dieu",
+              "s": "le Créateur qui éprouve et bénit",
+              "voix": "Dieu met Abraham à l'épreuve, appelle par son ange et renouvelle son alliance avec abondance."
+            },
+            {
+              "t": "Abraham",
+              "s": "le père obéissant plein de foi",
+              "voix": "Abraham écoute l'ordre divin et montre une confiance totale jusqu'au bout du voyage."
+            },
+            {
+              "t": "Isaac",
+              "s": "le fils unique bien-aimé",
+              "voix": "Isaac accompagne son père dans le calme en portant le bois destiné au sacrifice."
+            },
+            {
+              "t": "Deux serviteurs",
+              "s": "les accompagnateurs du voyage",
+              "voix": "Les deux serviteurs voyagent avec Abraham et attendent patiemment au pied de la montagne."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Les actions",
+      "fond": "aurore",
+      "palette": "foret",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 2,
+          "titre": "Les actions",
+          "voix": "Deuxième question : que fait chaque personnage ?"
+        },
+        {
+          "k": "liste",
+          "titre": "Qui fait quoi ?",
+          "items": [
+            {
+              "t": "Dieu",
+              "s": "éprouve Abraham et pourvoit au sacrifice",
+              "voix": "Dieu demande à Abraham d'offrir son fils unique. Quand Abraham obéit, le Seigneur arrête son geste et pourvoit à un bélier pour le sacrifice."
+            },
+            {
+              "t": "Abraham",
+              "s": "obéit immédiatement et bâtit l'autel",
+              "voix": "Abraham se lève de bon matin et marche vers le pays de Morija. Il prépare l'autel et montre sa soumission absolue à la volonté divine."
+            },
+            {
+              "t": "Isaac",
+              "s": "porte le bois et questionne son père",
+              "voix": "Isaac porte le bois sur ses épaules et demande où se trouve l'agneau. Il se laisse ensuite lier sur l'autel avec respect."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Les détails",
+      "fond": "bokeh",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 3,
+          "titre": "Les détails",
+          "voix": "Troisième question : quels sont les détails particuliers ?"
+        },
+        {
+          "k": "citation",
+          "texte": "Abraham se leva de bon matin",
+          "ref": "Genèse 22:3",
+          "voix": "Ce détail au chapitre 22, verset 3, montre l'obéissance immédiate d'Abraham. Il n'a pas hésité ni attendu pour faire ce que Dieu lui demandait."
+        },
+        {
+          "k": "citation",
+          "texte": "Dieu se pourvoira lui-même de l’agneau",
+          "ref": "Genèse 22:8",
+          "voix": "Au chapitre 22, verset 8, Abraham répond à son fils avec assurance. Cette parole révèle une foi profonde qui compte entièrement sur la fidélité de Dieu."
+        },
+        {
+          "k": "citation",
+          "texte": "un bélier retenu dans un buisson par les cornes",
+          "ref": "Genèse 22:13",
+          "voix": "Au chapitre 22, verset 13, nous voyons la réponse concrète de Dieu dans l'épreuve. Le Seigneur donne une solution de remplacement au moment exact où Abraham en a besoin."
+        }
+      ]
+    },
+    {
+      "nom": "Les leçons",
+      "fond": "rayons",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 4,
+          "titre": "Les leçons",
+          "voix": "Quatrième question : quelles leçons ce texte nous enseigne-t-il ?"
+        },
+        {
+          "k": "liste",
+          "titre": "Ce que Genèse 22 nous enseigne",
+          "numeros": true,
+          "items": [
+            {
+              "t": "Obéir à Dieu sans tarder",
+              "s": "une foi qui agit promptement",
+              "voix": "Première leçon : la vraie foi se voit dans notre empressement à écouter la voix de Dieu. Abraham s'est levé tôt le matin pour obéir sans chercher d'excuses."
+            },
+            {
+              "t": "Dieu pourvoit toujours au bon moment",
+              "s": "une confiance inébranlable en Dieu",
+              "voix": "Deuxième leçon : même quand le chemin paraît difficile, Dieu prépare la solution. Nous pouvons lui faire confiance car il ne délaisse jamais ceux qui marchent avec lui."
+            },
+            {
+              "t": "La fidélité produit une grande bénédiction",
+              "s": "la promesse d'une bénédiction durable",
+              "voix": "Troisième leçon : l'obéissance d'Abraham a ouvert la porte à une immense bénédiction pour lui et pour toutes les nations. Notre attachement à Dieu porte toujours de bons fruits."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "question",
+          "texte": "Que t'enseigne la foi d'Abraham aujourd'hui ?",
+          "voix": "Que t'enseigne la foi d'Abraham aujourd'hui ? Écris ta réponse dans les commentaires pour nous encourager mutuellement. Et partage cette étude à quelqu'un qui en a besoin."
+        },
+        {
+          "k": "fin",
+          "voix": "Abonne-toi pour ne rater aucune étude. À bientôt."
+        }
+      ]
+    }
+  ]
+}
