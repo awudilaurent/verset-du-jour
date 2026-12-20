@@ -24,20 +24,23 @@ if (!['matin', 'midi', 'soir', 'carte', 'serie'].includes(EDITION)) throw new Er
 const versets = JSON.parse(fs.readFileSync(path.join(racine, 'data', EDITION === 'matin' ? 'versets.json' : `${EDITION}.json`), 'utf8'));
 // Chaque type de contenu : ce qui est dit et écrit autour du verset
 const TYPES = {
-  exhortation: {etiquette: 'COURAGE POUR AUJOURD’HUI', intro: 'Pour cet après-midi.', titre: 'Exhortation', moment: 'jour',
+  exhortation: {etiquette: 'COURAGE POUR AUJOURD’HUI', intro: 'Lève la tête, et reçois ceci.', titre: 'Exhortation', moment: 'jour',
     cta: "Écris Amen si tu reçois cette parole. Et partage-la à quelqu'un qui a besoin de courage.", ctaSous: 'et partage à quelqu’un qui a besoin de courage'},
   declaration: {etiquette: 'DÉCLARE AVEC MOI', intro: 'Déclare avec moi, à voix haute.', titre: 'Déclaration', moment: 'jour',
     cta: "Écris : je le déclare. Et partage à quelqu'un qui doit l'entendre.", ctaMot: 'Je le déclare', ctaSous: 'et partage à quelqu’un qui doit l’entendre'},
-  promesse: {etiquette: 'SA PROMESSE POUR TOI', intro: 'Cette promesse est pour toi.', titre: 'Promesse de Dieu', moment: 'jour',
+  promesse: {etiquette: 'SA PROMESSE POUR TOI', intro: 'Pose la main sur ton cœur : cette promesse est pour toi.', titre: 'Promesse de Dieu', moment: 'jour',
     cta: "Écris Amen si tu crois cette promesse. Et partage-la."},
   benediction: {etiquette: 'BÉNÉDICTION DU SOIR', intro: 'Reçois cette bénédiction.', titre: 'Bénédiction du soir', moment: 'nuit',
     cta: 'Écris Amen, et bonne nuit dans la paix de Dieu.', ctaSous: 'et bonne nuit dans la paix de Dieu'},
-  priere: {etiquette: 'PRIONS ENSEMBLE', intro: 'Prions ensemble.', titre: 'Prière du soir', moment: 'nuit',
+  priere: {etiquette: 'PRIONS ENSEMBLE', intro: 'Ferme les yeux, et prie avec moi.', titre: 'Prière du soir', moment: 'nuit',
     cta: 'Écris Amen si tu as prié avec moi. Bonne nuit.', ctaSous: 'si tu as prié avec moi. Bonne nuit'},
-  meditation: {etiquette: 'MÉDITE CE SOIR', intro: 'Pour ce soir.', titre: 'Méditation du soir', moment: 'crepuscule',
+  meditation: {etiquette: 'MÉDITE CE SOIR', intro: 'Respire un grand coup, et médite ceci.', titre: 'Méditation du soir', moment: 'crepuscule',
     cta: 'Écris Amen, et que la paix de Dieu garde ton cœur.', ctaSous: 'et que la paix de Dieu garde ton cœur'},
 };
-const TYPES_EDITION = {midi: ['exhortation', 'declaration', 'promesse'], soir: ['benediction', 'priere', 'meditation']};
+// soir : la bénédiction (la moins vue, 410 vues en moyenne) laisse la place à la prière guidée et à la méditation
+const TYPES_EDITION = {midi: ['exhortation', 'declaration', 'promesse'], soir: ['priere', 'meditation']};
+// matin : une action concrète avant l'application (les vidéos où l'on fait un geste sont les plus vues)
+const GESTES_MATIN = ['Pose la main sur ton cœur, et reçois ceci.', 'Dis-le à voix haute avec moi.', 'Ferme les yeux un instant, et reçois ceci.', 'Respire un grand coup, et garde ceci pour aujourd\'hui.', 'Lève les mains, et reçois ceci.'];
 const config = JSON.parse(fs.readFileSync(path.join(racine, 'config.json'), 'utf8'));
 
 const args = process.argv.slice(2);
@@ -84,7 +87,8 @@ else if (EDITION !== 'matin') {
 }
 else indices = [(jourDeLAnnee() - 1) % versets.length];
 // textes propres au type (midi, soir) ajoutés au verset
-const enrichir0 = (v) => (v.type && TYPES[v.type] ? {...v, intro: TYPES[v.type].intro, cta: TYPES[v.type].cta} : v);
+const enrichir0 = (v) => (v.type && TYPES[v.type] ? {...v, intro: TYPES[v.type].intro, cta: TYPES[v.type].cta}
+  : EDITION === 'matin' && !v.intro ? {...v, intro: GESTES_MATIN[Math.floor(Date.now() / 86400000) % GESTES_MATIN.length]} : v);
 // Fin personnalisée selon le verset (--appel, ou "appelPersonnalise": true dans config.json) : voir scripts/appel.mjs
 const appels = {};
 const enrichir = (v, i) => (appels[i] ? {...enrichir0(v), cta: appels[i].voix} : enrichir0(v));

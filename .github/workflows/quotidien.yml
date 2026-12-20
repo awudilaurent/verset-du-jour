@@ -4,7 +4,7 @@ on:
   # GitHub retarde énormément les tâches programmées (parfois de 13 à 18 h) et en saute beaucoup.
   # On tente donc toutes les 2 h, jour et nuit, plus des renforts. Chaque créneau fabrique l'édition de son heure
   # (heure de Lomé = UTC) si elle n'est pas encore faite, sinon il s'arrête tout de suite :
-  #   0 h – 10 h → matin (verset du jour, en ligne à 6 h)
+  #   0 h – 10 h → matin (verset du jour, en ligne à 8 h)
   #   11 h – 15 h → midi (exhortation / déclaration / promesse, en ligne à 12 h)
   #   14 h – 16 h → carte du jour (en ligne à 15 h) ; le MERCREDI, « La série » à la place
   #   samedi et dimanche, 8 h – 10 h, une fois le verset du matin fait → « La série » (en ligne à 9 h)
@@ -214,7 +214,7 @@ jobs:
               carte) T="🕊 La carte du jour est prête"; H="15 h" ;;
               serie) T="📖 La série est prête"; H="$([ "$(date -u +%u)" = "3" ] && echo 15 || echo 9) h" ;;
               soir) T="🌙 Le message du soir est prêt"; H="20 h" ;;
-              *) T="🙏 Le Verset du jour est prêt"; H="6 h" ;;
+              *) T="🙏 Le Verset du jour est prêt"; H="8 h" ;;
             esac
             if [ "$(node -p "require('./' + require('fs').readdirSync('out').filter(f => f.endsWith('.json'))[0].replace(/^/, 'out/')).publication || ''")" = "programme" ]; then
               node scripts/notifier.mjs "$T" "Programmé sur YouTube pour $H. Regarde-le dans l'app." "https://awudilaurent.github.io/studio-videos/#verset"
