@@ -19,9 +19,9 @@ const dossier = path.resolve(import.meta.dirname, '..', 'out');
 const metas = fs.readdirSync(dossier).filter((f) => /^(jour|midi|soir|carte)-\d+\.json$/.test(f));
 
 // Fabriquée en avance (GitHub déclenche parfois très tôt) : on programme la mise en ligne à l'heure de l'édition
-// (heure de Lomé = UTC) : matin 6 h, midi 12 h, soir 20 h
+// (heure de Lomé = UTC) : matin 8 h (le public est peu connecté à 6 h), midi 12 h, soir 20 h
 // la série : 15 h le mercredi (à la place de la carte du jour), 9 h le week-end
-const HEURES = {matin: 6, midi: 12, carte: 15, soir: 20, serie: new Date().getUTCDay() === 3 ? 15 : 9};
+const HEURES = {matin: 8, midi: 12, carte: 15, soir: 20, serie: new Date().getUTCDay() === 3 ? 15 : 9};
 const maintenant = new Date();
 
 for (const m of metas) {

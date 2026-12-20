@@ -78,13 +78,14 @@ const useFondu = (duree: number, entree = 12, sortie = 12) => {
 const Accroche: React.FC<{question: string; p: Palette; duree: number}> = ({question, p, duree}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const o = useFondu(duree, 8, 14);
+  // la question est lisible dès la toute première image (accroche : 2 premières secondes décisives dans le fil Shorts)
+  const o = interpolate(f, [duree - 14, duree], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const s = spring({frame: f, fps, config: {damping: 14}});
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: 110, opacity: o}}>
       <div style={{
         fontFamily: SERIF, fontWeight: 600, fontSize: 96, lineHeight: 1.15, color: p.texte,
-        textAlign: 'center', transform: `scale(${0.85 + s * 0.15})`,
+        textAlign: 'center', transform: `scale(${0.94 + s * 0.06})`,
         textShadow: '0 6px 40px rgba(0,0,0,0.5)',
       }}>
         {question}
@@ -194,7 +195,10 @@ const Cta: React.FC<{compte: string; p: Palette; duree: number; mot?: string; so
       }}>
         {sous}
       </div>
-      <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 38, color: p.accent, marginTop: 90, letterSpacing: 2}}>
+      <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 44, color: p.texte, marginTop: 80, textAlign: 'center', opacity: interpolate(f, [30, 45], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}}>
+        🔔 Abonne-toi pour ton verset chaque jour
+      </div>
+      <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 38, color: p.accent, marginTop: 30, letterSpacing: 2}}>
         {compte}
       </div>
     </AbsoluteFill>
@@ -232,7 +236,7 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
         interpolate(f, [0, 30, t.total - 45, t.total], [0, volumeMusique, volumeMusique, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} /> : null}
       <Sequence durationInFrames={t.dureeAccroche}>
         <Accroche question={props.question} p={p} duree={t.dureeAccroche} />
-        {voix ? <Sequence from={MARGE_VOIX}><Audio src={staticFile(voix.accroche.src)} /></Sequence> : null}
+        {voix ? <Sequence from={2}><Audio src={staticFile(voix.accroche.src)} /></Sequence> : null}
       </Sequence>
       <Sequence from={t.debutVerset} durationInFrames={t.debutApplication - t.debutVerset}>
         <Verset props={props} p={p} duree={t.debutApplication - t.debutVerset} t={t} />
