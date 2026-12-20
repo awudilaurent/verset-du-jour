@@ -73,3 +73,4 @@
 2026-12-20-serie serie-006.json
 2026-12-20-midi midi-025.json
 2026-12-20-carte carte-024.json
+2026-12-20-soir soir-024.json
