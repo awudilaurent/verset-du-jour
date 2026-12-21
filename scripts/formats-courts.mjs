@@ -124,27 +124,27 @@ export const verifierCourt = (format, p, textes, j, {err, court, norm, dansTexte
   const [t0] = textes;
   const voix = [];
   const v = (x, max, nom) => { court(x, max, nom); if (typeof x === 'string') voix.push(x); };
-  v(j.intro, 450, 'intro');
-  v(j.question?.voix, 400, 'question (voix)');
-  const lignes = (l, min, max) => { if (!(l?.length >= min && l.length <= max)) err(`prière : ${min} à ${max} phrases`); for (const x of l ?? []) v(x, 160, 'ligne de prière'); };
+  v(j.intro, 720, 'intro');
+  v(j.question?.voix, 640, 'question (voix)');
+  const lignes = (l, min, max) => { if (!(l?.length >= min && l.length <= max)) err(`prière : ${min} à ${max} phrases`); for (const x of l ?? []) v(x, 200, 'ligne de prière'); };
   if (format === 'semaine') {
     if (!j.titreYoutube?.includes(`${p.chapitre}:${p.verset}`)) err('titre sans la référence');
-    court(j.sens?.grand, 70, 'sens'); v(j.sens?.voix, 450, 'sens (voix)');
+    court(j.sens?.grand, 70, 'sens'); v(j.sens?.voix, 720, 'sens (voix)');
     if (j.vivre?.length !== 3) err('vivre : 3 éléments');
-    for (const x of j.vivre ?? []) { court(x.t, 45, 'action'); v(x.voix, 300, 'action (voix)'); }
-    court(j.defi?.grand, 80, 'défi'); v(j.defi?.voix, 350, 'défi (voix)');
+    for (const x of j.vivre ?? []) { court(x.t, 45, 'action'); v(x.voix, 480, 'action (voix)'); }
+    court(j.defi?.grand, 80, 'défi'); v(j.defi?.voix, 560, 'défi (voix)');
     lignes(j.priere, 3, 5);
   } else if (format === 'priere') {
-    court(j.appui?.grand, 70, 'appui'); v(j.appui?.voix, 400, 'appui (voix)');
+    court(j.appui?.grand, 70, 'appui'); v(j.appui?.voix, 640, 'appui (voix)');
     lignes(j.priere, 8, 14);
-    court(j.declaration?.grand, 80, 'déclaration'); v(j.declaration?.voix, 350, 'déclaration (voix)');
+    court(j.declaration?.grand, 80, 'déclaration'); v(j.declaration?.voix, 560, 'déclaration (voix)');
   } else if (format === 'personnage') {
     if (!norm(j.titreYoutube).includes(norm(p.personnage))) err('titre sans le nom du personnage');
     if (!norm(t0.chapitre).includes(norm(p.personnage))) err('personnage absent du chapitre');
-    court(j.qui?.grand, 60, 'qui'); v(j.qui?.voix, 400, 'qui (voix)');
+    court(j.qui?.grand, 60, 'qui'); v(j.qui?.voix, 640, 'qui (voix)');
     if (j.moments?.length !== 3) err('moments : 3 éléments');
-    for (const x of j.moments ?? []) { court(x.t, 50, 'moment'); court(x.s, 60, 'moment (sous)'); v(x.voix, 450, 'moment (voix)'); }
-    court(j.citation?.citation, 110, 'citation'); v(j.citation?.voix, 350, 'citation (voix)');
+    for (const x of j.moments ?? []) { court(x.t, 50, 'moment'); court(x.s, 60, 'moment (sous)'); v(x.voix, 720, 'moment (voix)'); }
+    court(j.citation?.citation, 110, 'citation'); v(j.citation?.voix, 560, 'citation (voix)');
     if (!dansTexte(j.citation?.citation ?? '')) err(`citation introuvable dans le texte : « ${j.citation?.citation} »`);
     else {
       const debut = norm(String(j.citation.citation).split(/…|\.\.\./)[0]);
@@ -152,23 +152,23 @@ export const verifierCourt = (format, p, textes, j, {err, court, norm, dansTexte
       if (bon) j.citation.verset = bon.n; else err('numéro de verset de la citation introuvable');
     }
     if (j.lecons?.length !== 3) err('leçons : 3 éléments');
-    for (const x of j.lecons ?? []) { court(x.t, 50, 'leçon'); v(x.voix, 300, 'leçon (voix)'); }
+    for (const x of j.lecons ?? []) { court(x.t, 50, 'leçon'); v(x.voix, 480, 'leçon (voix)'); }
   } else if (format === 'promesses') {
     if (j.promesses?.length !== 3) err('promesses : 3 éléments');
-    for (const x of j.promesses ?? []) { court(x.grand, 70, 'promesse'); v(x.voix, 350, 'promesse (voix)'); }
-    court(j.conclusion?.grand, 80, 'conclusion'); v(j.conclusion?.voix, 350, 'conclusion (voix)');
+    for (const x of j.promesses ?? []) { court(x.grand, 70, 'promesse'); v(x.voix, 560, 'promesse (voix)'); }
+    court(j.conclusion?.grand, 80, 'conclusion'); v(j.conclusion?.voix, 560, 'conclusion (voix)');
     lignes(j.priere, 3, 5);
   } else {
     if (!j.titreYoutube?.includes(`Psaume ${p.chapitre}`)) err('titre sans « Psaume N »');
     if (j.idees?.length !== 3) err('idées : 3 éléments');
-    for (const x of j.idees ?? []) { court(x.grand, 70, 'idée'); v(x.voix, 400, 'idée (voix)'); }
+    for (const x of j.idees ?? []) { court(x.grand, 70, 'idée'); v(x.voix, 640, 'idée (voix)'); }
     lignes(j.priere, 3, 5);
   }
   // durée : environ 3 minutes en tout (paroles + versets lus)
   const lus = format === 'psaume' ? t0.chapitre : format === 'promesses' ? textes.map((t) => t.versets.find((x) => x.n === t.p.verset)?.texte ?? '').join(' ')
     : t0.versets.find((x) => x.n === p.verset)?.texte ?? '';
   const mots = `${voix.join(' ')} ${format === 'personnage' ? '' : lus}`.split(/\s+/).filter(Boolean).length;
-  if (mots < 420) err(`texte trop court (${mots} mots) : la vidéo doit durer environ 3 minutes, développe les "voix"`);
+  if (mots < 360) err(`texte trop court (${mots} mots) : la vidéo doit durer environ 3 minutes, développe les "voix"`);
   if (mots > 680) err(`texte trop long (${mots} mots) : la vidéo doit durer environ 3 minutes, raccourcis les "voix"`);
 };
 

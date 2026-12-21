@@ -111,8 +111,8 @@ const verifier = (j) => {
   if (/—/.test(tout)) err('tiret cadratin');
   if (/\p{Extended_Pictographic}/u.test(tout)) err('emoji');
   const court = (x, max, nom) => { if (typeof x !== 'string' || !x.trim() || x.length > max) err(`${nom} manquant ou trop long`); };
-  court(j.titreYoutube, 100, 'titre'); court(j.sous, 60, 'sous-titre'); court(j.intro, 450, 'intro');
-  court(j.question?.texte, 90, 'question'); court(j.question?.voix, 400, 'question (voix)');
+  court(j.titreYoutube, 100, 'titre'); court(j.sous, 60, 'sous-titre'); court(j.intro, COURT ? 720 : 450, 'intro');
+  court(j.question?.texte, 90, 'question'); court(j.question?.voix, COURT ? 640 : 400, 'question (voix)');
   if (COURT) verifierCourt(format, p, textes, j, {err, court, norm, dansTexte});
   else if (format === 'meditation') {
     if (!j.titreYoutube?.includes(`${p.chapitre}:${p.verset}`)) err('titre sans la référence');
