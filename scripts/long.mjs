@@ -9,6 +9,7 @@ import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 import {creerMoteur, piste} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
+import {INFOS_COURTS} from './formats-courts.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -103,7 +104,7 @@ if (!process.env.SANS_PHOTOS) {
     const {chercherPhotos} = await import('./photos.mjs');
     const srcs = await chercherPhotos({
       textes: groupes.map((g) => g.texte.slice(0, 260)), dossierPublic, cle: `long-${id}`, paysage: true, defaut: 'peaceful nature light',
-      consigne: `Vidéo chrétienne ${doc.format === 'etude' ? `d'étude biblique sur ${doc.titreYoutube}` : 'de méditation d’un verset'} : photos paysage belles et lumineuses qui évoquent le texte (paysages de la Bible : désert, collines, mer, berger et moutons, chemin, village ancien, ciel, lumière, mains, prière), sans visage en gros plan, sans texte, sans symbole d’une autre religion.`,
+      consigne: `Vidéo chrétienne ${doc.format === 'etude' ? `d'étude biblique sur ${doc.titreYoutube}` : INFOS_COURTS[doc.format] ? `(${INFOS_COURTS[doc.format].photos}) : ${doc.titreYoutube}` : 'de méditation d’un verset'} : photos paysage belles et lumineuses qui évoquent le texte (paysages de la Bible : désert, collines, mer, berger et moutons, chemin, village ancien, ciel, lumière, mains, prière), sans visage en gros plan, sans texte, sans symbole d’une autre religion, sans alcool (ni bière, ni vin dans un verre moderne), sans objet moderne qui jure avec la Bible (montgolfière, voiture, avion, écran).`,
     });
     if (srcs) photos = groupes.map((g, k) => ({debut: g.debut, src: srcs[k]})).filter((x) => x.src);
   } catch (e) { console.warn(`⚠ photos : ${e.message} (on garde les fonds animés)`); }
@@ -127,7 +128,7 @@ await renderMedia({composition, serveUrl, codec: 'h264', outputLocation: sortie,
 const chapitres = sections.map((s) => `${new Date((s.debut / FPS) * 1000).toISOString().slice(14, 19)} ${s.nom}`);
 const intro = sansTirets(plans[0].voix);
 const question = plans.find((p) => p.vis.k === 'question');
-const hashtags = doc.format === 'etude' ? '#bible #étudebiblique #parolededieu #foi #jésus #versetdujour' : '#méditation #bible #prière #foi #parolededieu #versetdujour';
+const hashtags = INFOS_COURTS[doc.format]?.hashtags ?? (doc.format === 'etude' ? '#bible #étudebiblique #parolededieu #foi #jésus #versetdujour' : '#méditation #bible #prière #foi #parolededieu #versetdujour');
 const description = `${intro}\n\n${chapitres.join('\n')}\n\n${question ? `💬 ${question.vis.texte} Réponds en commentaire.\n\n` : ''}Texte biblique : Louis Segond 1910.\n\n${config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}\n\n` : ''}${hashtags}`;
 fs.writeFileSync(path.join(racine, 'out', `long-${id}.json`), JSON.stringify({id, format: doc.format, titre: doc.titreYoutube, fichier: `long-${id}.mp4`, duree: t / FPS,
   chapitres, description}, null, 2));

@@ -1,0 +1,62 @@
+{
+    "translation": "Louis Segond (1910)",
+    "abbreviation": "ls1910",
+    "lang": "fr",
+    "language": "French",
+    "direction": "LTR",
+    "encoding": "UTF-8",
+    "book_nr": 19,
+    "book_name": "Psaumes",
+    "chapter": 121,
+    "name": "Psaumes 121",
+    "verses": [
+        {
+            "chapter": 121,
+            "verse": 1,
+            "name": "Psaumes 121:1",
+            "text": "Cantique des degr\u00e9s. Je l\u00e8ve mes yeux vers les montagnes\u2026 D\u2019o\u00f9 me viendra le secours\u202f? "
+        },
+        {
+            "chapter": 121,
+            "verse": 2,
+            "name": "Psaumes 121:2",
+            "text": "Le secours me vient de l\u2019\u00c9ternel, Qui a fait les cieux et la terre. "
+        },
+        {
+            "chapter": 121,
+            "verse": 3,
+            "name": "Psaumes 121:3",
+            "text": "Il ne permettra point que ton pied chancelle\u202f; Celui qui te garde ne sommeillera point. "
+        },
+        {
+            "chapter": 121,
+            "verse": 4,
+            "name": "Psaumes 121:4",
+            "text": "Voici, il ne sommeille ni ne dort, Celui qui garde Isra\u00ebl. "
+        },
+        {
+            "chapter": 121,
+            "verse": 5,
+            "name": "Psaumes 121:5",
+            "text": "L\u2019\u00c9ternel est celui qui te garde, L\u2019\u00c9ternel est ton ombre \u00e0 ta main droite. "
+        },
+        {
+            "chapter": 121,
+            "verse": 6,
+            "name": "Psaumes 121:6",
+            "text": "Pendant le jour le soleil ne te frappera point, Ni la lune pendant la nuit. "
+        },
+        {
+            "chapter": 121,
+            "verse": 7,
+            "name": "Psaumes 121:7",
+            "text": "L\u2019\u00c9ternel te gardera de tout mal, Il gardera ton \u00e2me\u202f; "
+        },
+        {
+            "chapter": 121,
+            "verse": 8,
+            "name": "Psaumes 121:8",
+            "text": "L\u2019\u00c9ternel gardera ton d\u00e9part et ton arriv\u00e9e, D\u00e8s maintenant et \u00e0 jamais.  "
+        }
+    ]
+}

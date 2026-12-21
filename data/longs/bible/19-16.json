@@ -1,0 +1,80 @@
+{
+    "translation": "Louis Segond (1910)",
+    "abbreviation": "ls1910",
+    "lang": "fr",
+    "language": "French",
+    "direction": "LTR",
+    "encoding": "UTF-8",
+    "book_nr": 19,
+    "book_name": "Psaumes",
+    "chapter": 16,
+    "name": "Psaumes 16",
+    "verses": [
+        {
+            "chapter": 16,
+            "verse": 1,
+            "name": "Psaumes 16:1",
+            "text": "Hymne de David. Garde-moi, \u00f4 Dieu\u202f! car je cherche en toi mon refuge. "
+        },
+        {
+            "chapter": 16,
+            "verse": 2,
+            "name": "Psaumes 16:2",
+            "text": "Je dis \u00e0 l\u2019\u00c9ternel\u00a0: Tu es mon Seigneur, Tu es mon souverain bien\u202f! "
+        },
+        {
+            "chapter": 16,
+            "verse": 3,
+            "name": "Psaumes 16:3",
+            "text": "Les saints qui sont dans le pays, Les hommes pieux sont l\u2019objet de toute mon affection. "
+        },
+        {
+            "chapter": 16,
+            "verse": 4,
+            "name": "Psaumes 16:4",
+            "text": "On multiplie les idoles, on court apr\u00e8s les dieux \u00e9trangers\u00a0: Je ne r\u00e9pands pas leurs libations de sang, Je ne mets pas leurs noms sur mes l\u00e8vres. "
+        },
+        {
+            "chapter": 16,
+            "verse": 5,
+            "name": "Psaumes 16:5",
+            "text": "L\u2019\u00c9ternel est mon partage et mon calice\u202f; C\u2019est toi qui m\u2019assures mon lot\u202f; "
+        },
+        {
+            "chapter": 16,
+            "verse": 6,
+            "name": "Psaumes 16:6",
+            "text": "Un h\u00e9ritage d\u00e9licieux m\u2019est \u00e9chu, Une belle possession m\u2019est accord\u00e9e. "
+        },
+        {
+            "chapter": 16,
+            "verse": 7,
+            "name": "Psaumes 16:7",
+            "text": "Je b\u00e9nis l\u2019\u00c9ternel, mon conseiller\u202f; La nuit m\u00eame mon c\u0153ur m\u2019exhorte. "
+        },
+        {
+            "chapter": 16,
+            "verse": 8,
+            "name": "Psaumes 16:8",
+            "text": "J\u2019ai constamment l\u2019\u00c9ternel sous mes yeux\u202f; Quand il est \u00e0 ma droite, je ne chancelle pas. "
+        },
+        {
+            "chapter": 16,
+            "verse": 9,
+            "name": "Psaumes 16:9",
+            "text": "Aussi mon c\u0153ur est dans la joie, mon esprit dans l\u2019all\u00e9gresse, Et mon corps repose en s\u00e9curit\u00e9. "
+        },
+        {
+            "chapter": 16,
+            "verse": 10,
+            "name": "Psaumes 16:10",
+            "text": "Car tu ne livreras pas mon \u00e2me au s\u00e9jour des morts, Tu ne permettras pas que ton bien-aim\u00e9 voie la corruption. "
+        },
+        {
+            "chapter": 16,
+            "verse": 11,
+            "name": "Psaumes 16:11",
+            "text": "Tu me feras conna\u00eetre le sentier de la vie\u202f; Il y a d\u2019abondantes joies\u2009 devant ta face, Des d\u00e9lices \u00e9ternelles \u00e0 ta droite.  "
+        }
+    ]
+}

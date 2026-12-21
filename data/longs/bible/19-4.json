@@ -1,0 +1,68 @@
+{
+    "translation": "Louis Segond (1910)",
+    "abbreviation": "ls1910",
+    "lang": "fr",
+    "language": "French",
+    "direction": "LTR",
+    "encoding": "UTF-8",
+    "book_nr": 19,
+    "book_name": "Psaumes",
+    "chapter": 4,
+    "name": "Psaumes 4",
+    "verses": [
+        {
+            "chapter": 4,
+            "verse": 1,
+            "name": "Psaumes 4:1",
+            "text": "Au chef des chantres. Avec instruments \u00e0 cordes. Psaume de David. "
+        },
+        {
+            "chapter": 4,
+            "verse": 2,
+            "name": "Psaumes 4:2",
+            "text": "Quand je crie, r\u00e9ponds-moi, Dieu de ma justice\u202f! Quand je suis dans la d\u00e9tresse, sauve-moi\u202f! Aie piti\u00e9 de moi, \u00e9coute ma pri\u00e8re\u202f! "
+        },
+        {
+            "chapter": 4,
+            "verse": 3,
+            "name": "Psaumes 4:3",
+            "text": "Fils des hommes, jusques \u00e0 quand ma gloire sera-t-elle outrag\u00e9e\u202f? Jusques \u00e0 quand aimerez-vous la vanit\u00e9, Chercherez-vous le mensonge\u202f? -Pause. "
+        },
+        {
+            "chapter": 4,
+            "verse": 4,
+            "name": "Psaumes 4:4",
+            "text": "Sachez que l\u2019\u00c9ternel s\u2019est choisi un homme pieux\u202f; L\u2019\u00c9ternel entend, quand je crie \u00e0 lui. "
+        },
+        {
+            "chapter": 4,
+            "verse": 5,
+            "name": "Psaumes 4:5",
+            "text": "Tremblez, et ne p\u00e9chez point\u202f; Parlez en vos c\u0153urs sur votre couche, puis taisez-vous. -Pause. "
+        },
+        {
+            "chapter": 4,
+            "verse": 6,
+            "name": "Psaumes 4:6",
+            "text": "Offrez des sacrifices de justice, Et confiez-vous \u00e0 l\u2019\u00c9ternel. "
+        },
+        {
+            "chapter": 4,
+            "verse": 7,
+            "name": "Psaumes 4:7",
+            "text": "Plusieurs disent\u00a0: Qui nous fera voir le bonheur\u202f? Fais lever sur nous la lumi\u00e8re de ta face, \u00f4 \u00c9ternel\u202f! "
+        },
+        {
+            "chapter": 4,
+            "verse": 8,
+            "name": "Psaumes 4:8",
+            "text": "Tu mets dans mon c\u0153ur plus de joie qu\u2019ils n\u2019en ont Quand abondent leur froment et leur mo\u00fbt. "
+        },
+        {
+            "chapter": 4,
+            "verse": 9,
+            "name": "Psaumes 4:9",
+            "text": "Je me couche et je m\u2019endors en paix\u2009, Car toi seul, \u00f4 \u00c9ternel\u202f! tu me donnes la s\u00e9curit\u00e9 dans ma demeure.  "
+        }
+    ]
+}

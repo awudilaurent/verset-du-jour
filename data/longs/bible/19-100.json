@@ -1,0 +1,44 @@
+{
+    "translation": "Louis Segond (1910)",
+    "abbreviation": "ls1910",
+    "lang": "fr",
+    "language": "French",
+    "direction": "LTR",
+    "encoding": "UTF-8",
+    "book_nr": 19,
+    "book_name": "Psaumes",
+    "chapter": 100,
+    "name": "Psaumes 100",
+    "verses": [
+        {
+            "chapter": 100,
+            "verse": 1,
+            "name": "Psaumes 100:1",
+            "text": "Psaume de louange. Poussez vers l\u2019\u00c9ternel des cris de joie, Vous tous, habitants de la terre\u202f! "
+        },
+        {
+            "chapter": 100,
+            "verse": 2,
+            "name": "Psaumes 100:2",
+            "text": "Servez l\u2019\u00c9ternel, avec joie, Venez avec all\u00e9gresse en sa pr\u00e9sence\u202f! "
+        },
+        {
+            "chapter": 100,
+            "verse": 3,
+            "name": "Psaumes 100:3",
+            "text": "Sachez que l\u2019\u00c9ternel est Dieu\u202f! C\u2019est lui qui nous a faits, et nous lui appartenons\u202f; Nous sommes son peuple, et le troupeau de son p\u00e2turage. "
+        },
+        {
+            "chapter": 100,
+            "verse": 4,
+            "name": "Psaumes 100:4",
+            "text": "Entrez dans ses portes avec des louanges, Dans ses parvis avec des cantiques\u202f! C\u00e9l\u00e9brez-le, b\u00e9nissez son nom\u202f! "
+        },
+        {
+            "chapter": 100,
+            "verse": 5,
+            "name": "Psaumes 100:5",
+            "text": "Car l\u2019\u00c9ternel est bon\u202f; sa bont\u00e9 dure toujours, Et sa fid\u00e9lit\u00e9 de g\u00e9n\u00e9ration en g\u00e9n\u00e9ration.  "
+        }
+    ]
+}

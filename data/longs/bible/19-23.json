@@ -1,0 +1,50 @@
+{
+    "translation": "Louis Segond (1910)",
+    "abbreviation": "ls1910",
+    "lang": "fr",
+    "language": "French",
+    "direction": "LTR",
+    "encoding": "UTF-8",
+    "book_nr": 19,
+    "book_name": "Psaumes",
+    "chapter": 23,
+    "name": "Psaumes 23",
+    "verses": [
+        {
+            "chapter": 23,
+            "verse": 1,
+            "name": "Psaumes 23:1",
+            "text": "Cantique de David. L\u2019\u00c9ternel est mon berger\u00a0: je ne manquerai de rien. "
+        },
+        {
+            "chapter": 23,
+            "verse": 2,
+            "name": "Psaumes 23:2",
+            "text": "Il me fait reposer dans de verts p\u00e2turages, Il me dirige pr\u00e8s des eaux paisibles. "
+        },
+        {
+            "chapter": 23,
+            "verse": 3,
+            "name": "Psaumes 23:3",
+            "text": "Il restaure mon \u00e2me, Il me conduit dans les sentiers de la justice, \u00c0 cause de son nom. "
+        },
+        {
+            "chapter": 23,
+            "verse": 4,
+            "name": "Psaumes 23:4",
+            "text": "\u2009Quand je marche dans la vall\u00e9e de l\u2019ombre de la mort, Je ne crains aucun mal, car tu es avec moi\u00a0: Ta houlette et ton b\u00e2ton me rassurent. "
+        },
+        {
+            "chapter": 23,
+            "verse": 5,
+            "name": "Psaumes 23:5",
+            "text": "Tu dresses devant moi une table, En face de mes adversaires\u202f; Tu oins d\u2019huile ma t\u00eate, Et ma coupe d\u00e9borde. "
+        },
+        {
+            "chapter": 23,
+            "verse": 6,
+            "name": "Psaumes 23:6",
+            "text": "Oui, le bonheur et la gr\u00e2ce m\u2019accompagneront Tous les jours de ma vie, Et j\u2019habiterai dans la maison de l\u2019\u00c9ternel Jusqu\u2019\u00e0 la fin de mes jours.  "
+        }
+    ]
+}
