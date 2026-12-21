@@ -178,13 +178,7 @@ const Cta: React.FC<{compte: string; p: Palette; duree: number; mot?: string; so
   const s = spring({frame: f - 8, fps, config: {damping: 10}});
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: 100, opacity: o}}>
-      {mot.endsWith('?') ? (
-        // question personnelle sur le sujet du verset : on y répond en commentaire
-        <div style={{fontFamily: SERIF, fontWeight: 600, color: p.texte, textAlign: 'center', lineHeight: 1.25}}>
-          <div style={{fontSize: mot.length > 60 ? 62 : 70, color: p.accent, fontStyle: 'italic'}}>{mot}</div>
-          <div style={{fontFamily: SANS, fontSize: 50, marginTop: 30}}>Réponds en commentaire</div>
-        </div>
-      ) : mot.length > 22 ? (
+      {mot.length > 22 ? (
         // phrase entière (« Sa fidélité est grande dans ma vie. Amen ») : « Écris » au-dessus, la phrase sur plusieurs lignes
         <div style={{fontFamily: SERIF, fontWeight: 600, color: p.texte, textAlign: 'center', lineHeight: 1.25}}>
           <div style={{fontSize: 58, marginBottom: 18}}>Écris</div>
