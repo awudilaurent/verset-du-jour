@@ -60,7 +60,7 @@ ${commun}
 ${DUREE}
 Réponds seulement par un objet JSON :
 {
- "titreYoutube": "titre qui parle directement à la personne (ex. une question), 90 caractères au plus, finit par « | Prie avec moi »",
+ "titreYoutube": "titre qui parle directement à la personne, 90 caractères au plus, commence par « Prière pour » ou « Prière contre » + le besoin (c'est ce que les gens cherchent), finit par « | Prie avec moi »",
  "sous": "sous-titre de 3 à 7 mots",
  "intro": "voix : 2 ou 3 phrases qui décrivent ce que vit la personne, puis invite à s'installer, fermer les yeux et prier ensemble",
  "appui": {"grand": "4 à 9 mots", "voix": "2 phrases : ce que ce verset dit à celui qui vit ${p.theme}"},
@@ -77,7 +77,7 @@ Raconte UNIQUEMENT ce que dit ce chapitre (n'ajoute aucun fait pris ailleurs).
 ${DUREE}
 Réponds seulement par un objet JSON :
 {
- "titreYoutube": "titre accrocheur, 90 caractères au plus, avec le nom ${p.personnage}, finit par « | Un personnage de la Bible »",
+ "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par le nom ${p.personnage} (c'est ce que les gens cherchent), finit par « | Un personnage de la Bible »",
  "sous": "sous-titre de 3 à 7 mots",
  "intro": "voix : 2 ou 3 phrases qui donnent envie de connaître son histoire",
  "qui": {"grand": "qui est ${p.personnage}, 3 à 8 mots", "voix": "2 phrases : sa situation au début du chapitre"},
@@ -94,7 +94,7 @@ ${commun}
 ${DUREE_LECTURE} Les versets sont lus en plus, ne les recopie pas dans les "voix".
 Réponds seulement par un objet JSON :
 {
- "titreYoutube": "titre accrocheur, 90 caractères au plus, avec le thème, finit par « | 3 promesses de Dieu »",
+ "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par « Promesses de Dieu » + le thème, finit par « | 3 promesses de Dieu »",
  "sous": "sous-titre de 3 à 7 mots",
  "intro": "voix : 2 phrases qui parlent à quelqu'un qui a besoin de ${p.theme}, puis « Voici trois promesses de Dieu pour toi. »",
  "promesses": [ 3 éléments, un par verset, dans l'ordre {"grand": "la promesse en 4 à 9 mots", "voix": "2 phrases : ce que cette promesse veut dire pour toi"} ],
@@ -110,7 +110,7 @@ ${commun}
 ${DUREE_LECTURE} Le psaume est lu en plus, ne le recopie pas dans les "voix".
 Réponds seulement par un objet JSON :
 {
- "titreYoutube": "titre accrocheur, 90 caractères au plus, avec « Psaume ${p.chapitre} », finit par « | Psaume lu et médité »",
+ "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par « Psaume ${p.chapitre} » (c'est ce que les gens cherchent), finit par « | Psaume lu et médité »",
  "sous": "sous-titre de 3 à 7 mots",
  "intro": "voix : 2 phrases qui invitent à s'arrêter un moment, puis « Écoute le Psaume ${p.chapitre}. »",
  "idees": [ 3 éléments {"grand": "4 à 9 mots", "voix": "2 phrases qui appliquent le psaume à la vie"} ],

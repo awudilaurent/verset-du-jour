@@ -160,6 +160,7 @@ const demander = async (modele, consigne) => {
 };
 
 let res = null;
+let secours = null; // texte bon sur tout, sauf un peu court : gardé si aucun autre ne passe (vidéo d'environ 2 min 20)
 const base = COURT ? consigneCourte(format, p, textes, commun) : format === 'meditation' ? consigneMeditation : consigneEtude;
 recherche: for (const modele of MODELES) {
   let consigne = base;
@@ -168,13 +169,17 @@ recherche: for (const modele of MODELES) {
       const j = await demander(modele, consigne);
       if (verifier(j)) { res = j; console.error(`✔ Texte accepté (${modele}, essai ${essai})`); break recherche; }
       console.error(`⚠ ${modele}, essai ${essai} refusé : ${erreurs.slice(0, 5).join(' ; ')}`);
-      consigne = `${base}\n\nTa réponse précédente a été refusée pour ces raisons, corrige-les : ${erreurs.join(' ; ')}`;
+      const n = Number(erreurs.length === 1 && erreurs[0].match(/trop court \((\d+) mots\)/)?.[1]);
+      if (n >= 290 && n > (secours?.n ?? 0)) secours = {n, j};
+      consigne = n ? `${base}\n\nVoici ta réponse précédente. Elle est bonne mais trop courte (${n} mots, il en faut au moins 420) :\n${JSON.stringify(j)}\n\nRends le même JSON complet, en ajoutant 1 ou 2 phrases utiles à CHAQUE champ "voix", sans rien inventer et sans répéter.`
+        : `${base}\n\nTa réponse précédente a été refusée pour ces raisons, corrige-les : ${erreurs.join(' ; ')}`;
     } catch (e) {
       console.error(`⚠ ${modele} : ${e.message}`);
       if (/Gemini (400|404|429)/.test(e.message)) continue recherche;
     }
   }
 }
+if (!res && secours) { res = secours.j; console.error(`✔ Texte un peu court accepté faute de mieux (${secours.n} mots)`); }
 if (!res) throw new Error('Aucun texte n’a passé les contrôles : pas de vidéo longue cette fois.');
 
 // ---------- Fiche de la vidéo (même forme que les fiches écrites à la main) ----------

@@ -27,13 +27,21 @@ if (YT_CLIENT_ID && YT_CLIENT_SECRET && YT_REFRESH_TOKEN && process.env.SANS_YOU
   const res = await youtube.videos.insert({
     part: ['snippet', 'status'],
     requestBody: {
-      snippet: {title: meta.titre.slice(0, 100), description: meta.description, categoryId: '22', defaultLanguage: 'fr', defaultAudioLanguage: 'fr'},
+      snippet: {title: meta.titre.slice(0, 100), description: meta.description, categoryId: '22', defaultLanguage: 'fr', defaultAudioLanguage: 'fr',
+        ...(meta.motsCles?.length ? {tags: meta.motsCles} : {})},
       status: programmer ? {privacyStatus: 'private', publishAt: quand.toISOString(), selfDeclaredMadeForKids: false}
         : {privacyStatus: 'public', selfDeclaredMadeForKids: false},
     },
     media: {body: fs.createReadStream(video)},
   });
   meta.youtube = `https://youtu.be/${res.data.id}`;
+  const image = meta.miniature && path.join(path.dirname(fichierMeta), meta.miniature);
+  if (image && fs.existsSync(image)) {
+    try {
+      await youtube.thumbnails.set({videoId: res.data.id, media: {mimeType: 'image/jpeg', body: fs.createReadStream(image)}});
+      console.log('🖼  Miniature envoyée');
+    } catch (e) { console.warn(`⚠ Miniature refusée par YouTube (${e.message})`); }
+  }
   console.log(`✔ YouTube : ${meta.youtube}`);
 } else console.log('Identifiants YouTube absents : pas de YouTube.');
 

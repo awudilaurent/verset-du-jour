@@ -61,6 +61,8 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.essai && github.ref || 'main' }} # toujours l'historique à jour : pas de double publication si deux lancements se suivent
 
       - name: Quelle vidéo ?
         id: quoi
@@ -122,6 +124,7 @@ jobs:
           name: essai-long
           path: |
             out/long-*.mp4
+            out/long-*.jpg
             out/long-*.json
             data/longs/*.json
           retention-days: 3

@@ -50,6 +50,7 @@ concurrency:
 
 permissions:
   contents: write # pour enregistrer l'historique (garde le dépôt actif)
+  actions: write # pour lancer la vidéo paysage du jour
 
 jobs:
   # La vidéo du jour est-elle déjà faite ? (seulement pour les créneaux programmés)
@@ -94,6 +95,19 @@ jobs:
           else
             echo "Édition à fabriquer : $ED ($CLE)"
           fi
+
+      # GitHub oublie ou retarde souvent les tâches programmées de long.yml (le 21/12, un seul essai, à 20 h 14).
+      # Chaque passage de cette tâche-ci (réveillée à l'heure) relance donc la vidéo paysage du jour tant qu'elle n'est pas faite.
+      - name: Vidéo paysage du jour (si elle n'est pas encore faite)
+        if: ${{ !inputs.bonus && !inputs.forcer && (inputs.edition || 'auto') == 'auto' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          H=$((10#$(date -u +%H)))
+          if [ $H -ge 20 ]; then echo "Trop tard pour aujourd'hui."; exit 0; fi
+          if grep -q "^$(date -u +%F) " historique-longs.txt 2>/dev/null; then echo "Vidéo paysage du jour déjà faite."; exit 0; fi
+          gh workflow run long.yml --repo "$GITHUB_REPOSITORY" --ref main
 
   video:
     needs: verif
