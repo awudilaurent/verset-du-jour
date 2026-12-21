@@ -47,6 +47,8 @@ for (const m of metas) {
         description: meta.description,
         categoryId: '22',
         defaultLanguage: 'fr',
+        defaultAudioLanguage: 'fr',
+        ...(meta.motsCles?.length ? {tags: meta.motsCles} : {}),
       },
       status: statut,
     },

@@ -13,6 +13,7 @@ import path from 'node:path';
 import {creerMoteur, genererVoix, lecturePerso, voixPerso} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
 import {appelPersonnalise, styleDuJour} from './appel.mjs';
+import {seoVerset, titreVerset, NOM_TYPE} from './seo.mjs';
 // Pas de tiret cadratin (« — ») dans les textes ni les descriptions : remplacé par une virgule
 const sansTirets = (x) => (typeof x === 'string' ? x.replace(/\s*—\s*/g, ', ').replace(/\s+–\s+/g, ', ').replace(/^, /gm, '')
   : Array.isArray(x) ? x.map(sansTirets) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sansTirets(v)])) : x);
@@ -41,6 +42,16 @@ const TYPES = {
 const TYPES_EDITION = {midi: ['exhortation', 'declaration', 'promesse'], soir: ['priere', 'meditation']};
 // matin : une action concrète avant l'application (les vidéos où l'on fait un geste sont les plus vues)
 const GESTES_MATIN = ['Pose la main sur ton cœur, et reçois ceci.', 'Dis-le à voix haute avec moi.', 'Ferme les yeux un instant, et reçois ceci.', 'Respire un grand coup, et garde ceci pour aujourd\'hui.', 'Lève les mains, et reçois ceci.'];
+// midi et soir : le geste avant l'application change aussi à chaque vidéo (avant : une seule phrase fixe par type)
+const GESTES_TYPE = {
+  exhortation: ['Lève la tête, et reçois ceci.', 'Tiens-toi debout, et écoute bien.', 'Prends une grande respiration, et garde ceci.', 'Regarde devant toi, et reçois ceci.'],
+  declaration: ['Déclare avec moi, à voix haute.', 'Répète ces mots après moi.', 'Dis-le avec ta propre voix.', 'Prononce ceci avec foi.'],
+  promesse: ['Pose la main sur ton cœur : cette promesse est pour toi.', 'Ouvre tes mains, et reçois cette promesse.', 'Ferme les yeux, et accueille cette promesse.', 'Garde bien cette promesse avec toi.'],
+  priere: ['Ferme les yeux, et prie avec moi.', 'Joins les mains, et prions ensemble.', 'Baisse la tête un instant, et prie avec moi.', 'Parle à Dieu avec ces mots.'],
+  meditation: ['Respire un grand coup, et médite ceci.', 'Fais silence un instant, et pense à ceci.', 'Installe-toi bien, et médite ces mots.', 'Ferme les yeux, et laisse ces mots descendre en toi.'],
+};
+// quand l'accroche demande déjà un geste, l'application commence simplement (pas deux gestes de suite)
+const INTROS_SIMPLES = ["Pour aujourd'hui, garde ceci.", 'Voici ce que tu peux retenir.', 'Emporte cette parole avec toi.', 'Et pour toi, maintenant.'];
 const config = JSON.parse(fs.readFileSync(path.join(racine, 'config.json'), 'utf8'));
 
 const args = process.argv.slice(2);
@@ -86,8 +97,17 @@ else if (EDITION !== 'matin') {
   console.log(`🕊  Édition ${EDITION} : ${TYPES[type].titre} — ${versets[indices[0]].reference}`);
 }
 else indices = [(jourDeLAnnee() - 1) % versets.length];
+// Accroche du tout début : une vidéo sur deux ouvre avec un geste à faire (champ « accroche » de chaque verset, jamais deux fois
+// les mêmes mots), l'autre garde la question. On pourra comparer les deux. --accroche geste|question pour forcer (essai).
+const N_JOUR = Math.floor(Date.now() / 86400000);
+const intro4 = (l) => l[Math.floor(N_JOUR / 3) % l.length];
+const tourGeste = (EDITION === 'soir' ? Math.floor(N_JOUR / 2) : N_JOUR + Math.floor(N_JOUR / 30) + ({midi: 1, serie: 1}[EDITION] ?? 0)) % 2 === 0;
+const forceAccroche = args.includes('--accroche') ? args[args.indexOf('--accroche') + 1] : null;
+const ouvrir = (v) => (v?.accroche && (forceAccroche ? forceAccroche === 'geste' : tourGeste)
+  ? {...v, questionTitre: v.question, question: v.accroche, geste: true} : v);
 // textes propres au type (midi, soir) ajoutés au verset
-const enrichir0 = (v) => (v.type && TYPES[v.type] ? {...v, intro: TYPES[v.type].intro, cta: TYPES[v.type].cta}
+const enrichir0 = (v) => (v.type && TYPES[v.type] ? {...v, intro: v.geste ? intro4(INTROS_SIMPLES) : intro4(GESTES_TYPE[v.type] ?? [TYPES[v.type].intro]), cta: TYPES[v.type].cta}
+  : v.geste && !v.intro ? {...v, intro: intro4(INTROS_SIMPLES)}
   : EDITION === 'matin' && !v.intro ? {...v, intro: GESTES_MATIN[Math.floor(Date.now() / 86400000) % GESTES_MATIN.length]} : v);
 // Fin personnalisée selon le verset (--appel, ou "appelPersonnalise": true dans config.json) : voir scripts/appel.mjs
 const appels = {};
@@ -102,6 +122,11 @@ if (bonus) {
   const choix = autres.length ? autres : versets.map((_, k) => k).filter((k) => k !== indices[0]);
   indices = [choix[Math.floor(Math.random() * choix.length)]];
   console.log(`✨ Autre verset : ${versets[indices[0]].reference} (au lieu de ${duJour.reference})`);
+}
+
+if (EDITION !== 'carte' && !args.includes('--tous')) for (const i of indices) {
+  versets[i] = ouvrir(versets[i]);
+  console.log(`👉 Accroche (${versets[i]?.geste ? 'geste' : 'question'}) : ${versets[i]?.question}`);
 }
 
 // Musique : un fichier différent chaque jour parmi ceux de public/music (facultatif)
@@ -249,10 +274,18 @@ for (const i of indices) {
     } catch (e) { console.warn(`⚠ Aperçu non créé : ${e.message}`); }
   }
   // Métadonnées pour la publication
+  const seo = seoVerset({...v, question: v.questionTitre ?? v.question}, EDITION);
   fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify(sansTirets({
     ...(apercu ?? {}),
-    titre: CARTE ? `${v.meditation.split(/[.?!]/)[0]} | ${v.reference}` : ty.titre ? `${ty.titre} : ${v.question} | ${v.reference}` : serieDuJour ? `${v.question} | ${v.reference} · Série ${serieDuJour.nom} ${serieDuJour.rang}/${serieDuJour.total} #versetdujour` : `${v.question} | ${v.reference} #versetdujour`,
-    description: `« ${v.texte} »\n${v.reference} (Louis Segond 1910)\n\n${CARTE ? v.meditation : v.application}\n\n${appels[i] ? `Écris « ${appels[i].mot} » ${appels[i].sous} 🙏` : `${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏`}\n\n${config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}\n\n` : ''}${config.hashtags}`,
+    titre: CARTE ? titreVerset(v.meditation.split(/[.?!]/)[0].trim(), v.reference, 'Parole du jour')
+      : ty.titre ? titreVerset(`${NOM_TYPE[v.type] ?? ty.titre} : ${v.questionTitre ?? v.question}`, v.reference)
+      : titreVerset(v.questionTitre ?? v.question, v.reference, 'Verset du jour', serieDuJour ? `Série ${serieDuJour.nom} ${serieDuJour.rang}/${serieDuJour.total}` : null),
+    description: [`${seo.entete}`, `« ${v.texte} » (Bible Louis Segond 1910)`, [CARTE ? v.meditation : v.application, seo.aide].filter(Boolean).join('\n'),
+      appels[i] ? `Écris « ${appels[i].mot} » ${appels[i].sous} 🙏` : `${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏`,
+      '🔔 Abonne-toi pour recevoir un verset de la Bible chaque jour et une prière chaque soir.',
+      config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}` : null, seo.hashtags].filter(Boolean).join('\n\n'),
+    motsCles: seo.motsCles,
+    accroche: v.geste ? 'geste' : 'question', // pour comparer les deux dans les statistiques
     fichier: path.basename(sortie),
     edition: EDITION,
     ...(IMAGE ? {format: 'image'} : {}),

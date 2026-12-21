@@ -6,10 +6,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {bundle} from '@remotion/bundler';
-import {renderMedia, selectComposition} from '@remotion/renderer';
+import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
 import {creerMoteur, piste} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
 import {INFOS_COURTS} from './formats-courts.mjs';
+import {motsClesLong} from './seo.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -125,11 +126,19 @@ const sortie = path.join(racine, 'out', `long-${id}.mp4`);
 let dernier = -1;
 await renderMedia({composition, serveUrl, codec: 'h264', outputLocation: sortie, inputProps, browserExecutable: process.env.CHROME_PATH || null,
   x264Preset: 'veryfast', onProgress: ({progress}) => { const p = Math.floor(progress * 100); if (p !== dernier && p % 5 === 0) { dernier = p; console.log(`🎬 ${p} %`); } }});
+// Miniature : l'écran de titre une fois affiché en entier (sinon YouTube prend une image au hasard)
+const miniature = `long-${id}.jpg`;
+let avecMiniature = false;
+try {
+  await renderStill({composition, serveUrl, output: path.join(racine, 'out', miniature), frame: Math.min(plans[0].duree - 14, 130), inputProps,
+    browserExecutable: process.env.CHROME_PATH || null, imageFormat: 'jpeg', jpegQuality: 88});
+  avecMiniature = true;
+} catch (e) { console.warn(`⚠ Miniature non créée : ${e.message}`); }
 const chapitres = sections.map((s) => `${new Date((s.debut / FPS) * 1000).toISOString().slice(14, 19)} ${s.nom}`);
 const intro = sansTirets(plans[0].voix);
 const question = plans.find((p) => p.vis.k === 'question');
 const hashtags = INFOS_COURTS[doc.format]?.hashtags ?? (doc.format === 'etude' ? '#bible #étudebiblique #parolededieu #foi #jésus #versetdujour' : '#méditation #bible #prière #foi #parolededieu #versetdujour');
 const description = `${intro}\n\n${chapitres.join('\n')}\n\n${question ? `💬 ${question.vis.texte} Réponds en commentaire.\n\n` : ''}Texte biblique : Louis Segond 1910.\n\n${config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}\n\n` : ''}${hashtags}`;
 fs.writeFileSync(path.join(racine, 'out', `long-${id}.json`), JSON.stringify({id, format: doc.format, titre: doc.titreYoutube, fichier: `long-${id}.mp4`, duree: t / FPS,
-  chapitres, description}, null, 2));
+  chapitres, description, motsCles: motsClesLong(doc), ...(avecMiniature ? {miniature} : {})}, null, 2));
 console.log(`✅ ${sortie}`);
