@@ -24,11 +24,6 @@ on:
         description: 'Fin personnalisée selon le verset (au lieu de « Écris Amen et partage »)'
         type: boolean
         default: false
-      style_fin:
-        description: 'Style de la fin personnalisée (auto = celui du jour)'
-        type: choice
-        options: [auto, court, declaration, question]
-        default: auto
       edition:
         description: 'Édition à essayer'
         type: choice
@@ -77,7 +72,7 @@ jobs:
           key: voix-${{ hashFiles('config.json') }}
 
       - name: Fabrication de la vidéo d'essai (avec ta voix)
-        run: node scripts/rendu.mjs --edition "${{ inputs.edition }}" ${{ inputs.ma_voix && '--ma-voix' || '' }} ${{ inputs.gemini && '--voix-gemini' || '' }} ${{ inputs.photos && '--photos' || '' }} ${{ inputs.appel && '--appel' || '' }} ${{ inputs.appel && inputs.style_fin != 'auto' && format('--style-fin {0}', inputs.style_fin) || '' }}
+        run: node scripts/rendu.mjs --edition "${{ inputs.edition }}" ${{ inputs.ma_voix && '--ma-voix' || '' }} ${{ inputs.gemini && '--voix-gemini' || '' }} ${{ inputs.photos && '--photos' || '' }} ${{ inputs.appel && '--appel' || '' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
