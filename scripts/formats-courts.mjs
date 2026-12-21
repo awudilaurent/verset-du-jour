@@ -24,8 +24,8 @@ export const idCourt = (format, p) => `${format}-${slug(
 export const passagesDe = (format, p) => (format === 'promesses' ? p.versets : format === 'psaume' ? [{livre: 19, nom: 'Psaume', chapitre: p.chapitre}] : [p]);
 
 const refDe = (v) => `${v.nom} ${v.chapitre}${v.verset ? `:${v.verset}` : ''}`;
-const DUREE = 'La vidéo dure environ 3 minutes : tous les champs "voix" ensemble font 330 à 420 mots, pas plus.';
-const DUREE_LECTURE = 'La vidéo dure environ 3 minutes, lecture comprise : tous les champs "voix" ensemble font 230 à 320 mots, pas plus.';
+const DUREE = 'La vidéo dure environ 3 minutes : tous les champs "voix" ensemble font 440 à 520 mots.';
+const DUREE_LECTURE = 'La vidéo dure environ 3 minutes, lecture comprise : tous les champs "voix" ensemble font 330 à 400 mots.';
 
 // textes : [{p, versets: [{n, texte}], chapitre: "1 texte\n2 texte…"}] (un par passage)
 export const consigneCourte = (format, p, textes, commun) => {
@@ -168,8 +168,8 @@ export const verifierCourt = (format, p, textes, j, {err, court, norm, dansTexte
   const lus = format === 'psaume' ? t0.chapitre : format === 'promesses' ? textes.map((t) => t.versets.find((x) => x.n === t.p.verset)?.texte ?? '').join(' ')
     : t0.versets.find((x) => x.n === p.verset)?.texte ?? '';
   const mots = `${voix.join(' ')} ${format === 'personnage' ? '' : lus}`.split(/\s+/).filter(Boolean).length;
-  if (mots < 300) err(`texte trop court (${mots} mots) : vise 330 à 420 mots de "voix"`);
-  if (mots > 560) err(`texte trop long (${mots} mots) : la vidéo doit durer environ 3 minutes, raccourcis les "voix"`);
+  if (mots < 420) err(`texte trop court (${mots} mots) : la vidéo doit durer environ 3 minutes, développe les "voix"`);
+  if (mots > 680) err(`texte trop long (${mots} mots) : la vidéo doit durer environ 3 minutes, raccourcis les "voix"`);
 };
 
 // Fiche de la vidéo (sections → plans), lue par scripts/long.mjs

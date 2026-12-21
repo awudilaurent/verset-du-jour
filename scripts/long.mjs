@@ -104,7 +104,7 @@ if (!process.env.SANS_PHOTOS) {
     const {chercherPhotos} = await import('./photos.mjs');
     const srcs = await chercherPhotos({
       textes: groupes.map((g) => g.texte.slice(0, 260)), dossierPublic, cle: `long-${id}`, paysage: true, defaut: 'peaceful nature light',
-      consigne: `Vidéo chrétienne ${doc.format === 'etude' ? `d'étude biblique sur ${doc.titreYoutube}` : INFOS_COURTS[doc.format] ? `(${INFOS_COURTS[doc.format].photos}) : ${doc.titreYoutube}` : 'de méditation d’un verset'} : photos paysage belles et lumineuses qui évoquent le texte (paysages de la Bible : désert, collines, mer, berger et moutons, chemin, village ancien, ciel, lumière, mains, prière), sans visage en gros plan, sans texte, sans symbole d’une autre religion.`,
+      consigne: `Vidéo chrétienne ${doc.format === 'etude' ? `d'étude biblique sur ${doc.titreYoutube}` : INFOS_COURTS[doc.format] ? `(${INFOS_COURTS[doc.format].photos}) : ${doc.titreYoutube}` : 'de méditation d’un verset'} : photos paysage belles et lumineuses qui évoquent le texte (paysages de la Bible : désert, collines, mer, berger et moutons, chemin, village ancien, ciel, lumière, mains, prière), sans visage en gros plan, sans texte, sans symbole d’une autre religion, sans alcool (ni bière, ni vin dans un verre moderne), sans objet moderne qui jure avec la Bible (montgolfière, voiture, avion, écran).`,
     });
     if (srcs) photos = groupes.map((g, k) => ({debut: g.debut, src: srcs[k]})).filter((x) => x.src);
   } catch (e) { console.warn(`⚠ photos : ${e.message} (on garde les fonds animés)`); }
