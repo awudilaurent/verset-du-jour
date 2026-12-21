@@ -1,0 +1,44 @@
+{
+    "translation": "Louis Segond (1910)",
+    "abbreviation": "ls1910",
+    "lang": "fr",
+    "language": "French",
+    "direction": "LTR",
+    "encoding": "UTF-8",
+    "book_nr": 19,
+    "book_name": "Psaumes",
+    "chapter": 15,
+    "name": "Psaumes 15",
+    "verses": [
+        {
+            "chapter": 15,
+            "verse": 1,
+            "name": "Psaumes 15:1",
+            "text": "Psaume de David. \u00d4 \u00c9ternel\u202f! qui s\u00e9journera dans ta tente\u202f? Qui demeurera sur ta montagne sainte\u202f? - "
+        },
+        {
+            "chapter": 15,
+            "verse": 2,
+            "name": "Psaumes 15:2",
+            "text": "Celui qui marche dans l\u2019int\u00e9grit\u00e9, qui pratique la justice Et qui dit la v\u00e9rit\u00e9 selon son c\u0153ur. "
+        },
+        {
+            "chapter": 15,
+            "verse": 3,
+            "name": "Psaumes 15:3",
+            "text": "Il ne calomnie point avec sa langue, Il ne fait point de mal \u00e0 son semblable, Et il ne jette point l\u2019opprobre sur son prochain. "
+        },
+        {
+            "chapter": 15,
+            "verse": 4,
+            "name": "Psaumes 15:4",
+            "text": "Il regarde avec d\u00e9dain celui qui est m\u00e9prisable, Mais il honore ceux qui craignent l\u2019\u00c9ternel\u202f; Il ne se r\u00e9tracte point, s\u2019il fait un serment \u00e0 son pr\u00e9judice. "
+        },
+        {
+            "chapter": 15,
+            "verse": 5,
+            "name": "Psaumes 15:5",
+            "text": "Il n\u2019exige point d\u2019int\u00e9r\u00eat de son argent, Et il n\u2019accepte point de don contre l\u2019innocent. Celui qui se conduit ainsi ne chancelle jamais.  "
+        }
+    ]
+}

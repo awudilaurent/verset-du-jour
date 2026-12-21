@@ -1,0 +1,62 @@
+{
+    "translation": "Louis Segond (1910)",
+    "abbreviation": "ls1910",
+    "lang": "fr",
+    "language": "French",
+    "direction": "LTR",
+    "encoding": "UTF-8",
+    "book_nr": 19,
+    "book_name": "Psaumes",
+    "chapter": 130,
+    "name": "Psaumes 130",
+    "verses": [
+        {
+            "chapter": 130,
+            "verse": 1,
+            "name": "Psaumes 130:1",
+            "text": "Cantique des degr\u00e9s. Du fond de l\u2019ab\u00eeme je t\u2019invoque, \u00f4 \u00c9ternel\u202f! "
+        },
+        {
+            "chapter": 130,
+            "verse": 2,
+            "name": "Psaumes 130:2",
+            "text": "Seigneur, \u00e9coute ma voix\u202f! Que tes oreilles soient attentives \u00c0 la voix de mes supplications\u202f! "
+        },
+        {
+            "chapter": 130,
+            "verse": 3,
+            "name": "Psaumes 130:3",
+            "text": "Si tu gardais le souvenir des iniquit\u00e9s, \u00c9ternel, Seigneur, qui pourrait subsister\u202f? "
+        },
+        {
+            "chapter": 130,
+            "verse": 4,
+            "name": "Psaumes 130:4",
+            "text": "Mais le pardon se trouve aupr\u00e8s de toi, Afin qu\u2019on te craigne. "
+        },
+        {
+            "chapter": 130,
+            "verse": 5,
+            "name": "Psaumes 130:5",
+            "text": "J\u2019esp\u00e8re en l\u2019\u00c9ternel, mon \u00e2me esp\u00e8re, Et j\u2019attends sa promesse. "
+        },
+        {
+            "chapter": 130,
+            "verse": 6,
+            "name": "Psaumes 130:6",
+            "text": "Mon \u00e2me compte sur le Seigneur, Plus que les gardes ne comptent sur le matin, Que les gardes ne comptent sur le matin. "
+        },
+        {
+            "chapter": 130,
+            "verse": 7,
+            "name": "Psaumes 130:7",
+            "text": "Isra\u00ebl, mets ton espoir en l\u2019\u00c9ternel\u202f! Car la mis\u00e9ricorde est aupr\u00e8s de l\u2019\u00c9ternel, Et la r\u00e9demption est aupr\u00e8s de lui en abondance. "
+        },
+        {
+            "chapter": 130,
+            "verse": 8,
+            "name": "Psaumes 130:8",
+            "text": "C\u2019est lui qui rach\u00e8tera Isra\u00ebl De toutes ses iniquit\u00e9s.  "
+        }
+    ]
+}

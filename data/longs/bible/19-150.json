@@ -1,0 +1,50 @@
+{
+    "translation": "Louis Segond (1910)",
+    "abbreviation": "ls1910",
+    "lang": "fr",
+    "language": "French",
+    "direction": "LTR",
+    "encoding": "UTF-8",
+    "book_nr": 19,
+    "book_name": "Psaumes",
+    "chapter": 150,
+    "name": "Psaumes 150",
+    "verses": [
+        {
+            "chapter": 150,
+            "verse": 1,
+            "name": "Psaumes 150:1",
+            "text": "Louez l\u2019\u00c9ternel\u202f! Louez Dieu dans son sanctuaire\u202f! Louez-le dans l\u2019\u00e9tendue, o\u00f9 \u00e9clate sa puissance\u202f! "
+        },
+        {
+            "chapter": 150,
+            "verse": 2,
+            "name": "Psaumes 150:2",
+            "text": "Louez-le pour ses hauts faits\u202f! Louez-le selon l\u2019immensit\u00e9 de sa grandeur\u202f! "
+        },
+        {
+            "chapter": 150,
+            "verse": 3,
+            "name": "Psaumes 150:3",
+            "text": "Louez-le au son de la trompette\u202f! Louez-le avec le luth et la harpe\u202f! "
+        },
+        {
+            "chapter": 150,
+            "verse": 4,
+            "name": "Psaumes 150:4",
+            "text": "Louez-le avec le tambourin et avec des danses\u202f! Louez-le avec les instruments \u00e0 cordes et le chalumeau\u202f! "
+        },
+        {
+            "chapter": 150,
+            "verse": 5,
+            "name": "Psaumes 150:5",
+            "text": "Louez-le avec les cymbales sonores\u202f! Louez-le avec les cymbales retentissantes\u202f! "
+        },
+        {
+            "chapter": 150,
+            "verse": 6,
+            "name": "Psaumes 150:6",
+            "text": "Que tout ce qui respire loue l\u2019\u00c9ternel\u202f! Louez l\u2019\u00c9ternel\u202f!   "
+        }
+    ]
+}

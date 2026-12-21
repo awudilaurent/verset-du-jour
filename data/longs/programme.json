@@ -1,47 +1,903 @@
 {
-  "_note": "Ordre des vidéos longues. Numéros de livres : getbible (1 = Genèse … 66 = Apocalypse). Méditation : un seul verset. Étude : un chapitre entier. Celles déjà faites sont dans historique-longs.txt.",
-  "meditation": [
-    {"livre": 23, "nom": "Ésaïe", "chapitre": 41, "verset": 10},
-    {"livre": 6, "nom": "Josué", "chapitre": 1, "verset": 9},
-    {"livre": 40, "nom": "Matthieu", "chapitre": 11, "verset": 28},
-    {"livre": 24, "nom": "Jérémie", "chapitre": 29, "verset": 11},
-    {"livre": 45, "nom": "Romains", "chapitre": 8, "verset": 28},
-    {"livre": 20, "nom": "Proverbes", "chapitre": 3, "verset": 5},
-    {"livre": 25, "nom": "Lamentations", "chapitre": 3, "verset": 22},
-    {"livre": 23, "nom": "Ésaïe", "chapitre": 40, "verset": 31},
-    {"livre": 43, "nom": "Jean", "chapitre": 14, "verset": 27},
-    {"livre": 47, "nom": "2 Corinthiens", "chapitre": 12, "verset": 9},
-    {"livre": 50, "nom": "Philippiens", "chapitre": 4, "verset": 6},
-    {"livre": 60, "nom": "1 Pierre", "chapitre": 5, "verset": 7},
-    {"livre": 43, "nom": "Jean", "chapitre": 16, "verset": 33},
-    {"livre": 40, "nom": "Matthieu", "chapitre": 6, "verset": 33},
-    {"livre": 45, "nom": "Romains", "chapitre": 12, "verset": 2},
-    {"livre": 58, "nom": "Hébreux", "chapitre": 11, "verset": 1},
-    {"livre": 50, "nom": "Philippiens", "chapitre": 4, "verset": 13},
-    {"livre": 6, "nom": "Josué", "chapitre": 24, "verset": 15},
-    {"livre": 23, "nom": "Ésaïe", "chapitre": 43, "verset": 2},
-    {"livre": 43, "nom": "Jean", "chapitre": 15, "verset": 5}
-  ],
-  "etude": [
-    {"livre": 1, "nom": "Genèse", "chapitre": 22},
-    {"livre": 27, "nom": "Daniel", "chapitre": 6},
-    {"livre": 8, "nom": "Ruth", "chapitre": 1},
-    {"livre": 43, "nom": "Jean", "chapitre": 21},
-    {"livre": 32, "nom": "Jonas", "chapitre": 1},
-    {"livre": 44, "nom": "Actes", "chapitre": 3},
-    {"livre": 27, "nom": "Daniel", "chapitre": 3},
-    {"livre": 43, "nom": "Jean", "chapitre": 2},
-    {"livre": 17, "nom": "Esther", "chapitre": 4},
-    {"livre": 2, "nom": "Exode", "chapitre": 14},
-    {"livre": 12, "nom": "2 Rois", "chapitre": 5},
-    {"livre": 40, "nom": "Matthieu", "chapitre": 14},
-    {"livre": 9, "nom": "1 Samuel", "chapitre": 3},
-    {"livre": 41, "nom": "Marc", "chapitre": 2},
-    {"livre": 6, "nom": "Josué", "chapitre": 6},
-    {"livre": 16, "nom": "Néhémie", "chapitre": 2},
-    {"livre": 44, "nom": "Actes", "chapitre": 12},
-    {"livre": 43, "nom": "Jean", "chapitre": 13},
-    {"livre": 1, "nom": "Genèse", "chapitre": 37},
-    {"livre": 42, "nom": "Luc", "chapitre": 5}
-  ]
+ "_note": "Ordre des vidéos longues. Numéros de livres : getbible (1 = Genèse … 66 = Apocalypse). Méditation : un seul verset. Étude : un chapitre entier. Celles déjà faites sont dans historique-longs.txt.",
+ "meditation": [
+  {
+   "livre": 23,
+   "nom": "Ésaïe",
+   "chapitre": 41,
+   "verset": 10
+  },
+  {
+   "livre": 6,
+   "nom": "Josué",
+   "chapitre": 1,
+   "verset": 9
+  },
+  {
+   "livre": 40,
+   "nom": "Matthieu",
+   "chapitre": 11,
+   "verset": 28
+  },
+  {
+   "livre": 24,
+   "nom": "Jérémie",
+   "chapitre": 29,
+   "verset": 11
+  },
+  {
+   "livre": 45,
+   "nom": "Romains",
+   "chapitre": 8,
+   "verset": 28
+  },
+  {
+   "livre": 20,
+   "nom": "Proverbes",
+   "chapitre": 3,
+   "verset": 5
+  },
+  {
+   "livre": 25,
+   "nom": "Lamentations",
+   "chapitre": 3,
+   "verset": 22
+  },
+  {
+   "livre": 23,
+   "nom": "Ésaïe",
+   "chapitre": 40,
+   "verset": 31
+  },
+  {
+   "livre": 43,
+   "nom": "Jean",
+   "chapitre": 14,
+   "verset": 27
+  },
+  {
+   "livre": 47,
+   "nom": "2 Corinthiens",
+   "chapitre": 12,
+   "verset": 9
+  },
+  {
+   "livre": 50,
+   "nom": "Philippiens",
+   "chapitre": 4,
+   "verset": 6
+  },
+  {
+   "livre": 60,
+   "nom": "1 Pierre",
+   "chapitre": 5,
+   "verset": 7
+  },
+  {
+   "livre": 43,
+   "nom": "Jean",
+   "chapitre": 16,
+   "verset": 33
+  },
+  {
+   "livre": 40,
+   "nom": "Matthieu",
+   "chapitre": 6,
+   "verset": 33
+  },
+  {
+   "livre": 45,
+   "nom": "Romains",
+   "chapitre": 12,
+   "verset": 2
+  },
+  {
+   "livre": 58,
+   "nom": "Hébreux",
+   "chapitre": 11,
+   "verset": 1
+  },
+  {
+   "livre": 50,
+   "nom": "Philippiens",
+   "chapitre": 4,
+   "verset": 13
+  },
+  {
+   "livre": 6,
+   "nom": "Josué",
+   "chapitre": 24,
+   "verset": 15
+  },
+  {
+   "livre": 23,
+   "nom": "Ésaïe",
+   "chapitre": 43,
+   "verset": 2
+  },
+  {
+   "livre": 43,
+   "nom": "Jean",
+   "chapitre": 15,
+   "verset": 5
+  }
+ ],
+ "etude": [
+  {
+   "livre": 1,
+   "nom": "Genèse",
+   "chapitre": 22
+  },
+  {
+   "livre": 27,
+   "nom": "Daniel",
+   "chapitre": 6
+  },
+  {
+   "livre": 8,
+   "nom": "Ruth",
+   "chapitre": 1
+  },
+  {
+   "livre": 43,
+   "nom": "Jean",
+   "chapitre": 21
+  },
+  {
+   "livre": 32,
+   "nom": "Jonas",
+   "chapitre": 1
+  },
+  {
+   "livre": 44,
+   "nom": "Actes",
+   "chapitre": 3
+  },
+  {
+   "livre": 27,
+   "nom": "Daniel",
+   "chapitre": 3
+  },
+  {
+   "livre": 43,
+   "nom": "Jean",
+   "chapitre": 2
+  },
+  {
+   "livre": 17,
+   "nom": "Esther",
+   "chapitre": 4
+  },
+  {
+   "livre": 2,
+   "nom": "Exode",
+   "chapitre": 14
+  },
+  {
+   "livre": 12,
+   "nom": "2 Rois",
+   "chapitre": 5
+  },
+  {
+   "livre": 40,
+   "nom": "Matthieu",
+   "chapitre": 14
+  },
+  {
+   "livre": 9,
+   "nom": "1 Samuel",
+   "chapitre": 3
+  },
+  {
+   "livre": 41,
+   "nom": "Marc",
+   "chapitre": 2
+  },
+  {
+   "livre": 6,
+   "nom": "Josué",
+   "chapitre": 6
+  },
+  {
+   "livre": 16,
+   "nom": "Néhémie",
+   "chapitre": 2
+  },
+  {
+   "livre": 44,
+   "nom": "Actes",
+   "chapitre": 12
+  },
+  {
+   "livre": 43,
+   "nom": "Jean",
+   "chapitre": 13
+  },
+  {
+   "livre": 1,
+   "nom": "Genèse",
+   "chapitre": 37
+  },
+  {
+   "livre": 42,
+   "nom": "Luc",
+   "chapitre": 5
+  }
+ ],
+ "_note2": "Vidéos de 3 minutes (18 h) : semaine (lundi), priere (mardi), personnage (mercredi), promesses (vendredi), psaume (dimanche). Voir scripts/formats-courts.mjs.",
+ "semaine": [
+  {
+   "livre": 20,
+   "nom": "Proverbes",
+   "chapitre": 16,
+   "verset": 3
+  },
+  {
+   "livre": 23,
+   "nom": "Ésaïe",
+   "chapitre": 26,
+   "verset": 3
+  },
+  {
+   "livre": 40,
+   "nom": "Matthieu",
+   "chapitre": 6,
+   "verset": 34
+  },
+  {
+   "livre": 51,
+   "nom": "Colossiens",
+   "chapitre": 3,
+   "verset": 23
+  },
+  {
+   "livre": 50,
+   "nom": "Philippiens",
+   "chapitre": 4,
+   "verset": 19
+  },
+  {
+   "livre": 48,
+   "nom": "Galates",
+   "chapitre": 6,
+   "verset": 9
+  },
+  {
+   "livre": 59,
+   "nom": "Jacques",
+   "chapitre": 1,
+   "verset": 5
+  },
+  {
+   "livre": 20,
+   "nom": "Proverbes",
+   "chapitre": 4,
+   "verset": 23
+  },
+  {
+   "livre": 23,
+   "nom": "Ésaïe",
+   "chapitre": 41,
+   "verset": 13
+  },
+  {
+   "livre": 45,
+   "nom": "Romains",
+   "chapitre": 15,
+   "verset": 13
+  },
+  {
+   "livre": 55,
+   "nom": "2 Timothée",
+   "chapitre": 1,
+   "verset": 7
+  },
+  {
+   "livre": 58,
+   "nom": "Hébreux",
+   "chapitre": 13,
+   "verset": 5
+  },
+  {
+   "livre": 33,
+   "nom": "Michée",
+   "chapitre": 6,
+   "verset": 8
+  },
+  {
+   "livre": 43,
+   "nom": "Jean",
+   "chapitre": 8,
+   "verset": 12
+  },
+  {
+   "livre": 40,
+   "nom": "Matthieu",
+   "chapitre": 5,
+   "verset": 16
+  },
+  {
+   "livre": 46,
+   "nom": "1 Corinthiens",
+   "chapitre": 16,
+   "verset": 14
+  },
+  {
+   "livre": 49,
+   "nom": "Éphésiens",
+   "chapitre": 4,
+   "verset": 32
+  },
+  {
+   "livre": 20,
+   "nom": "Proverbes",
+   "chapitre": 3,
+   "verset": 6
+  },
+  {
+   "livre": 16,
+   "nom": "Néhémie",
+   "chapitre": 8,
+   "verset": 10
+  },
+  {
+   "livre": 5,
+   "nom": "Deutéronome",
+   "chapitre": 31,
+   "verset": 8
+  }
+ ],
+ "priere": [
+  {
+   "theme": "la peur",
+   "livre": 23,
+   "nom": "Ésaïe",
+   "chapitre": 41,
+   "verset": 13
+  },
+  {
+   "theme": "l'inquiétude",
+   "livre": 50,
+   "nom": "Philippiens",
+   "chapitre": 4,
+   "verset": 7
+  },
+  {
+   "theme": "la fatigue",
+   "livre": 23,
+   "nom": "Ésaïe",
+   "chapitre": 40,
+   "verset": 29
+  },
+  {
+   "theme": "ta famille",
+   "livre": 44,
+   "nom": "Actes",
+   "chapitre": 16,
+   "verset": 31
+  },
+  {
+   "theme": "ton travail",
+   "livre": 21,
+   "nom": "Ecclésiaste",
+   "chapitre": 9,
+   "verset": 10
+  },
+  {
+   "theme": "un temps de maladie",
+   "livre": 47,
+   "nom": "2 Corinthiens",
+   "chapitre": 4,
+   "verset": 16
+  },
+  {
+   "theme": "le deuil",
+   "livre": 40,
+   "nom": "Matthieu",
+   "chapitre": 5,
+   "verset": 4
+  },
+  {
+   "theme": "la solitude",
+   "livre": 5,
+   "nom": "Deutéronome",
+   "chapitre": 31,
+   "verset": 8
+  },
+  {
+   "theme": "tes études et tes examens",
+   "livre": 20,
+   "nom": "Proverbes",
+   "chapitre": 2,
+   "verset": 6
+  },
+  {
+   "theme": "le pardon",
+   "livre": 51,
+   "nom": "Colossiens",
+   "chapitre": 3,
+   "verset": 13
+  },
+  {
+   "theme": "les soucis d'argent",
+   "livre": 47,
+   "nom": "2 Corinthiens",
+   "chapitre": 9,
+   "verset": 8
+  },
+  {
+   "theme": "un nouveau départ",
+   "livre": 23,
+   "nom": "Ésaïe",
+   "chapitre": 43,
+   "verset": 19
+  },
+  {
+   "theme": "la paix du cœur",
+   "livre": 51,
+   "nom": "Colossiens",
+   "chapitre": 3,
+   "verset": 15
+  },
+  {
+   "theme": "ton couple",
+   "livre": 21,
+   "nom": "Ecclésiaste",
+   "chapitre": 4,
+   "verset": 12
+  },
+  {
+   "theme": "tes enfants",
+   "livre": 20,
+   "nom": "Proverbes",
+   "chapitre": 22,
+   "verset": 6
+  },
+  {
+   "theme": "une décision à prendre",
+   "livre": 23,
+   "nom": "Ésaïe",
+   "chapitre": 30,
+   "verset": 21
+  }
+ ],
+ "personnage": [
+  {
+   "personnage": "David",
+   "livre": 9,
+   "nom": "1 Samuel",
+   "chapitre": 17
+  },
+  {
+   "personnage": "Ruth",
+   "livre": 8,
+   "nom": "Ruth",
+   "chapitre": 1
+  },
+  {
+   "personnage": "Daniel",
+   "livre": 27,
+   "nom": "Daniel",
+   "chapitre": 1
+  },
+  {
+   "personnage": "Joseph",
+   "livre": 1,
+   "nom": "Genèse",
+   "chapitre": 45
+  },
+  {
+   "personnage": "Esther",
+   "livre": 17,
+   "nom": "Esther",
+   "chapitre": 5
+  },
+  {
+   "personnage": "Gédéon",
+   "livre": 7,
+   "nom": "Juges",
+   "chapitre": 6
+  },
+  {
+   "personnage": "Anne",
+   "livre": 9,
+   "nom": "1 Samuel",
+   "chapitre": 1
+  },
+  {
+   "personnage": "Élie",
+   "livre": 11,
+   "nom": "1 Rois",
+   "chapitre": 18
+  },
+  {
+   "personnage": "Zachée",
+   "livre": 42,
+   "nom": "Luc",
+   "chapitre": 19
+  },
+  {
+   "personnage": "Marie",
+   "livre": 42,
+   "nom": "Luc",
+   "chapitre": 1
+  },
+  {
+   "personnage": "Pierre",
+   "livre": 42,
+   "nom": "Luc",
+   "chapitre": 22
+  },
+  {
+   "personnage": "Abraham",
+   "livre": 1,
+   "nom": "Genèse",
+   "chapitre": 18
+  },
+  {
+   "personnage": "Moïse",
+   "livre": 2,
+   "nom": "Exode",
+   "chapitre": 3
+  },
+  {
+   "personnage": "Jonas",
+   "livre": 32,
+   "nom": "Jonas",
+   "chapitre": 2
+  },
+  {
+   "personnage": "Marthe",
+   "livre": 42,
+   "nom": "Luc",
+   "chapitre": 10
+  },
+  {
+   "personnage": "Josué",
+   "livre": 6,
+   "nom": "Josué",
+   "chapitre": 1
+  },
+  {
+   "personnage": "Bartimée",
+   "livre": 41,
+   "nom": "Marc",
+   "chapitre": 10
+  },
+  {
+   "personnage": "Lydie",
+   "livre": 44,
+   "nom": "Actes",
+   "chapitre": 16
+  },
+  {
+   "personnage": "Nicodème",
+   "livre": 43,
+   "nom": "Jean",
+   "chapitre": 3
+  }
+ ],
+ "promesses": [
+  {
+   "theme": "la paix",
+   "versets": [
+    {
+     "livre": 43,
+     "nom": "Jean",
+     "chapitre": 14,
+     "verset": 27
+    },
+    {
+     "livre": 50,
+     "nom": "Philippiens",
+     "chapitre": 4,
+     "verset": 7
+    },
+    {
+     "livre": 23,
+     "nom": "Ésaïe",
+     "chapitre": 26,
+     "verset": 3
+    }
+   ]
+  },
+  {
+   "theme": "la force",
+   "versets": [
+    {
+     "livre": 23,
+     "nom": "Ésaïe",
+     "chapitre": 40,
+     "verset": 29
+    },
+    {
+     "livre": 50,
+     "nom": "Philippiens",
+     "chapitre": 4,
+     "verset": 13
+    },
+    {
+     "livre": 47,
+     "nom": "2 Corinthiens",
+     "chapitre": 12,
+     "verset": 9
+    }
+   ]
+  },
+  {
+   "theme": "la protection",
+   "versets": [
+    {
+     "livre": 23,
+     "nom": "Ésaïe",
+     "chapitre": 54,
+     "verset": 17
+    },
+    {
+     "livre": 5,
+     "nom": "Deutéronome",
+     "chapitre": 31,
+     "verset": 6
+    },
+    {
+     "livre": 53,
+     "nom": "2 Thessaloniciens",
+     "chapitre": 3,
+     "verset": 3
+    }
+   ]
+  },
+  {
+   "theme": "tes besoins de chaque jour",
+   "versets": [
+    {
+     "livre": 50,
+     "nom": "Philippiens",
+     "chapitre": 4,
+     "verset": 19
+    },
+    {
+     "livre": 40,
+     "nom": "Matthieu",
+     "chapitre": 6,
+     "verset": 33
+    },
+    {
+     "livre": 47,
+     "nom": "2 Corinthiens",
+     "chapitre": 9,
+     "verset": 8
+    }
+   ]
+  },
+  {
+   "theme": "les moments de peur",
+   "versets": [
+    {
+     "livre": 23,
+     "nom": "Ésaïe",
+     "chapitre": 41,
+     "verset": 10
+    },
+    {
+     "livre": 6,
+     "nom": "Josué",
+     "chapitre": 1,
+     "verset": 9
+    },
+    {
+     "livre": 55,
+     "nom": "2 Timothée",
+     "chapitre": 1,
+     "verset": 7
+    }
+   ]
+  },
+  {
+   "theme": "la direction",
+   "versets": [
+    {
+     "livre": 20,
+     "nom": "Proverbes",
+     "chapitre": 3,
+     "verset": 6
+    },
+    {
+     "livre": 23,
+     "nom": "Ésaïe",
+     "chapitre": 30,
+     "verset": 21
+    },
+    {
+     "livre": 24,
+     "nom": "Jérémie",
+     "chapitre": 29,
+     "verset": 11
+    }
+   ]
+  },
+  {
+   "theme": "le pardon",
+   "versets": [
+    {
+     "livre": 62,
+     "nom": "1 Jean",
+     "chapitre": 1,
+     "verset": 9
+    },
+    {
+     "livre": 23,
+     "nom": "Ésaïe",
+     "chapitre": 1,
+     "verset": 18
+    },
+    {
+     "livre": 33,
+     "nom": "Michée",
+     "chapitre": 7,
+     "verset": 19
+    }
+   ]
+  },
+  {
+   "theme": "l'avenir",
+   "versets": [
+    {
+     "livre": 45,
+     "nom": "Romains",
+     "chapitre": 8,
+     "verset": 28
+    },
+    {
+     "livre": 50,
+     "nom": "Philippiens",
+     "chapitre": 1,
+     "verset": 6
+    },
+    {
+     "livre": 24,
+     "nom": "Jérémie",
+     "chapitre": 31,
+     "verset": 17
+    }
+   ]
+  },
+  {
+   "theme": "les jours de tristesse",
+   "versets": [
+    {
+     "livre": 40,
+     "nom": "Matthieu",
+     "chapitre": 5,
+     "verset": 4
+    },
+    {
+     "livre": 66,
+     "nom": "Apocalypse",
+     "chapitre": 21,
+     "verset": 4
+    },
+    {
+     "livre": 43,
+     "nom": "Jean",
+     "chapitre": 16,
+     "verset": 22
+    }
+   ]
+  },
+  {
+   "theme": "les cœurs blessés",
+   "versets": [
+    {
+     "livre": 23,
+     "nom": "Ésaïe",
+     "chapitre": 61,
+     "verset": 1
+    },
+    {
+     "livre": 40,
+     "nom": "Matthieu",
+     "chapitre": 11,
+     "verset": 28
+    },
+    {
+     "livre": 60,
+     "nom": "1 Pierre",
+     "chapitre": 5,
+     "verset": 7
+    }
+   ]
+  },
+  {
+   "theme": "la sagesse",
+   "versets": [
+    {
+     "livre": 59,
+     "nom": "Jacques",
+     "chapitre": 1,
+     "verset": 5
+    },
+    {
+     "livre": 20,
+     "nom": "Proverbes",
+     "chapitre": 2,
+     "verset": 6
+    },
+    {
+     "livre": 51,
+     "nom": "Colossiens",
+     "chapitre": 2,
+     "verset": 3
+    }
+   ]
+  }
+ ],
+ "psaume": [
+  {
+   "chapitre": 23
+  },
+  {
+   "chapitre": 121
+  },
+  {
+   "chapitre": 46
+  },
+  {
+   "chapitre": 1
+  },
+  {
+   "chapitre": 100
+  },
+  {
+   "chapitre": 16
+  },
+  {
+   "chapitre": 63
+  },
+  {
+   "chapitre": 8
+  },
+  {
+   "chapitre": 130
+  },
+  {
+   "chapitre": 4
+  },
+  {
+   "chapitre": 125
+  },
+  {
+   "chapitre": 146
+  },
+  {
+   "chapitre": 138
+  },
+  {
+   "chapitre": 61
+  },
+  {
+   "chapitre": 15
+  },
+  {
+   "chapitre": 3
+  },
+  {
+   "chapitre": 150
+  },
+  {
+   "chapitre": 13
+  },
+  {
+   "chapitre": 67
+  },
+  {
+   "chapitre": 128
+  },
+  {
+   "chapitre": 11
+  },
+  {
+   "chapitre": 133
+  }
+ ]
 }

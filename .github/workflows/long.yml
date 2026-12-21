@@ -3,23 +3,23 @@ name: Vidéo longue
 # Vidéos longues en paysage (heure de Lomé = UTC) :
 #   jeudi  → méditation d'un seul verset, en ligne à 19 h
 #   samedi → étude d'un chapitre en 4 questions, en ligne à 16 h
+#   les autres jours → une vidéo de 3 minutes, en ligne à 18 h (scripts/formats-courts.mjs) :
+#     lundi « Un verset pour ta semaine », mardi « Prie avec moi », mercredi « Un personnage de la Bible »,
+#     vendredi « 3 promesses de Dieu », dimanche « Un psaume lu et médité »
 # Gemini écrit le texte (data/longs/programme.json donne l'ordre des passages), le code le contrôle,
 # puis la vidéo est fabriquée et programmée sur YouTube et Facebook. GitHub retarde souvent les tâches
 # programmées : on tente tôt le matin, avec deux renforts ; une vidéo déjà faite n'est pas refaite.
 on:
   schedule:
-    - cron: '17 2 * * 4'   # jeudi : méditation
-    - cron: '17 8 * * 4'
-    - cron: '17 12 * * 4'
-    - cron: '17 2 * * 6'   # samedi : étude
-    - cron: '17 7 * * 6'
-    - cron: '17 11 * * 6'
+    - cron: '17 2 * * *'   # chaque jour (le format dépend du jour), avec deux renforts
+    - cron: '17 7 * * *'
+    - cron: '17 11 * * *'
   workflow_dispatch:
     inputs:
       format:
         description: "Vidéo à écrire et fabriquer (auto = selon le jour)"
         type: choice
-        options: [auto, meditation, etude]
+        options: [auto, meditation, etude, semaine, priere, personnage, promesses, psaume]
         default: auto
       release:
         description: "OU : brouillon de release contenant une vidéo déjà faite (long-<id>.mp4 + .json)"
@@ -49,7 +49,7 @@ on:
 run-name: ${{ format('Vidéo longue {0}{1}{2}', inputs.release, inputs.id, inputs.format || 'auto') }}
 
 concurrency:
-  group: long-${{ inputs.release }}${{ inputs.id }}
+  group: long-${{ inputs.release }}${{ inputs.id }}${{ inputs.essai && inputs.format || '' }}
   cancel-in-progress: false
 
 permissions:
@@ -69,7 +69,7 @@ jobs:
           if [ -z "${{ inputs.release }}${{ inputs.id }}" ]; then
             J=$(date -u +%u)
             if [ "$F" = "auto" ]; then
-              if [ "$J" = "4" ]; then F=meditation; elif [ "$J" = "6" ]; then F=etude; else F=aucune; fi
+              case "$J" in 1) F=semaine ;; 2) F=priere ;; 3) F=personnage ;; 4) F=meditation ;; 5) F=promesses ;; 6) F=etude ;; 7) F=psaume ;; esac
             fi
             if [ "$F" = "aucune" ]; then echo "Pas de vidéo longue aujourd'hui."; echo "faire=non" >> "$GITHUB_OUTPUT"; exit 0; fi
             if [ "${{ inputs.forcer }}" != "true" ] && [ "${{ inputs.essai }}" != "true" ] && grep -q "^$(date -u +%F) .* $F$" historique-longs.txt 2>/dev/null; then

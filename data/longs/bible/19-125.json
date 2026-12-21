@@ -1,0 +1,44 @@
+{
+    "translation": "Louis Segond (1910)",
+    "abbreviation": "ls1910",
+    "lang": "fr",
+    "language": "French",
+    "direction": "LTR",
+    "encoding": "UTF-8",
+    "book_nr": 19,
+    "book_name": "Psaumes",
+    "chapter": 125,
+    "name": "Psaumes 125",
+    "verses": [
+        {
+            "chapter": 125,
+            "verse": 1,
+            "name": "Psaumes 125:1",
+            "text": "Cantique des degr\u00e9s. Ceux qui se confient en l\u2019\u00c9ternel Sont comme la montagne de Sion\u00a0: elle ne chancelle point, Elle est affermie pour toujours. "
+        },
+        {
+            "chapter": 125,
+            "verse": 2,
+            "name": "Psaumes 125:2",
+            "text": "Des montagnes entourent J\u00e9rusalem\u202f; Ainsi l\u2019\u00c9ternel entoure son peuple, D\u00e8s maintenant et \u00e0 jamais. "
+        },
+        {
+            "chapter": 125,
+            "verse": 3,
+            "name": "Psaumes 125:3",
+            "text": "Car le sceptre de la m\u00e9chancet\u00e9 ne restera pas sur le lot des justes, Afin que les justes ne tendent pas les mains vers l\u2019iniquit\u00e9. "
+        },
+        {
+            "chapter": 125,
+            "verse": 4,
+            "name": "Psaumes 125:4",
+            "text": "\u00c9ternel, r\u00e9pands tes bienfaits sur les bons Et sur ceux dont le c\u0153ur est droit\u202f! "
+        },
+        {
+            "chapter": 125,
+            "verse": 5,
+            "name": "Psaumes 125:5",
+            "text": "Mais ceux qui s\u2019engagent dans des voies d\u00e9tourn\u00e9es, Que l\u2019\u00c9ternel les d\u00e9truise avec ceux qui font le mal\u202f! Que la paix soit sur Isra\u00ebl\u202f!  "
+        }
+    ]
+}

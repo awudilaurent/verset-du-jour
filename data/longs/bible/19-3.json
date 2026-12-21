@@ -1,0 +1,68 @@
+{
+    "translation": "Louis Segond (1910)",
+    "abbreviation": "ls1910",
+    "lang": "fr",
+    "language": "French",
+    "direction": "LTR",
+    "encoding": "UTF-8",
+    "book_nr": 19,
+    "book_name": "Psaumes",
+    "chapter": 3,
+    "name": "Psaumes 3",
+    "verses": [
+        {
+            "chapter": 3,
+            "verse": 1,
+            "name": "Psaumes 3:1",
+            "text": "Psaume de David. \u00c0 l\u2019occasion de sa fuite devant Absalom, son fils. "
+        },
+        {
+            "chapter": 3,
+            "verse": 2,
+            "name": "Psaumes 3:2",
+            "text": "\u00d4 \u00c9ternel, que mes ennemis sont nombreux\u202f! Quelle multitude se l\u00e8ve contre moi\u202f! "
+        },
+        {
+            "chapter": 3,
+            "verse": 3,
+            "name": "Psaumes 3:3",
+            "text": "Combien qui disent \u00e0 mon sujet\u00a0: Plus de salut pour lui aupr\u00e8s de Dieu\u202f! -Pause. "
+        },
+        {
+            "chapter": 3,
+            "verse": 4,
+            "name": "Psaumes 3:4",
+            "text": "Mais toi, \u00f4 \u00c9ternel\u202f! tu es mon bouclier\u2009, Tu es ma gloire, et tu rel\u00e8ves ma t\u00eate. "
+        },
+        {
+            "chapter": 3,
+            "verse": 5,
+            "name": "Psaumes 3:5",
+            "text": "De ma voix je crie \u00e0 l\u2019\u00c9ternel, Et il me r\u00e9pond de sa montagne sainte. -Pause. "
+        },
+        {
+            "chapter": 3,
+            "verse": 6,
+            "name": "Psaumes 3:6",
+            "text": "Je me couche, et je m\u2019endors\u202f; Je me r\u00e9veille, car l\u2019\u00c9ternel est mon soutien. "
+        },
+        {
+            "chapter": 3,
+            "verse": 7,
+            "name": "Psaumes 3:7",
+            "text": "Je ne crains pas les myriades de peuples Qui m\u2019assi\u00e8gent de toutes parts\u2009. "
+        },
+        {
+            "chapter": 3,
+            "verse": 8,
+            "name": "Psaumes 3:8",
+            "text": "L\u00e8ve-toi, \u00c9ternel\u202f! sauve-moi, mon Dieu\u202f! Car tu frappes \u00e0 la joue tous mes ennemis, Tu brises les dents des m\u00e9chants. "
+        },
+        {
+            "chapter": 3,
+            "verse": 9,
+            "name": "Psaumes 3:9",
+            "text": "Le salut est aupr\u00e8s de l\u2019\u00c9ternel\u00a0: Que ta b\u00e9n\u00e9diction soit sur ton peuple\u202f! -Pause.  "
+        }
+    ]
+}

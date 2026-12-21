@@ -1,0 +1,50 @@
+{
+    "translation": "Louis Segond (1910)",
+    "abbreviation": "ls1910",
+    "lang": "fr",
+    "language": "French",
+    "direction": "LTR",
+    "encoding": "UTF-8",
+    "book_nr": 19,
+    "book_name": "Psaumes",
+    "chapter": 1,
+    "name": "Psaumes 1",
+    "verses": [
+        {
+            "chapter": 1,
+            "verse": 1,
+            "name": "Psaumes 1:1",
+            "text": "Heureux l\u2019homme qui ne marche pas selon le conseil des m\u00e9chants, Qui ne s\u2019arr\u00eate pas sur la voie des p\u00e9cheurs, Et qui ne s\u2019assied pas en compagnie des moqueurs, "
+        },
+        {
+            "chapter": 1,
+            "verse": 2,
+            "name": "Psaumes 1:2",
+            "text": "Mais qui trouve son plaisir dans la loi de l\u2019\u00c9ternel, Et qui la m\u00e9dite jour et nuit\u202f! "
+        },
+        {
+            "chapter": 1,
+            "verse": 3,
+            "name": "Psaumes 1:3",
+            "text": "Il est comme un arbre plant\u00e9 pr\u00e8s d\u2019un courant d\u2019eau, Qui donne son fruit en sa saison, Et dont le feuillage ne se fl\u00e9trit point\u00a0: Tout ce qu\u2019il fait lui r\u00e9ussit. "
+        },
+        {
+            "chapter": 1,
+            "verse": 4,
+            "name": "Psaumes 1:4",
+            "text": "Il n\u2019en est pas ainsi des m\u00e9chants\u00a0:\u2009 Ils sont comme la paille que le vent dissipe. "
+        },
+        {
+            "chapter": 1,
+            "verse": 5,
+            "name": "Psaumes 1:5",
+            "text": "C\u2019est pourquoi les m\u00e9chants ne r\u00e9sistent pas au jour du jugement, Ni les p\u00e9cheurs dans l\u2019assembl\u00e9e des justes\u202f; "
+        },
+        {
+            "chapter": 1,
+            "verse": 6,
+            "name": "Psaumes 1:6",
+            "text": "Car l\u2019\u00c9ternel conna\u00eet la voie des justes, Et la voie des p\u00e9cheurs m\u00e8ne \u00e0 la ruine.  "
+        }
+    ]
+}

@@ -7,10 +7,12 @@
 // Si aucune réponse ne passe les contrôles, le script s'arrête en erreur : rien n'est fabriqué ni publié.
 import fs from 'node:fs';
 import path from 'node:path';
+import {FORMATS_COURTS, consigneCourte, ficheCourte, idCourt, passagesDe, verifierCourt} from './formats-courts.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
 const format = process.argv[2];
-if (!['meditation', 'etude'].includes(format)) throw new Error('Usage : node scripts/ecrire-long.mjs meditation|etude');
+const COURT = FORMATS_COURTS.includes(format);
+if (!['meditation', 'etude', ...FORMATS_COURTS].includes(format)) throw new Error(`Usage : node scripts/ecrire-long.mjs ${['meditation', 'etude', ...FORMATS_COURTS].join('|')}`);
 const GEMINI = process.env.GEMINI_API_KEY ?? '';
 if (!GEMINI) throw new Error('Clé GEMINI_API_KEY absente');
 const MODELES = ['gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
@@ -20,24 +22,35 @@ const programme = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'longs', 
 const fHisto = path.join(racine, 'historique-longs.txt');
 const histo = fs.existsSync(fHisto) ? fs.readFileSync(fHisto, 'utf8') : '';
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const idDe = (p) => slug(format === 'meditation' ? `${p.nom} ${p.chapitre} ${p.verset}` : `${p.nom} ${p.chapitre}`);
+const idDe = (p) => (COURT ? idCourt(format, p) : slug(format === 'meditation' ? `${p.nom} ${p.chapitre} ${p.verset}` : `${p.nom} ${p.chapitre}`));
 const faits = programme.filter((p) => histo.includes(` ${idDe(p)} `));
 // une fois la liste finie, on recommence au début (les plus anciennes d'abord)
 const p = programme.find((x) => !faits.includes(x)) ?? programme[0];
 const id = idDe(p);
 
-const fBible = path.join(racine, 'data', 'longs', 'bible', `${p.livre}-${p.chapitre}.json`);
-if (!fs.existsSync(fBible)) {
-  const r = await fetch(`https://api.getbible.net/v2/ls1910/${p.livre}/${p.chapitre}.json`, {signal: AbortSignal.timeout(30000)});
-  if (!r.ok) throw new Error(`Texte biblique introuvable (${r.status})`);
-  fs.writeFileSync(fBible, await r.text());
+const lireChapitre = async (livre, chap) => {
+  const fBible = path.join(racine, 'data', 'longs', 'bible', `${livre}-${chap}.json`);
+  if (!fs.existsSync(fBible)) {
+    const r = await fetch(`https://api.getbible.net/v2/ls1910/${livre}/${chap}.json`, {signal: AbortSignal.timeout(30000)});
+    if (!r.ok) throw new Error(`Texte biblique introuvable (${r.status})`);
+    fs.writeFileSync(fBible, await r.text());
+  }
+  return JSON.parse(fs.readFileSync(fBible, 'utf8')).verses.map((v) => ({n: v.verse, texte: v.text.replace(/\s+/g, ' ').replace(/\s*-\s*$/, '').trim()}));
+};
+// vidéos de 3 minutes : un ou plusieurs passages (3 versets pour « promesses »)
+const textes = [];
+for (const q of COURT ? passagesDe(format, p) : [p]) {
+  const vs = await lireChapitre(q.livre, q.chapitre);
+  if (q.verset && !vs.some((v) => v.n === q.verset)) throw new Error(`Verset ${q.nom} ${q.chapitre}:${q.verset} introuvable`);
+  textes.push({p: q, versets: vs, chapitre: vs.map((v) => `${v.n} ${v.texte}`).join('\n')});
 }
-const versets = JSON.parse(fs.readFileSync(fBible, 'utf8')).verses.map((v) => ({n: v.verse, texte: v.text.replace(/\s+/g, ' ').replace(/\s*-\s*$/, '').trim()}));
-const chapitre = versets.map((v) => `${v.n} ${v.texte}`).join('\n');
+const versets = textes[0].versets;
+// pour « promesses », le « texte » dans lequel on vérifie les citations : les 3 chapitres
+const chapitre = textes.map((x) => x.chapitre).join('\n');
 const leVerset = format === 'meditation' ? versets.find((v) => v.n === p.verset) : null;
 if (format === 'meditation' && !leVerset) throw new Error(`Verset ${p.nom} ${p.chapitre}:${p.verset} introuvable`);
-const ref = format === 'meditation' ? `${p.nom} ${p.chapitre}:${p.verset}` : `${p.nom} ${p.chapitre}`;
-console.error(`📖 ${format === 'meditation' ? 'Méditation' : 'Étude'} : ${ref}`);
+const ref = COURT ? id : format === 'meditation' ? `${p.nom} ${p.chapitre}:${p.verset}` : `${p.nom} ${p.chapitre}`;
+console.error(`📖 ${format} : ${ref}`);
 
 // ---------- Consignes ----------
 const commun = `Public : chrétiens d'Afrique francophone, tutoiement, mots simples, ton chaleureux et respectueux.
@@ -100,7 +113,8 @@ const verifier = (j) => {
   const court = (x, max, nom) => { if (typeof x !== 'string' || !x.trim() || x.length > max) err(`${nom} manquant ou trop long`); };
   court(j.titreYoutube, 100, 'titre'); court(j.sous, 60, 'sous-titre'); court(j.intro, 450, 'intro');
   court(j.question?.texte, 90, 'question'); court(j.question?.voix, 400, 'question (voix)');
-  if (format === 'meditation') {
+  if (COURT) verifierCourt(format, p, textes, j, {err, court, norm, dansTexte});
+  else if (format === 'meditation') {
     if (!j.titreYoutube?.includes(`${p.chapitre}:${p.verset}`)) err('titre sans la référence');
     court(j.echo?.grand, 60, 'écho'); court(j.echo?.voix, 400, 'écho (voix)');
     if (j.motAMot?.length !== 3) err('mot à mot : 3 éléments attendus');
@@ -146,7 +160,7 @@ const demander = async (modele, consigne) => {
 };
 
 let res = null;
-const base = format === 'meditation' ? consigneMeditation : consigneEtude;
+const base = COURT ? consigneCourte(format, p, textes, commun) : format === 'meditation' ? consigneMeditation : consigneEtude;
 recherche: for (const modele of MODELES) {
   let consigne = base;
   for (let essai = 1; essai <= 3; essai++) {
@@ -167,7 +181,7 @@ if (!res) throw new Error('Aucun texte n’a passé les contrôles : pas de vid�
 const sansTiret = (o) => JSON.parse(JSON.stringify(o).replace(/\s*—\s*/g, ', '));
 const r = sansTiret(res);
 const maj = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : x);
-const doc = format === 'meditation' ? {
+const doc = COURT ? ficheCourte(format, p, textes, r, id) : format === 'meditation' ? {
   id, format, titreYoutube: r.titreYoutube,
   sections: [
     {nom: 'Introduction', fond: 'rayons', palette: 'aube', plans: [{k: 'titre', surtitre: 'MÉDITATION', titre: `${p.nom} ${p.chapitre}:${p.verset}`, sous: r.sous, voix: r.intro}]},
