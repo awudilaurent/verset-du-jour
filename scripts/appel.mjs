@@ -67,7 +67,7 @@ export const appelPersonnalise = async (v, moment = 'jour', style = 'court') => 
           headers: {'x-goog-api-key': GEMINI, 'Content-Type': 'application/json'},
           body: JSON.stringify({contents: [{parts: [{text: consigne(v, moment, style)}]}], generationConfig: {responseMimeType: 'application/json', temperature: 0.9}}),
         });
-        if (!r.ok) break; // modèle suivant
+        if (!r.ok) { console.warn(`  ⚠ fin personnalisée : ${modele} → ${r.status}`); break; } // modèle suivant
         const j = JSON.parse((await r.json()).candidates?.[0]?.content?.parts?.[0]?.text ?? '{}');
         const a = {mot: style === 'question' ? propre(j.mot).replace(/\s*\?*$/, ' ?') : propre(j.mot).replace(/[.!]+$/, ''), sous: propre(j.sous).replace(/[.!]+$/, '')};
         a.sous = a.sous.charAt(0).toLowerCase() + a.sous.slice(1);
@@ -76,7 +76,7 @@ export const appelPersonnalise = async (v, moment = 'jour', style = 'court') => 
         if (style === 'declaration') a.mot = `${a.mot}. Amen`;
         if (style === 'question') return {...a, style, voix: `${a.mot} Réponds en commentaire. ${a.sous.charAt(0).toUpperCase()}${a.sous.slice(1)}.`};
         return {...a, style, voix: `Écris : ${a.mot}. ${a.sous.charAt(0).toUpperCase()}${a.sous.slice(1)}.`};
-      } catch { /* nouvel essai */ }
+      } catch (e) { console.warn(`  ⚠ fin personnalisée : ${modele} → ${e.message.slice(0, 120)}`); }
     }
   }
   return null;
