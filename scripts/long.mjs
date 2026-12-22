@@ -34,6 +34,19 @@ const chapitreBible = async (livre, chap) => {
 };
 
 // ---------- Plans à plat ----------
+// Accroche à l'écran : les premières phrases s'affichent en grand, mot à mot, sur des photos qui changent ; le titre vient après
+// (avant : un écran de titre figé pendant 20 secondes). Seulement pour les textes écrits avec ces nouvelles règles.
+const decouperIntro = (p) => {
+  const ph = (p.voix.match(/[^.!?…]+[.!?…]+["»\s]*/g) ?? [p.voix]).map((x) => x.trim()).filter(Boolean);
+  const fin = [];
+  while (ph.length > 1 && fin.join(' ').length < 40) fin.unshift(ph.pop());
+  const debut = [];
+  for (const x of ph) { if (debut.length && debut.at(-1).length + x.length < 95) debut[debut.length - 1] += ` ${x}`; else debut.push(x); }
+  return fin.length ? [...debut.map((voix) => ({k: 'priere', voix, accroche: true})), {...p, voix: fin.join(' ')}] : [p];
+};
+const introEntiere = doc.sections[0].plans[0].voix;
+if (doc.accroche && doc.sections[0].plans[0].k === 'titre') doc.sections[0].plans.splice(0, 1, ...decouperIntro(doc.sections[0].plans[0]));
+
 const plans = [];
 const sections = [];
 for (const [si, s] of doc.sections.entries()) {
@@ -74,7 +87,7 @@ const DEBUT_VOIX = 8; // images avant la voix
 let t = 0;
 for (const [i, p] of plans.entries()) {
   const rel = `voix/long-${id}/${String(i).padStart(3, '0')}.wav`;
-  const {duree, segments} = await piste(p.vis.k === 'priere' && p.qui === 'denise' ? moteurs.priere : moteurs[p.qui], p.voix, path.join(dossierPublic, rel), pauses);
+  const {duree, segments} = await piste(p.vis.k === 'priere' && !p.vis.accroche && p.qui === 'denise' ? moteurs.priere : moteurs[p.qui], p.voix, path.join(dossierPublic, rel), pauses);
   p.audio = rel;
   p.mots = motsDatés(segments);
   p.debut = t;
@@ -130,14 +143,15 @@ await renderMedia({composition, serveUrl, codec: 'h264', outputLocation: sortie,
   x264Preset: 'veryfast', onProgress: ({progress}) => { const p = Math.floor(progress * 100); if (p !== dernier && p % 5 === 0) { dernier = p; console.log(`🎬 ${p} %`); } }});
 // Miniature : l'écran de titre une fois affiché en entier (sinon YouTube prend une image au hasard)
 const miniature = `long-${id}.jpg`;
+const titre = plans.find((p) => p.vis.k === 'titre') ?? plans[0];
 let avecMiniature = false;
 try {
-  await renderStill({composition, serveUrl, output: path.join(racine, 'out', miniature), frame: Math.min(plans[0].duree - 14, 130), inputProps,
+  await renderStill({composition, serveUrl, output: path.join(racine, 'out', miniature), frame: titre.debut + Math.min(titre.duree - 14, 130), inputProps,
     browserExecutable: process.env.CHROME_PATH || null, imageFormat: 'jpeg', jpegQuality: 88});
   avecMiniature = true;
 } catch (e) { console.warn(`⚠ Miniature non créée : ${e.message}`); }
 const chapitres = sections.map((s) => `${new Date((s.debut / FPS) * 1000).toISOString().slice(14, 19)} ${s.nom}`);
-const intro = sansTirets(plans[0].voix);
+const intro = sansTirets(introEntiere).replace(/^(voix( off)?|voice)\s*:\s*/i, '');
 const question = plans.find((p) => p.vis.k === 'question');
 const hashtags = INFOS_COURTS[doc.format]?.hashtags ?? (doc.format === 'etude' ? '#bible #étudebiblique #parolededieu #foi #jésus #versetdujour' : '#méditation #bible #prière #foi #parolededieu #versetdujour');
 const description = `${intro}\n\n${chapitres.join('\n')}\n\n${question ? `💬 ${question.vis.texte} Réponds en commentaire.\n\n` : ''}Texte biblique : Louis Segond 1910.\n\n${config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}\n\n` : ''}${hashtags}`;

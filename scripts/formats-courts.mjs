@@ -185,7 +185,7 @@ export const ficheCourte = (format, p, textes, r, id) => {
   const priere = (titre = 'Prions ensemble') => ({nom: 'La prière', fond: 'bokeh', palette: 'or', plans: [{k: 'chapitre', num: 3, titre, voix: 'Prions ensemble.'}, ...r.priere.map((l) => ({k: 'priere', voix: l}))]});
   const fin = (palette) => ({nom: 'Et toi ?', fond: 'particules', palette, plans: [{k: 'question', texte: r.question.texte, voix: r.question.voix},
     {k: 'fin', voix: 'Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt.'}]});
-  const base = {id, format, titreYoutube: r.titreYoutube};
+  const base = {id, format, titreYoutube: r.titreYoutube, accroche: true};
   if (format === 'semaine') return {...base, sections: [
     {nom: 'Introduction', fond: 'rayons', palette: 'aube', plans: [{k: 'titre', surtitre: 'UN VERSET POUR TA SEMAINE', titre: refDe(p), sous: r.sous, voix: r.intro}]},
     {nom: 'Le verset', fond: 'etoiles', palette: 'nuit', plans: [lecture(t0), {k: 'idee', grand: r.sens.grand, voix: r.sens.voix}]},

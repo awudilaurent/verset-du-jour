@@ -204,7 +204,7 @@ const sansTiret = (o) => JSON.parse(JSON.stringify(o).replace(/\s*—\s*/g, ', '
 const r = sansTiret(res);
 const maj = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : x);
 const doc = COURT ? ficheCourte(format, p, textes, r, id) : format === 'meditation' ? {
-  id, format, titreYoutube: r.titreYoutube,
+  id, format, titreYoutube: r.titreYoutube, accroche: true,
   sections: [
     {nom: 'Introduction', fond: 'rayons', palette: 'aube', plans: [{k: 'titre', surtitre: 'MÉDITATION', titre: `${p.nom} ${p.chapitre}:${p.verset}`, sous: r.sous, voix: r.intro}]},
     {nom: 'Le verset', fond: 'etoiles', palette: 'nuit', plans: [
@@ -224,7 +224,7 @@ const doc = COURT ? ficheCourte(format, p, textes, r, id) : format === 'meditati
       {k: 'fin', voix: 'Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt.'}]},
   ],
 } : {
-  id, format, titreYoutube: r.titreYoutube,
+  id, format, titreYoutube: r.titreYoutube, accroche: true,
   sections: [
     {nom: 'Introduction', fond: 'rayons', palette: 'mer', plans: [
       {k: 'titre', surtitre: 'ÉTUDE BIBLIQUE', titre: ref, sous: r.sous, voix: r.intro},

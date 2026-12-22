@@ -32,22 +32,26 @@ const recherches = async (textes, consigne, defaut) => {
   return textes.map(() => defaut);
 };
 
+// Chaîne chrétienne : pas de photo d'une autre religion ni d'ésotérisme (des moines bouddhistes étaient sortis pour « prier », 22/12)
+const HORS_SUJET = /budd?h|\bmonks?\b|\bbonze|hindu|krishna|shiva|ganesh|mosque|mosqu[ée]e|islam|muslim|quran|koran|ramadan|pagoda|\bzen\b|yoga|chakra|mantra|tarot|witch|occult|astrolog|zodiac|halloween|bikini|lingerie|\bnude/i;
+const convient = (...textes) => !HORS_SUJET.test(textes.filter(Boolean).join(' ').replace(/[-_/]/g, ' '));
+
 // Renvoie une liste de photos {id, url, auteur, banque}
 const chercher = async (requete, paysage = false) => {
   const q = encodeURIComponent(requete);
   if (PIXABAY) {
     const r = await fetch(`https://pixabay.com/api/?key=${PIXABAY}&q=${q}&image_type=photo&orientation=${paysage ? 'horizontal' : 'vertical'}&safesearch=true&per_page=20`, {signal: AbortSignal.timeout(30000)});
     if (!r.ok) throw new Error(`Pixabay ${r.status}`);
-    return ((await r.json()).hits ?? []).map((x) => ({id: `px${x.id}`, url: x.largeImageURL, auteur: x.user, banque: 'Pixabay'}));
+    return ((await r.json()).hits ?? []).filter((x) => convient(x.tags, x.pageURL)).map((x) => ({id: `px${x.id}`, url: x.largeImageURL, auteur: x.user, banque: 'Pixabay'}));
   }
   if (PEXELS) {
     const r = await fetch(`https://api.pexels.com/v1/search?query=${q}&orientation=${paysage ? 'landscape' : 'portrait'}&per_page=15`, {headers: {Authorization: PEXELS}, signal: AbortSignal.timeout(30000)});
     if (!r.ok) throw new Error(`Pexels ${r.status}`);
-    return ((await r.json()).photos ?? []).map((x) => ({id: `pe${x.id}`, url: paysage ? (x.src.landscape ?? x.src.large2x ?? x.src.large) : (x.src.portrait ?? x.src.large), auteur: x.photographer, banque: 'Pexels'}));
+    return ((await r.json()).photos ?? []).filter((x) => convient(x.alt, x.url)).map((x) => ({id: `pe${x.id}`, url: paysage ? (x.src.landscape ?? x.src.large2x ?? x.src.large) : (x.src.portrait ?? x.src.large), auteur: x.photographer, banque: 'Pexels'}));
   }
   const r = await fetch(`https://api.openverse.org/v1/images/?q=${q}&license=cc0,pdm&category=photograph&aspect_ratio=${paysage ? 'wide' : 'tall'}&mature=false&page_size=20`, {headers: AGENT, signal: AbortSignal.timeout(30000)});
   if (!r.ok) throw new Error(`Openverse ${r.status}`);
-  return ((await r.json()).results ?? []).filter((x) => x.url && (paysage ? (x.width ?? 0) >= 1600 : (x.height ?? 0) >= 900))
+  return ((await r.json()).results ?? []).filter((x) => x.url && convient(x.title, ...(x.tags ?? []).map((t) => t.name)) && (paysage ? (x.width ?? 0) >= 1600 : (x.height ?? 0) >= 900))
     .map((x) => ({id: `ov${x.id}`, url: x.url, auteur: x.creator ?? '?', banque: `Openverse ${x.license}`}));
 };
 
