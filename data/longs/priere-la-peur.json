@@ -1,0 +1,139 @@
+{
+  "id": "priere-la-peur",
+  "format": "priere",
+  "titreYoutube": "Prière pour apaiser ton cœur quand tu as peur | Prie avec moi",
+  "musique": "piano",
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "PRIE AVEC MOI",
+          "titre": "La peur",
+          "sous": "Dieu est ton secours véritable",
+          "voix": "voix : Tu traverses une période où l'inquiétude semble prendre toute la place dans ton esprit et dans tes pensées. Tu te sens parfois isolé face à ce qui te fait peur et tu cherches un appui solide pour avancer. Je comprends ce poids que tu portes en ce moment précis de ta vie. Les défis semblent grands mais ton Dieu est bien plus grand. Installe-toi confortablement dans un endroit calme, ferme les yeux et prenons ce temps précieux pour prier ensemble. Nous allons déposer nos fardeaux aux pieds de celui qui nous connaît par notre nom et qui nous invite à la confiance."
+        }
+      ]
+    },
+    {
+      "nom": "La parole",
+      "fond": "etoiles",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "lecture",
+          "livre": 23,
+          "chapitre": 41,
+          "nomLivre": "Ésaïe",
+          "de": 13,
+          "a": 13
+        },
+        {
+          "k": "idee",
+          "grand": "L'Éternel est ton Dieu, ne crains rien",
+          "voix": "Dans le livre d'Ésaïe chapitre quarante et un, verset treize, il est écrit que l'Éternel est ton Dieu. Il fortifie ta droite et te dit de ne rien craindre car il vient personnellement à ton secours. Cette parole est une ancre pour ton âme au milieu de la tempête. Elle te rappelle que ta force ne vient pas de toi seul mais de la main puissante du Créateur qui veille sur toi sans jamais se lasser."
+        }
+      ]
+    },
+    {
+      "nom": "La prière",
+      "fond": "bokeh",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 1,
+          "titre": "Prie avec moi",
+          "voix": "Répète après moi, dans ton cœur."
+        },
+        {
+          "k": "priere",
+          "voix": "Seigneur, je viens vers toi avec mes peurs et mes incertitudes."
+        },
+        {
+          "k": "priere",
+          "voix": "Je reconnais que mon cœur est agité et inquiet en ce moment."
+        },
+        {
+          "k": "priere",
+          "voix": "Tu es le Dieu qui a créé toutes choses dès le commencement des temps."
+        },
+        {
+          "k": "priere",
+          "voix": "Tu es celui qui ne change pas et qui reste le même au fil des âges."
+        },
+        {
+          "k": "priere",
+          "voix": "Je dépose devant toi toutes mes inquiétudes et mes angoisses actuelles."
+        },
+        {
+          "k": "priere",
+          "voix": "Soutiens-moi de ta droite triomphante comme tu l'as promis dans ta parole."
+        },
+        {
+          "k": "priere",
+          "voix": "Fortifie mon courage intérieur quand je me sens faible ou démuni."
+        },
+        {
+          "k": "priere",
+          "voix": "Rappelle-moi sans cesse que tu es réellement avec moi chaque jour."
+        },
+        {
+          "k": "priere",
+          "voix": "Je choisis de te faire confiance pour les jours et les mois à venir."
+        },
+        {
+          "k": "priere",
+          "voix": "Donne-moi ta paix profonde qui calme mes pensées les plus agitées."
+        },
+        {
+          "k": "priere",
+          "voix": "Merci de ne jamais m'abandonner dans mes épreuves et mes moments de solitude."
+        },
+        {
+          "k": "priere",
+          "voix": "Je m'appuie pleinement sur ta présence fidèle et sur ton amour infini."
+        },
+        {
+          "k": "priere",
+          "voix": "Je sais que tu es mon sauveur et mon Dieu, même dans le désert."
+        },
+        {
+          "k": "priere",
+          "voix": "Au nom de Jésus. Amen."
+        }
+      ]
+    },
+    {
+      "nom": "Déclare",
+      "fond": "aurore",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "idee",
+          "grand": "L'Éternel est mon Dieu et il me soutient",
+          "voix": "Maintenant, déclare avec moi : L'Éternel est mon Dieu et il me soutient. Marche avec assurance en sachant que le Saint d'Israël est ton sauveur et qu'il ne t'abandonnera jamais. Garde cette certitude dans ton cœur tout au long de ta journée."
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "question",
+          "texte": "Quelle promesse de Dieu te donne la paix aujourd'hui ?",
+          "voix": "Quelle promesse de Dieu te donne la paix aujourd'hui dans ton épreuve ? Partage-le en commentaire pour encourager tes frères et sœurs dans la foi. Lire vos témoignages fortifie la communauté. Écris Amen si cette parole te parle."
+        },
+        {
+          "k": "fin",
+          "voix": "Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt."
+        }
+      ]
+    }
+  ]
+}
