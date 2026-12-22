@@ -42,12 +42,12 @@ const chercher = async (requete, paysage = false) => {
   if (PIXABAY) {
     const r = await fetch(`https://pixabay.com/api/?key=${PIXABAY}&q=${q}&image_type=photo&orientation=${paysage ? 'horizontal' : 'vertical'}&safesearch=true&per_page=20`, {signal: AbortSignal.timeout(30000)});
     if (!r.ok) throw new Error(`Pixabay ${r.status}`);
-    return ((await r.json()).hits ?? []).filter((x) => convient(x.tags, x.pageURL)).map((x) => ({id: `px${x.id}`, url: x.largeImageURL, auteur: x.user, banque: 'Pixabay', sujet: x.tags}));
+    return ((await r.json()).hits ?? []).filter((x) => convient(x.tags, x.pageURL)).map((x) => ({id: `px${x.id}`, url: x.largeImageURL, auteur: x.user, banque: 'Pixabay', sujet: x.tags, petite: x.previewURL}));
   }
   if (PEXELS) {
     const r = await fetch(`https://api.pexels.com/v1/search?query=${q}&orientation=${paysage ? 'landscape' : 'portrait'}&per_page=15`, {headers: {Authorization: PEXELS}, signal: AbortSignal.timeout(30000)});
     if (!r.ok) throw new Error(`Pexels ${r.status}`);
-    return ((await r.json()).photos ?? []).filter((x) => convient(x.alt, x.url)).map((x) => ({id: `pe${x.id}`, url: paysage ? (x.src.landscape ?? x.src.large2x ?? x.src.large) : (x.src.portrait ?? x.src.large), auteur: x.photographer, banque: 'Pexels', sujet: x.alt}));
+    return ((await r.json()).photos ?? []).filter((x) => convient(x.alt, x.url)).map((x) => ({id: `pe${x.id}`, url: paysage ? (x.src.landscape ?? x.src.large2x ?? x.src.large) : (x.src.portrait ?? x.src.large), auteur: x.photographer, banque: 'Pexels', sujet: x.alt, petite: x.src.tiny}));
   }
   const r = await fetch(`https://api.openverse.org/v1/images/?q=${q}&license=cc0,pdm&category=photograph&aspect_ratio=${paysage ? 'wide' : 'tall'}&mature=false&page_size=20`, {headers: AGENT, signal: AbortSignal.timeout(30000)});
   if (!r.ok) throw new Error(`Openverse ${r.status}`);
@@ -73,6 +73,42 @@ Réponds seulement par un tableau JSON de ${textes.length} nombres.\n\n${textes.
     } catch { /* modèle suivant */ }
   }
   return null;
+};
+// Mieux que les mots-clés : Gemini REGARDE les petites images (5 par phrase, par paquets de 6 phrases) et choisit
+// (les mots-clés laissaient passer une figurine pour David, des chevaliers du Moyen Âge pour Saül, un visage de mode, 22/12)
+const regarder = async (textes, listes, consigne) => {
+  if (!GEMINI) return null;
+  const res = [];
+  for (let d = 0; d < textes.length; d += 6) {
+    const lot = textes.slice(d, d + 6);
+    const parts = [{text: `Tu es directeur photo d'une vidéo chrétienne filmée comme au cinéma. ${consigne}
+Pour chaque PHRASE, regarde ses photos et choisis celle que tu mettrais dans le film : elle montre ce que dit la phrase, ou une ambiance qui lui va, avec dignité. Le texte de la vidéo sera posé dessus.
+REFUSE : figurine, jouet, statue ou dessin enfantin, montage ou effet fantastique, chevalier ou objet du Moyen Âge, objet moderne dans une scène de la Bible, visage en gros plan ou photo de mode, voiture, micro, scène de fête, animal hors sujet, autre religion, heure visible qui contredit la phrase, image ridicule. Au moindre doute, refuse : une image calme sera mise à la place.
+Réponds seulement par un tableau JSON de ${lot.length} nombres : le numéro de la photo choisie pour chaque phrase, ou -1 si aucune ne convient.`}];
+    for (const [i, t] of lot.entries()) {
+      parts.push({text: `PHRASE ${i + 1} : ${t.slice(0, 200)}`});
+      const petites = await Promise.all(listes[d + i].slice(0, 5).map(async (p) => {
+        try { const r = await fetch(p.petite, {headers: AGENT, signal: AbortSignal.timeout(20000)}); return r.ok ? Buffer.from(await r.arrayBuffer()).toString('base64') : null; } catch { return null; }
+      }));
+      petites.forEach((data, k) => { if (data) parts.push({text: `photo ${k} :`}, {inlineData: {mimeType: 'image/jpeg', data}}); });
+      await dormir(200);
+    }
+    let choix = null;
+    for (const modele of [...MODELES, MODELES[0]]) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent`, {
+          method: 'POST', signal: AbortSignal.timeout(120000), headers: {'x-goog-api-key': GEMINI, 'Content-Type': 'application/json'},
+          body: JSON.stringify({contents: [{parts}], generationConfig: {responseMimeType: 'application/json', temperature: 0}}),
+        });
+        if (!r.ok) { await dormir(3000); continue; }
+        const l = JSON.parse((await r.json()).candidates?.[0]?.content?.parts?.[0]?.text ?? '[]').map(Number);
+        if (l.length === lot.length && l.every((x) => Number.isInteger(x) && x < 5)) { choix = l; break; }
+      } catch { /* modèle suivant */ }
+    }
+    if (!choix) return null;
+    res.push(...choix);
+  }
+  return res;
 };
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 // La banque freine parfois (429) : on attend et on réessaie, au lieu de laisser un écran sans photo
@@ -100,7 +136,8 @@ export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defa
     candidats = [];
     for (const q of req) { candidats.push((await chercher(q, true).catch(() => [])).slice(0, 10)); await dormir(150); }
     calmes = await chercher(defaut, true).catch(() => []);
-    choisies = await trier(textes, candidats);
+    choisies = await regarder(textes, candidats, consigne);
+    if (choisies) console.log('  👁  Photos regardées une par une'); else choisies = await trier(textes, candidats);
     console.log(choisies ? `  🎞  Photos triées : ${choisies.filter((x) => x < 0).length} refusée(s) sur ${textes.length}` : '  ⚠ tri des photos impossible : premières photos trouvées');
   }
   for (let i = 0; i < textes.length; i++) {
