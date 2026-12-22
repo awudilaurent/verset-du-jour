@@ -32,7 +32,7 @@ export const consigneCourte = (format, p, textes, commun) => {
   const [t0] = textes;
   const leVerset = (t) => t.versets.find((v) => v.n === t.p.verset)?.texte;
   const priere = '"priere": [ 3 ou 4 phrases courtes de prière à la première personne, la dernière finit par « Au nom de Jésus. Amen. » ]';
-  const question = '"question": {"texte": "question de 5 à 12 mots pour les commentaires", "voix": "la question + invitation à commenter + « Écris Amen si cette parole te parle. »"}';
+  const question = '"retour": "2 ou 3 phrases : le retour dans la scène du début (voir LE RETOUR)",\n "question": {"texte": "question de 5 à 12 mots pour les commentaires", "voix": "la question + invitation à commenter + « Écris Amen si cette parole te parle. »"}';
   if (format === 'semaine') return `Tu écris une vidéo YouTube de 3 minutes, « Un verset pour ta semaine », sur ${refDe(p)}.
 Verset : « ${leVerset(t0)} »
 Contexte (le chapitre entier) :
@@ -44,7 +44,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, avec la référence ${refDe(p)}, finit par « | Un verset pour ta semaine »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "2 phrases qui parlent de la semaine qui commence, puis « Voici ton verset pour cette semaine. »",
+ "intro": "5 à 7 phrases courtes : l'HISTOIRE d'un début de semaine, puis « Voici ton verset pour cette semaine. »",
  "sens": {"grand": "4 à 9 mots", "voix": "2 ou 3 phrases : ce que dit ce verset, d'après le chapitre"},
  "vivre": [ 3 éléments {"t": "action concrète de 2 à 6 mots, à l'impératif", "voix": "1 ou 2 phrases : comment le vivre cette semaine"} ],
  "defi": {"grand": "le défi de la semaine, 4 à 10 mots", "voix": "2 phrases"},
@@ -62,7 +62,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre qui parle directement à la personne, 90 caractères au plus, commence par « Prière pour » ou « Prière contre » + le besoin (c'est ce que les gens cherchent), finit par « | Prie avec moi »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "4 à 6 phrases courtes : la scène vraie (accroche), ce que la personne se dit tout bas, puis « Reste avec moi trois minutes. » et ce qu'elle va recevoir, puis l'invitation à prier",
+ "intro": "5 à 7 phrases courtes : l'HISTOIRE de quelqu'un qui vit ${p.theme}, puis « Reste avec moi trois minutes, et prions. »",
  "appui": {"grand": "l'IMAGE du verset en 4 à 9 mots", "voix": "4 à 6 phrases : à qui Dieu disait cela et ce que ces gens vivaient (d'après le chapitre), le mot ou l'image qui change tout, puis ce que cela dit à celui qui vit ${p.theme}"},
  "priere": [ 9 à 13 phrases courtes à la première personne, à répéter, qui AVANCENT : d'abord dire la vérité à Dieu (ce que je ressens, concrètement), puis lui remettre, puis recevoir SA parole en reprenant les mots du verset, puis remercier. Aucune phrase qui irait dans n'importe quelle prière. La dernière finit par « Au nom de Jésus. Amen. » ],
  "depot": "1 ou 2 phrases qui invitent à nommer à Dieu, en silence, ce qui pèse (un silence de quelques secondes suit)",
@@ -81,7 +81,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par le nom ${p.personnage} (c'est ce que les gens cherchent), finit par « | Un personnage de la Bible »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "2 ou 3 phrases qui donnent envie de connaître son histoire",
+ "intro": "5 à 7 phrases courtes : l'HISTOIRE, mais ici c'est LE moment le plus fort du chapitre, raconté au présent comme si on était à côté de ${p.personnage} (seulement ce que dit le texte), coupé juste avant la suite, puis une phrase qui relie à ta vie",
  "qui": {"grand": "qui est ${p.personnage}, 3 à 8 mots", "voix": "2 phrases : sa situation au début du chapitre"},
  "moments": [ 3 éléments, dans l'ordre du récit {"t": "3 à 7 mots", "s": "3 à 8 mots", "voix": "2 ou 3 phrases qui racontent ce moment"} ],
  "citation": {"citation": "extrait EXACT du texte, 4 à 14 mots, recopié mot pour mot", "verset": numéro, "voix": "2 phrases : ce que cette parole révèle"},
@@ -98,7 +98,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par « Promesses de Dieu » + le thème, finit par « | 3 promesses de Dieu »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "2 phrases qui parlent à quelqu'un qui a besoin de ${p.theme}, puis « Voici trois promesses de Dieu pour toi. »",
+ "intro": "5 à 7 phrases courtes : l'HISTOIRE de quelqu'un qui a besoin de ${p.theme}, puis « Voici trois promesses de Dieu pour toi. »",
  "promesses": [ 3 éléments, un par verset, dans l'ordre {"grand": "la promesse en 4 à 9 mots", "voix": "2 phrases : ce que cette promesse veut dire pour toi"} ],
  "conclusion": {"grand": "5 à 10 mots", "voix": "2 phrases"},
  ${priere},
@@ -114,7 +114,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par « Psaume ${p.chapitre} » (c'est ce que les gens cherchent), finit par « | Psaume lu et médité »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "2 phrases qui invitent à s'arrêter un moment, puis « Écoute le Psaume ${p.chapitre}. »",
+ "intro": "5 à 7 phrases courtes : l'HISTOIRE de quelqu'un qui a besoin des mots de ce psaume, puis « Écoute le Psaume ${p.chapitre}. »",
  "idees": [ 3 éléments {"grand": "4 à 9 mots", "voix": "2 phrases qui appliquent le psaume à la vie"} ],
  ${priere},
  ${question}
@@ -128,6 +128,7 @@ export const verifierCourt = (format, p, textes, j, {err, court, norm, dansTexte
   const v = (x, max, nom) => { court(x, max, nom); if (typeof x === 'string') voix.push(x); };
   v(j.intro, 720, 'intro');
   v(j.question?.voix, 640, 'question (voix)');
+  v(j.retour, 420, 'retour');
   const lignes = (l, min, max) => { if (!(l?.length >= min && l.length <= max)) err(`prière : ${min} à ${max} phrases`); for (const x of l ?? []) v(x, 200, 'ligne de prière'); };
   if (format === 'semaine') {
     if (!j.titreYoutube?.includes(`${p.chapitre}:${p.verset}`)) err('titre sans la référence');
@@ -183,7 +184,7 @@ export const ficheCourte = (format, p, textes, r, id) => {
   const [t0] = textes;
   const lecture = (t) => ({k: 'lecture', livre: t.p.livre, chapitre: t.p.chapitre, nomLivre: t.p.nom, de: t.p.verset ?? t.versets[0].n, a: t.p.verset ?? t.versets.at(-1).n});
   const priere = (titre = 'Prions ensemble') => ({nom: 'La prière', fond: 'bokeh', palette: 'or', plans: [{k: 'chapitre', num: 3, titre, voix: 'Prions ensemble.'}, ...r.priere.map((l) => ({k: 'priere', voix: l}))]});
-  const fin = (palette) => ({nom: 'Et toi ?', fond: 'particules', palette, plans: [{k: 'question', texte: r.question.texte, voix: r.question.voix},
+  const fin = (palette) => ({nom: 'Et toi ?', fond: 'particules', palette, plans: [{k: 'retour', voix: r.retour}, {k: 'question', texte: r.question.texte, voix: r.question.voix},
     {k: 'fin', voix: 'Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt.'}]});
   const base = {id, format, titreYoutube: r.titreYoutube, accroche: true};
   if (format === 'semaine') return {...base, sections: [

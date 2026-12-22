@@ -15,7 +15,7 @@
           "surtitre": "PRIE AVEC MOI",
           "titre": "La peur",
           "sous": "Quand la nuit, tu ne dors pas",
-          "voix": "Il est trois heures du matin, et tu ne dors pas. La maison est silencieuse, mais dans ta tête, tout parle. Et si ça tournait mal ? Et si je n'y arrivais pas ? Reste avec moi trois minutes. Dans la Bible, Dieu s'adresse à des gens qui avaient peur, et il leur dit ce qu'il fait de leur main. Écoute."
+          "voix": "Il est trois heures du matin, et tu ne dors pas. La maison est silencieuse, mais dans ta tête, tout parle. Et si ça tournait mal ? Tu serres le drap dans ta main. Pourtant, Dieu a une parole pour cette main-là. Reste avec moi trois minutes, et prions."
         }
       ]
     },
@@ -143,6 +143,10 @@
       "fond": "particules",
       "palette": "aube",
       "plans": [
+        {
+          "k": "retour",
+          "voix": "Il est toujours trois heures du matin. Dans la maison, rien n'a bougé. Mais ta main n'est plus serrée sur le drap. Quelqu'un la tient."
+        },
         {
           "k": "question",
           "texte": "Quelle peur veux-tu remettre à Dieu ce soir ?",

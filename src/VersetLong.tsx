@@ -218,6 +218,19 @@ const Priere: React.FC<{p: Palette; duree: number; mots: Mot[]}> = ({p, duree, m
   );
 };
 
+// Scène racontée comme un film : la photo est bien visible, la phrase est posée en bas, entre les bandes noires
+const Scene: React.FC<{p: Palette; duree: number; mots: Mot[]}> = ({p, duree, mots}) => {
+  const {e, s} = useEntree(duree);
+  return (
+    <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', opacity: Math.min(e, s)}}>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.78) 88%)'}} />
+      <div style={{maxWidth: 1500, marginBottom: 190, padding: '0 60px', transform: `translateY(${(1 - e) * 24}px)`}}>
+        <Karaoke mots={mots} p={p} taille={72} centre />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const Question: React.FC<{v: Vis; p: Palette; duree: number}> = ({v, p, duree}) => {
   const {e, s, f} = useEntree(duree);
   const pouls = 1 + 0.06 * Math.sin(f / 7);
@@ -281,6 +294,11 @@ const Habillage: React.FC<{sections: SectionLong[]; total: number; p: Palette}> 
 export const VersetLong: React.FC<LongProps> = ({plans, sections, musique, compte, total, photos}) => {
   const f = useCurrentFrame();
   const cour = Math.max(0, sections.findIndex((s) => f >= s.debut && f < s.debut + s.duree));
+  // effet film : bandes noires, image plus claire et musique plus présente pendant les scènes racontées
+  const scenes: [number, number][] = [];
+  for (const pl of plans) if (pl.vis.accroche) { const d = scenes[scenes.length - 1]; if (d && d[1] === pl.debut) d[1] = pl.debut + pl.duree; else scenes.push([pl.debut, pl.debut + pl.duree]); }
+  const filmA = (x: number) => Math.max(0, ...scenes.map(([a, b]) => Math.min(a === 0 ? 1 : interpolate(x, [a - 12, a + 10], [0, 1], clamp), interpolate(x, [b - 8, b + 14], [1, 0], clamp))));
+  const film = filmA(f);
   return (
     <AbsoluteFill style={{background: '#000'}}>
       {sections.map((s, i) => {
@@ -295,7 +313,7 @@ export const VersetLong: React.FC<LongProps> = ({plans, sections, musique, compt
       })}
       {photos?.length ? (
         <FondPhotos photos={photos.map((x) => x.src)} plans={photos.map((x) => x.debut)} voile={getPalette(sections[cour]?.palette ?? 'nuit').fond2}
-          teinte={getPalette(sections[cour]?.palette ?? 'nuit').accent} leger />
+          teinte={getPalette(sections[cour]?.palette ?? 'nuit').accent} leger film={film} />
       ) : null}
       {plans.map((pl, i) => {
         const p = getPalette(sections[pl.section].palette);
@@ -309,14 +327,16 @@ export const VersetLong: React.FC<LongProps> = ({plans, sections, musique, compt
               : v.k === 'citation' ? <Citation v={v} p={p} duree={pl.duree} />
               : v.k === 'idee' ? <Idee v={v} p={p} duree={pl.duree} />
               : v.k === 'liste' ? <Liste v={v} p={p} duree={pl.duree} />
+              : v.k === 'priere' && v.accroche ? <Scene p={p} duree={pl.duree} mots={pl.mots} />
               : v.k === 'priere' ? <Priere p={p} duree={pl.duree} mots={pl.mots} />
               : v.k === 'question' ? <Question v={v} p={p} duree={pl.duree} />
               : v.k === 'fin' ? <Fin p={p} duree={pl.duree} compte={compte} /> : null}
           </Sequence>
         );
       })}
-      <Habillage sections={sections} total={total} p={getPalette(sections[cour].palette)} />
-      {musique ? <Audio src={staticFile(musique)} volume={(x) => interpolate(x, [0, 60, total - 90, total], [0, 0.09, 0.09, 0], clamp)} /> : null}
+      <AbsoluteFill style={{opacity: 1 - film}}><Habillage sections={sections} total={total} p={getPalette(sections[cour].palette)} /></AbsoluteFill>
+      {film > 0 ? <><div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 125 * film, background: '#000'}} /><div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 125 * film, background: '#000'}} /></> : null}
+      {musique ? <Audio src={staticFile(musique)} volume={(x) => interpolate(x, [0, 60, total - 90, total], [0, 0.09, 0.09, 0], clamp) * (1 + 0.7 * filmA(x))} /> : null}
     </AbsoluteFill>
   );
 };

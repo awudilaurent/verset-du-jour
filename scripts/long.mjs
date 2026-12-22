@@ -37,15 +37,21 @@ const chapitreBible = async (livre, chap) => {
 // Accroche à l'écran : les premières phrases s'affichent en grand, mot à mot, sur des photos qui changent ; le titre vient après
 // (avant : un écran de titre figé pendant 20 secondes). Seulement pour les textes écrits avec ces nouvelles règles.
 const decouperIntro = (p) => {
-  const ph = (p.voix.match(/[^.!?…]+[.!?…]+["»\s]*/g) ?? [p.voix]).map((x) => x.trim()).filter(Boolean);
+  const ph = phrases(p.voix);
   const fin = [];
   while (ph.length > 1 && fin.join(' ').length < 40) fin.unshift(ph.pop());
-  const debut = [];
-  for (const x of ph) { if (debut.length && debut.at(-1).length + x.length < 95) debut[debut.length - 1] += ` ${x}`; else debut.push(x); }
-  return fin.length ? [...debut.map((voix) => ({k: 'priere', voix, accroche: true})), {...p, voix: fin.join(' ')}] : [p];
+  return fin.length ? [...enPlans(ph), {...p, voix: fin.join(' ')}] : [p];
 };
+// Comme au cinéma : une phrase = un plan, avec sa photo (deux phrases très courtes restent ensemble)
+const enPlans = (ph) => {
+  const l = [];
+  for (const x of ph) { if (l.length && (l.at(-1).length < 28 || x.length < 28) && l.at(-1).length + x.length < 80) l[l.length - 1] += ` ${x}`; else l.push(x); }
+  return l.map((voix) => ({k: 'priere', voix, accroche: true}));
+};
+const phrases = (t) => (t.match(/[^.!?…]+[.!?…]+["»\s]*/g) ?? [t]).map((x) => x.trim()).filter(Boolean);
 const introEntiere = doc.sections[0].plans[0].voix;
 if (doc.accroche && doc.sections[0].plans[0].k === 'titre') doc.sections[0].plans.splice(0, 1, ...decouperIntro(doc.sections[0].plans[0]));
+for (const s of doc.sections) s.plans = s.plans.flatMap((p) => (p.k === 'retour' ? (p.voix ? enPlans(phrases(p.voix)) : []) : [p])); // la fin revient dans la scène du début
 
 const plans = [];
 const sections = [];
@@ -114,13 +120,13 @@ if (!process.env.SANS_PHOTOS) {
     const memeListe = prec && p.vis.k === 'liste' && plans[i - 1].vis.k === 'liste' && plans[i - 1].section === p.section && p.vis.actif > 0;
     const memeLecture = prec && p.vis.k === 'verset' && prec.k === 'verset' && prec.n < 3;
     if (memeListe || memeLecture) { prec.texte += ` ${p.voix}`; prec.n++; continue; }
-    groupes.push({debut: p.debut, k: p.vis.k, n: 1, texte: p.vis.k === 'liste' ? `${p.vis.titre} : ${p.voix}` : p.voix});
+    groupes.push({debut: p.debut, k: p.vis.k, n: 1, texte: p.vis.k === 'liste' ? `${p.vis.titre} : ${p.voix}` : p.vis.accroche ? `[FILM] ${p.voix}` : p.voix});
   }
   try {
     const {chercherPhotos} = await import('./photos.mjs');
     const srcs = await chercherPhotos({
       textes: groupes.map((g) => g.texte.slice(0, 260)), dossierPublic, cle: `long-${id}`, paysage: true, defaut: 'peaceful nature light',
-      consigne: `Vidéo chrétienne ${doc.format === 'etude' ? `d'étude biblique sur ${doc.titreYoutube}` : INFOS_COURTS[doc.format] ? `(${INFOS_COURTS[doc.format].photos}) : ${doc.titreYoutube}` : 'de méditation d’un verset'} : photos paysage belles et lumineuses qui évoquent le texte (paysages de la Bible : désert, collines, mer, berger et moutons, chemin, village ancien, ciel, lumière, mains, prière), sans visage en gros plan, sans texte, sans symbole d’une autre religion, sans alcool (ni bière, ni vin dans un verre moderne), sans objet moderne qui jure avec la Bible (montgolfière, voiture, avion, écran).`,
+      consigne: `Vidéo chrétienne ${doc.format === 'etude' ? `d'étude biblique sur ${doc.titreYoutube}` : INFOS_COURTS[doc.format] ? `(${INFOS_COURTS[doc.format].photos}) : ${doc.titreYoutube}` : 'de méditation d’un verset'} : photos paysage belles et lumineuses qui évoquent le texte (paysages de la Bible : désert, collines, mer, berger et moutons, chemin, village ancien, ciel, lumière, mains, prière), sans visage en gros plan, sans texte, sans symbole d’une autre religion, sans alcool (ni bière, ni vin dans un verre moderne), sans objet moderne qui jure avec la Bible (montgolfière, voiture, avion, écran). EXCEPTION : les textes marqués [FILM] racontent une scène comme au cinéma ; donne pour chacun le plan de film qui montre cette phrase (cadre serré sur un objet ou des mains, fenêtre la nuit, personne de dos, rue, lit, marché africain…), ambiance de film, sans visage en gros plan ; là, les objets de la vie d'aujourd'hui sont permis. Si la scène est biblique, reste dans l'époque de la Bible.`,
     });
     if (srcs) photos = groupes.map((g, k) => ({debut: g.debut, src: srcs[k]})).filter((x) => x.src);
   } catch (e) { console.warn(`⚠ photos : ${e.message} (on garde les fonds animés)`); }
