@@ -41,12 +41,12 @@ for (const [si, s] of doc.sections.entries()) {
   for (const p of s.plans) {
     if (p.k === 'lecture') {
       const vs = (await chapitreBible(p.livre, p.chapitre)).filter((v) => v.n >= p.de && v.n <= p.a);
-      vs.forEach((v, i) => plans.push({section: si, qui: 'henri', voix: v.texte, vis: {k: 'verset', n: v.n, texte: v.texte, ref: `${p.nomLivre} ${p.chapitre}`, rang: i, total: vs.length}}));
+      vs.forEach((v, i) => plans.push({section: si, qui: 'henri', pause: i === vs.length - 1 ? p.pause : 0, voix: v.texte, vis: {k: 'verset', n: v.n, texte: v.texte, ref: `${p.nomLivre} ${p.chapitre}`, rang: i, total: vs.length}}));
     } else if (p.k === 'liste') {
       p.items.forEach((it, i) => plans.push({section: si, qui: p.qui ?? 'denise', voix: it.voix, vis: {k: 'liste', titre: p.titre, numeros: !!p.numeros, items: p.items.map(({t, s: st}) => ({t, s: st})), actif: i}}));
     } else {
-      const {voix, qui, ...vis} = p;
-      plans.push({section: si, qui: qui ?? 'denise', voix, vis: p.k === 'priere' ? {...vis, texte: voix} : vis});
+      const {voix, qui, pause, ...vis} = p; // pause : silence en plus après la phrase (secondes), la musique continue
+      plans.push({section: si, qui: qui ?? 'denise', pause, voix, vis: p.k === 'priere' ? {...vis, texte: voix} : vis});
     }
   }
 }
@@ -55,6 +55,8 @@ for (const p of plans) p.voix = sansTirets(p.voix).replace(/^(voix( off)?|voice|
 // ---------- Voix ----------
 const moteurs = {
   denise: await creerMoteur({voix: {...config.voix, gemini: undefined, edge: {...config.voix.edge, voix: 'fr-FR-DeniseNeural', debit: '-6%'}}}),
+  // la prière se dit plus lentement : on doit pouvoir répéter
+  priere: await creerMoteur({voix: {...config.voix, gemini: undefined, edge: {...config.voix.edge, voix: 'fr-FR-DeniseNeural', debit: '-13%'}}}),
   henri: await creerMoteur({voix: {...config.voix, gemini: undefined, edge: {...config.voix.edge, voix: 'fr-FR-HenriNeural', debit: '-10%'}}}),
 };
 const pauses = {virgule: 0, pointVirgule: 0.45, point: 0.7, ...(config.voix?.pauses ?? {})};
@@ -72,11 +74,11 @@ const DEBUT_VOIX = 8; // images avant la voix
 let t = 0;
 for (const [i, p] of plans.entries()) {
   const rel = `voix/long-${id}/${String(i).padStart(3, '0')}.wav`;
-  const {duree, segments} = await piste(moteurs[p.qui], p.voix, path.join(dossierPublic, rel), pauses);
+  const {duree, segments} = await piste(p.vis.k === 'priere' && p.qui === 'denise' ? moteurs.priere : moteurs[p.qui], p.voix, path.join(dossierPublic, rel), pauses);
   p.audio = rel;
   p.mots = motsDatés(segments);
   p.debut = t;
-  p.duree = Math.ceil((duree + (MARGE[p.vis.k] ?? 0.8)) * FPS) + DEBUT_VOIX;
+  p.duree = Math.ceil((duree + (MARGE[p.vis.k] ?? 0.8) + (p.pause || 0)) * FPS) + DEBUT_VOIX;
   if (p.vis.k === 'chapitre') p.duree = Math.max(p.duree, 3 * FPS);
   t += p.duree;
   process.stdout.write(`\r🎙  Voix ${i + 1}/${plans.length}`);

@@ -62,10 +62,12 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre qui parle directement à la personne, 90 caractères au plus, commence par « Prière pour » ou « Prière contre » + le besoin (c'est ce que les gens cherchent), finit par « | Prie avec moi »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "2 ou 3 phrases qui décrivent ce que vit la personne, puis invite à s'installer, fermer les yeux et prier ensemble",
- "appui": {"grand": "4 à 9 mots", "voix": "2 phrases : ce que ce verset dit à celui qui vit ${p.theme}"},
- "priere": [ 9 à 13 phrases courtes de prière à la première personne, à répéter ; la dernière finit par « Au nom de Jésus. Amen. » ],
- "declaration": {"grand": "phrase de foi de 4 à 10 mots, à la première personne", "voix": "« Maintenant, déclare avec moi : » + la phrase + 1 phrase d'encouragement"},
+ "intro": "4 à 6 phrases courtes : la scène vraie (accroche), ce que la personne se dit tout bas, puis « Reste avec moi trois minutes. » et ce qu'elle va recevoir, puis l'invitation à prier",
+ "appui": {"grand": "l'IMAGE du verset en 4 à 9 mots", "voix": "4 à 6 phrases : à qui Dieu disait cela et ce que ces gens vivaient (d'après le chapitre), le mot ou l'image qui change tout, puis ce que cela dit à celui qui vit ${p.theme}"},
+ "priere": [ 9 à 13 phrases courtes à la première personne, à répéter, qui AVANCENT : d'abord dire la vérité à Dieu (ce que je ressens, concrètement), puis lui remettre, puis recevoir SA parole en reprenant les mots du verset, puis remercier. Aucune phrase qui irait dans n'importe quelle prière. La dernière finit par « Au nom de Jésus. Amen. » ],
+ "depot": "1 ou 2 phrases qui invitent à nommer à Dieu, en silence, ce qui pèse (un silence de quelques secondes suit)",
+ "declaration": {"grand": "phrase de foi de 4 à 10 mots, à la première personne, avec les mots du verset", "voix": "« Maintenant, dis-le avec moi : » + la phrase + 1 phrase"},
+ "benediction": "2 phrases qui bénissent la personne avec l'image du verset, puis « Écoute encore une fois. » (le verset est relu juste après)",
  ${question}
 }`;
   if (format === 'personnage') return `Tu écris une vidéo YouTube de 3 minutes, « Un personnage de la Bible », sur ${p.personnage}, d'après ${refDe(p)}.
@@ -137,6 +139,7 @@ export const verifierCourt = (format, p, textes, j, {err, court, norm, dansTexte
   } else if (format === 'priere') {
     court(j.appui?.grand, 70, 'appui'); v(j.appui?.voix, 640, 'appui (voix)');
     lignes(j.priere, 8, 14);
+    v(j.depot, 220, 'dépôt en silence'); v(j.benediction, 360, 'bénédiction');
     court(j.declaration?.grand, 80, 'déclaration'); v(j.declaration?.voix, 560, 'déclaration (voix)');
   } else if (format === 'personnage') {
     if (!norm(j.titreYoutube).includes(norm(p.personnage))) err('titre sans le nom du personnage');
@@ -172,6 +175,9 @@ export const verifierCourt = (format, p, textes, j, {err, court, norm, dansTexte
   if (mots > 680) err(`texte trop long (${mots} mots) : la vidéo doit durer environ 3 minutes, raccourcis les "voix"`);
 };
 
+// Le silence vient au tiers de la prière : après avoir dit la vérité à Dieu, avant de recevoir sa parole
+const MOITIE = (l) => Math.max(2, Math.round(l.length / 3));
+
 // Fiche de la vidéo (sections → plans), lue par scripts/long.mjs
 export const ficheCourte = (format, p, textes, r, id) => {
   const [t0] = textes;
@@ -191,8 +197,9 @@ export const ficheCourte = (format, p, textes, r, id) => {
     {nom: 'Introduction', fond: 'rayons', palette: 'nuit', plans: [{k: 'titre', surtitre: 'PRIE AVEC MOI', titre: maj(p.theme), sous: r.sous, voix: r.intro}]},
     {nom: 'La parole', fond: 'etoiles', palette: 'nuit', plans: [lecture(t0), {k: 'idee', grand: r.appui.grand, voix: r.appui.voix}]},
     {nom: 'La prière', fond: 'bokeh', palette: 'or', plans: [{k: 'chapitre', num: 1, titre: 'Prie avec moi', voix: 'Répète après moi, dans ton cœur.'},
-      ...r.priere.map((l) => ({k: 'priere', voix: l}))]},
-    {nom: 'Déclare', fond: 'aurore', palette: 'aube', plans: [{k: 'idee', grand: r.declaration.grand, voix: r.declaration.voix}]},
+      ...r.priere.flatMap((l, i) => [{k: 'priere', voix: l}, ...(i === MOITIE(r.priere) ? [{k: 'priere', voix: r.depot, pause: 6}] : [])])]},
+    {nom: 'Déclare', fond: 'aurore', palette: 'aube', plans: [{k: 'idee', grand: r.declaration.grand, voix: r.declaration.voix, pause: 1.5}]},
+    {nom: 'Reçois', fond: 'etoiles', palette: 'nuit', plans: [{k: 'priere', voix: r.benediction}, {...lecture(t0), pause: 2.5}]},
     fin('aube')]};
   if (format === 'personnage') return {...base, musique: 'harpe', sections: [
     {nom: 'Introduction', fond: 'rayons', palette: 'mer', plans: [{k: 'titre', surtitre: 'UN PERSONNAGE DE LA BIBLE', titre: p.personnage, sous: r.sous, voix: r.intro},

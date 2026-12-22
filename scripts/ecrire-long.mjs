@@ -7,6 +7,7 @@
 // Si aucune réponse ne passe les contrôles, le script s'arrête en erreur : rien n'est fabriqué ni publié.
 import fs from 'node:fs';
 import path from 'node:path';
+import {STYLE, stylePb} from './style-longs.mjs';
 import {FORMATS_COURTS, consigneCourte, ficheCourte, idCourt, passagesDe, verifierCourt} from './formats-courts.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
@@ -57,7 +58,9 @@ const commun = `Public : chrétiens d'Afrique francophone, tutoiement, mots simp
 Texte biblique : Louis Segond 1910 (donné ci-dessous). Ne cite JAMAIS un mot qui n'est pas dans ce texte quand tu cites.
 Les champs "voix" sont lus à voix haute : phrases courtes, naturelles, sans abréviation, références écrites en toutes lettres (« chapitre 22, verset 2 »).
 Fidèle au sens du texte, aucune promesse de miracle, d'argent ou de guérison, aucune doctrine propre à une dénomination.
-Français correct avec tous les accents. Jamais de tiret cadratin (« — »). Pas d'emoji.`;
+Français correct avec tous les accents. Jamais de tiret cadratin (« — »). Pas d'emoji.
+
+${STYLE}`;
 
 const consigneMeditation = `Tu écris une vidéo YouTube de méditation sur UN SEUL verset : ${ref}.
 Verset : « ${leVerset?.texte} »
@@ -164,6 +167,7 @@ const demander = async (modele, consigne) => {
 };
 
 let res = null;
+let reserve = null; // texte juste mais avec des phrases toutes faites : gardé si rien de mieux ne vient
 let secours = null; // texte bon sur tout, sauf un peu court : gardé si aucun autre ne passe (vidéo d'environ 2 min 20)
 const base = COURT ? consigneCourte(format, p, textes, commun) : format === 'meditation' ? consigneMeditation : consigneEtude;
 recherche: for (const modele of MODELES) {
@@ -171,7 +175,15 @@ recherche: for (const modele of MODELES) {
   for (let essai = 1; essai <= 3; essai++) {
     try {
       const j = await demander(modele, consigne);
-      if (verifier(j)) { res = j; console.error(`✔ Texte accepté (${modele}, essai ${essai})`); break recherche; }
+      const bon = verifier(j);
+      const style = stylePb(j);
+      if (bon && !style.length) { res = j; console.error(`✔ Texte accepté (${modele}, essai ${essai})`); break recherche; }
+      if (bon) { // texte juste mais plat : gardé en réserve, et on demande mieux
+        if (!reserve || style.length < reserve.n) reserve = {n: style.length, j};
+        console.error(`⚠ ${modele}, essai ${essai} : texte juste mais plat : ${style.slice(0, 5).join(' ; ')}`);
+        consigne = `${base}\n\nVoici ta réponse précédente :\n${JSON.stringify(j)}\n\nElle est juste, mais elle n'accroche pas. Corrige ces points et rends le même JSON complet : ${style.join(' ; ')}`;
+        continue;
+      }
       console.error(`⚠ ${modele}, essai ${essai} refusé : ${erreurs.slice(0, 5).join(' ; ')}`);
       const n = Number(erreurs.length === 1 && erreurs[0].match(/trop court \((\d+) mots\)/)?.[1]);
       if (n >= 290 && n > (secours?.n ?? 0)) secours = {n, j};
@@ -183,6 +195,7 @@ recherche: for (const modele of MODELES) {
     }
   }
 }
+if (!res && reserve) { res = reserve.j; console.error(`✔ Texte gardé malgré ${reserve.n} défaut(s) de style`); }
 if (!res && secours) { res = secours.j; console.error(`✔ Texte un peu court accepté faute de mieux (${secours.n} mots)`); }
 if (!res) throw new Error('Aucun texte n’a passé les contrôles : pas de vidéo longue cette fois.');
 
