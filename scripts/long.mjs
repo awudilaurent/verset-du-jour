@@ -50,7 +50,7 @@ for (const [si, s] of doc.sections.entries()) {
     }
   }
 }
-for (const p of plans) p.voix = sansTirets(p.voix);
+for (const p of plans) p.voix = sansTirets(p.voix).replace(/^(voix( off)?|voice|narrateur|narratrice)\s*:\s*/i, ''); // jamais d'étiquette lue à voix haute
 
 // ---------- Voix ----------
 const moteurs = {

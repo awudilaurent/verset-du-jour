@@ -69,7 +69,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, avec la référence ${ref}, finit par « | Méditation »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "voix : 2 ou 3 phrases qui parlent à la vie de la personne, puis « Aujourd'hui, on médite ensemble un seul verset : … »",
+ "intro": "2 ou 3 phrases qui parlent à la vie de la personne, puis « Aujourd'hui, on médite ensemble un seul verset : … »",
  "echo": {"grand": "4 à 8 mots", "voix": "2 phrases : qui parle, à qui, dans quelle situation (d'après le chapitre)"},
  "motAMot": [ 3 éléments {"t": "extrait EXACT du verset, 1 à 6 mots", "s": "explication en 3 à 8 mots", "voix": "2 phrases"} ],
  "idees": [ 3 éléments {"grand": "phrase-choc de 4 à 9 mots", "voix": "2 à 4 phrases qui appliquent le verset à la vie"} ],
@@ -89,7 +89,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par « ${ref} : », finit par « | Étude biblique en 4 questions »",
  "sous": "sous-titre de 2 à 5 mots",
- "intro": "voix : 2 ou 3 phrases qui présentent le chapitre et donnent envie",
+ "intro": "2 ou 3 phrases qui présentent le chapitre et donnent envie",
  "acteurs": [ 3 à 6 éléments {"nom": "nom tel qu'il est écrit dans le texte, 1 à 4 mots", "role": "3 à 7 mots", "voix": "1 phrase"} ],
  "actions": [ 3 à 5 éléments {"qui": "nom tel qu'il est écrit dans le texte", "quoi": "3 à 8 mots", "voix": "1 à 3 phrases"} ],
  "details": [ 3 à 5 éléments {"citation": "extrait EXACT du texte, 3 à 14 mots, recopié mot pour mot", "verset": numéro, "voix": "2 à 3 phrases : ce que ce détail révèle"} ],
@@ -149,6 +149,10 @@ const verifier = (j) => {
 };
 
 // ---------- Gemini ----------
+// L'IA recopie parfois l'étiquette du modèle (« voix : Tu traverses… », lu à voix haute le 22/12) : on l'enlève partout
+const ETIQUETTE = /^\s*[«"']?\s*(voix( off)?|voice|narrat(eur|rice)|intro(duction)?|texte|prière|question|réponse)\s*:\s*/i;
+const sansEtiquette = (o) => (typeof o === 'string' ? o.replace(ETIQUETTE, '') : Array.isArray(o) ? o.map(sansEtiquette)
+  : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, x]) => [k, sansEtiquette(x)])) : o);
 const demander = async (modele, consigne) => {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent`, {
     method: 'POST', signal: AbortSignal.timeout(180000), headers: {'x-goog-api-key': GEMINI, 'Content-Type': 'application/json'},
@@ -156,7 +160,7 @@ const demander = async (modele, consigne) => {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`Gemini ${r.status} : ${(j.error?.message ?? '').slice(0, 100)}`);
-  return JSON.parse(j.candidates?.[0]?.content?.parts?.map((x) => x.text ?? '').join('') ?? '{}');
+  return sansEtiquette(JSON.parse(j.candidates?.[0]?.content?.parts?.map((x) => x.text ?? '').join('') ?? '{}'));
 };
 
 let res = null;
