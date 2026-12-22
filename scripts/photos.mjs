@@ -122,6 +122,20 @@ const telecharger = async (url) => {
   throw new Error('téléchargement refusé (429)');
 };
 
+// Images de remplacement : seulement des paysages sûrs, vérifiés sur leurs mots-clés
+// (« peaceful nature light » ramenait un chat, un chien et une cafetière, 22/12)
+const PAYSAGES = ['sunrise hills landscape', 'desert dunes sunrise', 'sea horizon sunset', 'starry night sky mountains'];
+const PAS_CALME = /\b(cats?|kittens?|dogs?|pupp(y|ies)|pets?|animals?|birds?|horses?|cows?|insects?|coffee|tea|cups?|mugs?|food|drinks?|wom[ae]n|m[ae]n|girls?|boys?|people|persons?|couples?|portraits?|models?|cars?|vehicles?|city|buildings?|clocks?|snow|winter|christmas|fantasy|toys?|dolls?)\b/i;
+const HORLOGE = /\b(clocks?|watch(es)?|alarm)\b/i; // une horloge montre presque toujours une autre heure que celle du texte
+const imagesCalmes = async (graine) => {
+  const listes = [];
+  for (const q of PAYSAGES) { listes.push((await chercher(q, true).catch(() => [])).filter((p) => p.sujet && !PAS_CALME.test(p.sujet))); await dormir(150); }
+  const l = [];
+  for (let k = 0; k < Math.max(0, ...listes.map((x) => x.length)); k++) for (const x of listes) if (x[k]) l.push(x[k]);
+  const d = l.length ? graine % Math.min(12, l.length) : 0;
+  return [...l.slice(d), ...l.slice(0, d)];
+};
+
 // textes : un texte par partie de la vidéo ; renvoie la liste des photos (chemins pour staticFile), ou null
 export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defaut, graine = 0, paysage = false}) => {
   const dossier = path.join(dossierPublic, 'photos', cle);
@@ -134,8 +148,9 @@ export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defa
   let candidats = null, choisies = null, calmes = [];
   if (paysage) {
     candidats = [];
-    for (const q of req) { candidats.push((await chercher(q, true).catch(() => [])).slice(0, 10)); await dormir(150); }
-    calmes = await chercher(defaut, true).catch(() => []);
+    for (const q of req) { candidats.push((await chercher(q, true).catch(() => [])).filter((p) => !HORLOGE.test(p.sujet ?? '')).slice(0, 10)); await dormir(150); }
+    calmes = await imagesCalmes(graine);
+    if (!calmes.length) calmes = await chercher(defaut, true).catch(() => []);
     choisies = await regarder(textes, candidats, consigne);
     if (choisies) console.log('  👁  Photos regardées une par une'); else choisies = await trier(textes, candidats);
     console.log(choisies ? `  🎞  Photos triées : ${choisies.filter((x) => x < 0).length} refusée(s) sur ${textes.length}` : '  ⚠ tri des photos impossible : premières photos trouvées');
