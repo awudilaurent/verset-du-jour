@@ -81,7 +81,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par le nom ${p.personnage} (c'est ce que les gens cherchent), finit par « | Un personnage de la Bible »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "5 à 7 phrases courtes : l'HISTOIRE, mais ici c'est LE moment le plus fort du chapitre, raconté au présent comme si on était à côté de ${p.personnage} (seulement ce que dit le texte), coupé juste avant la suite, puis une phrase qui relie à ta vie",
+ "intro": "5 à 7 phrases courtes : l'HISTOIRE, mais ici UNIQUEMENT une scène de ${p.personnage} : LE moment le plus fort du chapitre, au présent, à la troisième personne, comme si la caméra était à côté de ${p.personnage} (seulement ce que dit le texte). Pas de scène d'aujourd'hui, pas de « tu » avant la dernière phrase. Coupe juste avant la suite, puis UNE phrase qui relie à la vie de la personne. Le RETOUR revient dans cette même scène biblique, puis se tourne vers « toi »",
  "qui": {"grand": "qui est ${p.personnage}, 3 à 8 mots", "voix": "2 phrases : sa situation au début du chapitre"},
  "moments": [ 3 éléments, dans l'ordre du récit {"t": "3 à 7 mots", "s": "3 à 8 mots", "voix": "2 ou 3 phrases qui racontent ce moment"} ],
  "citation": {"citation": "extrait EXACT du texte, 4 à 14 mots, recopié mot pour mot", "verset": numéro, "voix": "2 phrases : ce que cette parole révèle"},
@@ -145,6 +145,8 @@ export const verifierCourt = (format, p, textes, j, {err, court, norm, dansTexte
   } else if (format === 'personnage') {
     if (!norm(j.titreYoutube).includes(norm(p.personnage))) err('titre sans le nom du personnage');
     if (!norm(t0.chapitre).includes(norm(p.personnage))) err('personnage absent du chapitre');
+    const debutIntro = String(j.intro ?? '').split(/(?<=[.!?…])\s+/).slice(0, 3).join(' ');
+    if (!norm(debutIntro).includes(norm(p.personnage)) || /\b(tu|toi|ton|ta|tes)\b/i.test(debutIntro)) err(`intro : commence par une scène de ${p.personnage} dans le chapitre (nomme-le dans les trois premières phrases, sans « tu »)`);
     court(j.qui?.grand, 60, 'qui'); v(j.qui?.voix, 640, 'qui (voix)');
     if (j.moments?.length !== 3) err('moments : 3 éléments');
     for (const x of j.moments ?? []) { court(x.t, 50, 'moment'); court(x.s, 60, 'moment (sous)'); v(x.voix, 720, 'moment (voix)'); }

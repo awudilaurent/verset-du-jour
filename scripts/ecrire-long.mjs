@@ -93,7 +93,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par « ${ref} : », finit par « | Étude biblique en 4 questions »",
  "sous": "sous-titre de 2 à 5 mots",
- "intro": "5 à 7 phrases courtes : l'HISTOIRE, mais ici c'est une scène du chapitre racontée comme si on y était (seulement ce que dit le texte), puis une phrase qui donne envie de l'étudier",
+ "intro": "5 à 7 phrases courtes : l'HISTOIRE, mais ici c'est une scène du chapitre racontée comme si on y était à la troisième personne, sans « tu » (seulement ce que dit le texte), puis une phrase qui donne envie de l'étudier",
  "acteurs": [ 3 à 6 éléments {"nom": "nom tel qu'il est écrit dans le texte, 1 à 4 mots", "role": "3 à 7 mots", "voix": "1 phrase"} ],
  "actions": [ 3 à 5 éléments {"qui": "nom tel qu'il est écrit dans le texte", "quoi": "3 à 8 mots", "voix": "1 à 3 phrases"} ],
  "details": [ 3 à 5 éléments {"citation": "extrait EXACT du texte, 3 à 14 mots, recopié mot pour mot", "verset": numéro, "voix": "2 à 3 phrases : ce que ce détail révèle"} ],
