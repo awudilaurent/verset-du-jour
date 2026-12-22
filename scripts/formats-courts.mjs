@@ -44,7 +44,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, avec la référence ${refDe(p)}, finit par « | Un verset pour ta semaine »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "voix : 2 phrases qui parlent de la semaine qui commence, puis « Voici ton verset pour cette semaine. »",
+ "intro": "2 phrases qui parlent de la semaine qui commence, puis « Voici ton verset pour cette semaine. »",
  "sens": {"grand": "4 à 9 mots", "voix": "2 ou 3 phrases : ce que dit ce verset, d'après le chapitre"},
  "vivre": [ 3 éléments {"t": "action concrète de 2 à 6 mots, à l'impératif", "voix": "1 ou 2 phrases : comment le vivre cette semaine"} ],
  "defi": {"grand": "le défi de la semaine, 4 à 10 mots", "voix": "2 phrases"},
@@ -62,7 +62,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre qui parle directement à la personne, 90 caractères au plus, commence par « Prière pour » ou « Prière contre » + le besoin (c'est ce que les gens cherchent), finit par « | Prie avec moi »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "voix : 2 ou 3 phrases qui décrivent ce que vit la personne, puis invite à s'installer, fermer les yeux et prier ensemble",
+ "intro": "2 ou 3 phrases qui décrivent ce que vit la personne, puis invite à s'installer, fermer les yeux et prier ensemble",
  "appui": {"grand": "4 à 9 mots", "voix": "2 phrases : ce que ce verset dit à celui qui vit ${p.theme}"},
  "priere": [ 9 à 13 phrases courtes de prière à la première personne, à répéter ; la dernière finit par « Au nom de Jésus. Amen. » ],
  "declaration": {"grand": "phrase de foi de 4 à 10 mots, à la première personne", "voix": "« Maintenant, déclare avec moi : » + la phrase + 1 phrase d'encouragement"},
@@ -79,7 +79,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par le nom ${p.personnage} (c'est ce que les gens cherchent), finit par « | Un personnage de la Bible »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "voix : 2 ou 3 phrases qui donnent envie de connaître son histoire",
+ "intro": "2 ou 3 phrases qui donnent envie de connaître son histoire",
  "qui": {"grand": "qui est ${p.personnage}, 3 à 8 mots", "voix": "2 phrases : sa situation au début du chapitre"},
  "moments": [ 3 éléments, dans l'ordre du récit {"t": "3 à 7 mots", "s": "3 à 8 mots", "voix": "2 ou 3 phrases qui racontent ce moment"} ],
  "citation": {"citation": "extrait EXACT du texte, 4 à 14 mots, recopié mot pour mot", "verset": numéro, "voix": "2 phrases : ce que cette parole révèle"},
@@ -96,7 +96,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par « Promesses de Dieu » + le thème, finit par « | 3 promesses de Dieu »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "voix : 2 phrases qui parlent à quelqu'un qui a besoin de ${p.theme}, puis « Voici trois promesses de Dieu pour toi. »",
+ "intro": "2 phrases qui parlent à quelqu'un qui a besoin de ${p.theme}, puis « Voici trois promesses de Dieu pour toi. »",
  "promesses": [ 3 éléments, un par verset, dans l'ordre {"grand": "la promesse en 4 à 9 mots", "voix": "2 phrases : ce que cette promesse veut dire pour toi"} ],
  "conclusion": {"grand": "5 à 10 mots", "voix": "2 phrases"},
  ${priere},
@@ -112,7 +112,7 @@ Réponds seulement par un objet JSON :
 {
  "titreYoutube": "titre accrocheur, 90 caractères au plus, commence par « Psaume ${p.chapitre} » (c'est ce que les gens cherchent), finit par « | Psaume lu et médité »",
  "sous": "sous-titre de 3 à 7 mots",
- "intro": "voix : 2 phrases qui invitent à s'arrêter un moment, puis « Écoute le Psaume ${p.chapitre}. »",
+ "intro": "2 phrases qui invitent à s'arrêter un moment, puis « Écoute le Psaume ${p.chapitre}. »",
  "idees": [ 3 éléments {"grand": "4 à 9 mots", "voix": "2 phrases qui appliquent le psaume à la vie"} ],
  ${priere},
  ${question}
