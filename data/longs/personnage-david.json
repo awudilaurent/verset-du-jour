@@ -1,0 +1,116 @@
+{
+  "id": "personnage-david",
+  "format": "personnage",
+  "titreYoutube": "David et le géant Goliath : la victoire par la foi | Un personnage de la Bible",
+  "musique": "harpe",
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "UN PERSONNAGE DE LA BIBLE",
+          "titre": "David",
+          "sous": "Le courage d'un berger face au défi",
+          "voix": "Bienvenue dans cette étude biblique. Nous allons explorer ensemble le chapitre dix-sept du premier livre de Samuel pour découvrir comment David, un simple berger, a affronté un guerrier redoutable. C'est une histoire qui nous rappelle que, peu importe la taille de l'épreuve, Dieu est avec nous."
+        },
+        {
+          "k": "idee",
+          "grand": "Le plus jeune fils d'Isaï",
+          "voix": "David était un jeune homme de Bethléhem qui gardait les brebis de son père. Il était le plus jeune des huit fils d'Isaï et s'occupait des troupeaux pendant que ses frères aînés étaient partis à la guerre avec le roi Saül. Il vivait une vie simple et ordinaire, loin des champs de bataille, jusqu'au jour où son père lui demanda de porter des provisions à ses frères au camp."
+        }
+      ]
+    },
+    {
+      "nom": "Son histoire",
+      "fond": "vagues",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 1,
+          "titre": "Son histoire",
+          "voix": "Son histoire est racontée dans 1 Samuel, chapitre 17."
+        },
+        {
+          "k": "liste",
+          "titre": "Son histoire",
+          "numeros": true,
+          "items": [
+            {
+              "t": "Le défi lancé par Goliath",
+              "s": "La peur saisit tout Israël",
+              "voix": "Pendant quarante jours, le Philistin Goliath s'avançait matin et soir pour jeter un défi à l'armée d'Israël. Saül et ses hommes étaient saisis d'une grande crainte face à cet homme à la taille impressionnante, armé d'une lance et d'une cuirasse lourde. Sa présence paralysait tout le camp, car aucun soldat n'osait affronter ce colosse qui insultait l'armée du Dieu vivant."
+            },
+            {
+              "t": "David se porte volontaire",
+              "s": "Une confiance totale en Dieu",
+              "voix": "En arrivant au camp pour apporter des provisions, David entend les insultes du Philistin et s'indigne profondément. Il déclare au roi Saül que l'Éternel, qui l'a délivré de la griffe du lion et de la patte de l'ours, le délivrera également de la main de ce géant. Malgré les moqueries de son frère Éliab, David reste déterminé et convaincu de la protection divine."
+            },
+            {
+              "t": "La victoire sur le géant",
+              "s": "Une victoire sans aucune épée",
+              "voix": "David refuse l'armure du roi, choisit cinq pierres polies et utilise sa fronde pour affronter son adversaire avec une grande rapidité. Il frappe le Philistin au front, le terrasse, et prouve à toute la multitude que la victoire appartient à l'Éternel des armées. Ce geste simple et précis, guidé par sa foi, suffit à mettre en fuite toute l'armée des Philistins."
+            }
+          ]
+        },
+        {
+          "k": "citation",
+          "texte": "Je marche contre toi au nom de l’Éternel des armées",
+          "ref": "1 Samuel 17:45",
+          "voix": "Cette parole, extraite du chapitre dix-sept et du verset quarante-cinq, montre que la force de David ne venait pas de lui-même. Il plaçait toute sa confiance dans le Dieu d'Israël, refusant de s'appuyer sur les armes humaines pour combattre l'opprobre. C'est une déclaration puissante qui affirme que la victoire appartient à Dieu seul, peu importe la puissance de l'adversaire."
+        }
+      ]
+    },
+    {
+      "nom": "Les leçons",
+      "fond": "aurore",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 2,
+          "titre": "Les leçons",
+          "voix": "Ce que David nous apprend."
+        },
+        {
+          "k": "liste",
+          "titre": "Ce que David nous apprend",
+          "numeros": true,
+          "items": [
+            {
+              "t": "La foi surmonte la peur",
+              "voix": "Première leçon, la peur est une émotion naturelle face aux grands obstacles, mais la foi en Dieu permet de se lever avec courage pour défendre la vérité et l'honneur du Seigneur."
+            },
+            {
+              "t": "Utiliser ses propres dons",
+              "voix": "Deuxième leçon, David a rejeté l'armure de Saül pour utiliser ce qu'il maîtrisait, ce qui nous rappelle que Dieu nous équipe avec nos propres capacités et notre propre caractère pour accomplir sa volonté sur la terre."
+            },
+            {
+              "t": "La victoire appartient au Seigneur",
+              "voix": "Troisième leçon, la victoire ne dépend ni de l'épée ni de la lance, mais de la puissance de celui qui nous accompagne dans chaque épreuve de notre existence, même quand tout semble perdu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "question",
+          "texte": "Quelle situation difficile remets-tu entre les mains de Dieu aujourd'hui ?",
+          "voix": "Quelle situation difficile remets-tu entre les mains de Dieu aujourd'hui ? Partage ton témoignage en commentaire pour encourager tes frères et sœurs qui traversent des épreuves similaires. Écris Amen si cette parole te parle."
+        },
+        {
+          "k": "fin",
+          "voix": "Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt."
+        }
+      ]
+    }
+  ]
+}
