@@ -106,6 +106,8 @@ jobs:
         run: |
           H=$((10#$(date -u +%H)))
           if [ $H -ge 20 ]; then echo "Trop tard pour aujourd'hui."; exit 0; fi
+          # avant 8 h, le quota du jour de la meilleure IA est épuisé : le texte serait écrit par le modèle le plus faible
+          if [ $H -lt 8 ]; then echo "Trop tôt : vidéo paysage après 8 h."; exit 0; fi
           if grep -q "^$(date -u +%F) " historique-longs.txt 2>/dev/null; then echo "Vidéo paysage du jour déjà faite."; exit 0; fi
           gh workflow run long.yml --repo "$GITHUB_REPOSITORY" --ref main
 

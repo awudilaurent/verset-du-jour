@@ -11,9 +11,9 @@ name: Vidéo longue
 # programmées : on tente tôt le matin, avec deux renforts ; une vidéo déjà faite n'est pas refaite.
 on:
   schedule:
-    - cron: '17 2 * * *'   # chaque jour (le format dépend du jour), avec deux renforts
-    - cron: '17 7 * * *'
-    - cron: '17 11 * * *'
+    - cron: '17 8 * * *'   # chaque jour (le format dépend du jour), avec deux renforts ; pas avant 8 h : quota de la meilleure IA
+    - cron: '17 10 * * *'
+    - cron: '17 12 * * *'
   workflow_dispatch:
     inputs:
       format:
