@@ -165,7 +165,7 @@ export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defa
   for (let i = 0; i < textes.length; i++) {
     try {
       let photos = candidats ? candidats[i] : await chercher(req[i], paysage);
-      const n = choisies?.[i];
+      const n = /^id:/.test(req[i]) && photos.length ? 0 : choisies?.[i]; // choisie à la main : jamais refusée
       if (n >= 0 && photos[n]) photos = [photos[n], ...calmes]; else if (n < 0) photos = calmes;
       if (!photos.length) photos = candidats ? calmes : await chercher(defaut, paysage);
       const libres = photos.filter((p) => !prises.has(p.id));
