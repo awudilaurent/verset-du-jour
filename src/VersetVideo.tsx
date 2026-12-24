@@ -13,6 +13,7 @@ import {Fond} from './Fond';
 import {SceneIllustree} from './Scene';
 import {FondPhotos} from './FondPhotos';
 import {etapesVerset} from './DessinsVerset';
+import {Encouragement} from './Encouragement';
 import {Narration, STYLES_NARRATION, StyleNarration} from './Narrations';
 import type {Etape} from './FilNarratif';
 import type {Piste} from './timing';
@@ -33,6 +34,7 @@ export type VersetProps = {
   animation?: string; // apparition des mots (voir ANIMATIONS)
   narration?: string; // style d'illustration du conseil (fil, carte, frise, tableau), sinon tiré au sort chaque jour
   // Éditions de midi et du soir (exhortation, déclaration, promesse, bénédiction, prière, méditation)
+  encouragement?: string[] | null; // midi : phrases du message, affichées une à une au rythme de la voix (à la place du schéma)
   etiquette?: string; // titre de la partie « message » (sinon « POUR AUJOURD'HUI »)
   ctaMot?: string; // mot à écrire en commentaire (sinon « Amen »)
   ctaSous?: string; // phrase sous l'appel (sinon « et partage à quelqu'un qui en a besoin »)
@@ -220,7 +222,8 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
   }, [handle]);
 
   const p = getPalette(props.palette);
-  const t = calculer(props.texte, props.voix);
+  const enc = props.encouragement?.length ? props.encouragement : null;
+  const t = calculer(props.texte, props.voix, enc ? 33 : undefined); // midi : on enchaîne plus vite après le verset
   const voix = props.voix;
   const volumeMusique = voix ? 0.09 : 0.35; // fond plus discret (demande du 13/12)
   const graine = props.reference;
@@ -244,9 +247,10 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
         {voix ? <Sequence from={t.debutMots}><Audio src={staticFile(voix.verset.src)} /></Sequence> : null}
       </Sequence>
       <Sequence from={t.debutApplication} durationInFrames={t.dureeApplication}>
-        <Application texte={props.application} p={p} duree={t.dureeApplication} piste={voix?.application} etiquette={props.etiquette}
+        {enc ? <Encouragement phrases={enc} p={p} duree={t.dureeApplication} piste={voix?.application} etiquette={props.etiquette} reference={props.reference} />
+        : <Application texte={props.application} p={p} duree={t.dureeApplication} piste={voix?.application} etiquette={props.etiquette}
           etapes={etapesVerset(props.question, props.texte, props.application, props.mot)}
-          style={(props.narration as StyleNarration | undefined) ?? STYLES_NARRATION[Math.floor(random(`${graine}-${props.fond}-${props.animation}-style`) * STYLES_NARRATION.length) % STYLES_NARRATION.length]} />
+          style={(props.narration as StyleNarration | undefined) ?? STYLES_NARRATION[Math.floor(random(`${graine}-${props.fond}-${props.animation}-style`) * STYLES_NARRATION.length) % STYLES_NARRATION.length]} />}
         {voix ? <Sequence from={MARGE_VOIX}><Audio src={staticFile(voix.application.src)} /></Sequence> : null}
       </Sequence>
       <Sequence from={t.debutCta} durationInFrames={t.dureeCta}>

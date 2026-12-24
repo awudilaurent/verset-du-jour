@@ -18,7 +18,7 @@ export const decoupe = (texte: string) => texte.split(/(?<!«)\s+(?![;:!?»])/).
 
 const img = (s: number) => Math.ceil(s * FPS);
 
-export const calculer = (texte: string, voix?: Voix | null) => {
+export const calculer = (texte: string, voix?: Voix | null, pauseVerset = PAUSE_VERSET_VOIX) => {
   const mots = decoupe(texte);
 
   if (!voix) {
@@ -62,7 +62,7 @@ export const calculer = (texte: string, voix?: Voix | null) => {
   }
   const finRevelation = debutMots + dureeMots;
 
-  const debutApplication = debutVerset + finRevelation + PAUSE_VERSET_VOIX;
+  const debutApplication = debutVerset + finRevelation + pauseVerset;
   const dureeApplication = Math.max(APPLICATION, MARGE_VOIX + img(voix.application.duree) + 24);
   const debutCta = debutApplication + dureeApplication;
   const dureeCta = Math.max(CTA, MARGE_VOIX + img(voix.cta.duree) + 24);

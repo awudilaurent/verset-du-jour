@@ -97,6 +97,15 @@ else if (EDITION !== 'matin') {
   console.log(`🕊  Édition ${EDITION} : ${TYPES[type].titre} — ${versets[indices[0]].reference}`);
 }
 else indices = [(jourDeLAnnee() - 1) % versets.length];
+// Message de midi : un vrai encouragement qui part de l'image du verset (data/encouragements-midi.json), dit d'une traite.
+// Pour revenir à l'ancien (deux phrases et un schéma) : "encouragementMidi": false dans config.json, ou --ancien-message pour un essai.
+if (EDITION === 'midi' && config.encouragementMidi !== false && !args.includes('--ancien-message')) {
+  const messages = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'encouragements-midi.json'), 'utf8'));
+  versets.forEach((v, k) => {
+    const phrases = messages[v.reference];
+    if (phrases?.length) versets[k] = {...v, encouragement: phrases, application: phrases.join(' ').replaceAll('*', '')};
+  });
+}
 // Accroche du tout début : une vidéo sur deux ouvre avec un geste à faire (champ « accroche » de chaque verset, jamais deux fois
 // les mêmes mots), l'autre garde la question. On pourra comparer les deux. --accroche geste|question pour forcer (essai).
 const N_JOUR = Math.floor(Date.now() / 86400000);
@@ -106,7 +115,7 @@ const forceAccroche = args.includes('--accroche') ? args[args.indexOf('--accroch
 const ouvrir = (v) => (v?.accroche && (forceAccroche ? forceAccroche === 'geste' : tourGeste)
   ? {...v, questionTitre: v.question, question: v.accroche, geste: true} : v);
 // textes propres au type (midi, soir) ajoutés au verset
-const enrichir0 = (v) => (v.type && TYPES[v.type] ? {...v, intro: v.geste ? intro4(INTROS_SIMPLES) : intro4(GESTES_TYPE[v.type] ?? [TYPES[v.type].intro]), cta: TYPES[v.type].cta}
+const enrichir0 = (v) => (v.encouragement ? {...v, intro: '', cta: TYPES[v.type]?.cta} : v.type && TYPES[v.type] ? {...v, intro: v.geste ? intro4(INTROS_SIMPLES) : intro4(GESTES_TYPE[v.type] ?? [TYPES[v.type].intro]), cta: TYPES[v.type].cta}
   : v.geste && !v.intro ? {...v, intro: intro4(INTROS_SIMPLES)}
   : EDITION === 'matin' && !v.intro ? {...v, intro: GESTES_MATIN[Math.floor(Date.now() / 86400000) % GESTES_MATIN.length]} : v);
 // Fin personnalisée selon le verset (--appel, ou "appelPersonnalise": true dans config.json) : voir scripts/appel.mjs
