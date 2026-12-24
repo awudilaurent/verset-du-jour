@@ -1,0 +1,177 @@
+{
+  "id": "josue-1-9",
+  "format": "meditation",
+  "titreYoutube": "Ne t'effraie point : Dieu est avec toi - Josué 1:9 | Méditation",
+  "accroche": true,
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "MÉDITATION",
+          "titre": "Josué 1:9",
+          "sous": "Avancer sans peur avec Dieu",
+          "voix": "Le soir tombe doucement sur la cour. Tu es assis seul sur un petit tabouret en plastique. Tu te répètes tout bas : comment faire demain ? Ta poitrine se serre devant les responsabilités. Une parole ancienne vient éclairer tes pensées. Aujourd'hui, on médite ensemble un seul verset : Josué chapitre 1, verset 9."
+        }
+      ]
+    },
+    {
+      "nom": "Le verset",
+      "fond": "etoiles",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 1,
+          "titre": "Le verset",
+          "voix": "Prends un moment, respire, et écoute."
+        },
+        {
+          "k": "lecture",
+          "livre": 6,
+          "chapitre": 1,
+          "nomLivre": "Josué",
+          "de": 9,
+          "a": 9
+        },
+        {
+          "k": "idee",
+          "grand": "Moïse est mort, Josué doit se lever",
+          "voix": "Le grand conducteur du peuple n'est plus là. Dieu demande à Josué de franchir le Jourdain et de diriger Israël."
+        },
+        {
+          "k": "liste",
+          "titre": "Mot à mot",
+          "items": [
+            {
+              "t": "« Fortifie-toi et prends courage »",
+              "s": "Un ordre divin pour avancer ensemble",
+              "voix": "Dieu ne te demande pas si tu te sens prêt. Il te donne le commandement et la force d'agir."
+            },
+            {
+              "t": "« Ne t’effraie point »",
+              "s": "Refuse la crainte devant l'inconnu",
+              "voix": "La peur cherche à te bloquer sur place. Le Seigneur te dit de regarder à sa présence plutôt qu'au danger."
+            },
+            {
+              "t": "« dans tout ce que tu entreprendras »",
+              "s": "Sa présence accompagne chaque démarche",
+              "voix": "Dieu ne reste pas loin pendant que tu travailles. Il marche à tes côtés dans tes projets."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "La méditation",
+      "fond": "aurore",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 2,
+          "titre": "La méditation",
+          "voix": "Maintenant, méditons."
+        },
+        {
+          "k": "idee",
+          "grand": "La peur ne choisit pas ton avenir",
+          "voix": "Quand la charge paraît trop lourde, rappelle-toi qui marche avec toi. Tu n'as pas à porter le lendemain tout seul. Dieu a déjà préparé le chemin devant tes pas."
+        },
+        {
+          "k": "idee",
+          "grand": "L'obéissance commence par un premier pas",
+          "voix": "Josué devait traverser le fleuve avant de voir la terre promise. Fais aujourd'hui ce qui est à ta portée. Le Seigneur s'occupe du reste."
+        },
+        {
+          "k": "idee",
+          "grand": "Tu n'es jamais abandonné dans l'épreuve",
+          "voix": "Même quand ceux qui t'aimaient ne sont plus là pour te guider, Dieu reste fidèle. Sa présence constante est ta sécurité. Tu peux marcher la tête haute."
+        },
+        {
+          "k": "liste",
+          "titre": "Conseils pour ton parcours",
+          "items": [
+            {
+              "t": "Lève-toi avec assurance",
+              "voix": "Ne reste pas assis dans l'inquiétude. Prends ta journée en main sous le regard du Seigneur."
+            },
+            {
+              "t": "Garde la parole en mémoire",
+              "voix": "Répète la promesse de Dieu quand le doute arrive. Elle donne de la force à ton cœur."
+            },
+            {
+              "t": "Avance sans regarder en arrière",
+              "voix": "Fixe tes yeux sur la mission que Dieu te donne. Il te donne ce qu'il faut pour réussir."
+            }
+          ]
+        },
+        {
+          "k": "idee",
+          "grand": "Dieu marche avec toi chaque jour",
+          "voix": "Tu peux fermer les yeux sans craindre le lever du jour. Celui qui te garde te donne son courage."
+        }
+      ]
+    },
+    {
+      "nom": "La prière",
+      "fond": "bokeh",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 3,
+          "titre": "Prions ensemble",
+          "voix": "Prions ensemble."
+        },
+        {
+          "k": "priere",
+          "voix": "Seigneur mon Dieu, je te confie mes craintes et mon hésitation."
+        },
+        {
+          "k": "priere",
+          "voix": "Tu vois la tâche qui m'attend et la fatigue de mon corps."
+        },
+        {
+          "k": "priere",
+          "voix": "Donne-moi le courage de me lever sans trembler."
+        },
+        {
+          "k": "priere",
+          "voix": "Rappelle-moi que tu es à mes côtés dans chaque décision."
+        },
+        {
+          "k": "priere",
+          "voix": "Je choisis de te faire confiance pour la journée qui vient."
+        },
+        {
+          "k": "priere",
+          "voix": "Au nom de Jésus. Amen."
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "retour",
+          "voix": "La nuit est toujours là dans la cour, mais ton cœur est calme. Tu te relèves du tabouret en plastique. Demain viendra, et tu ne seras pas seul pour l'affronter."
+        },
+        {
+          "k": "question",
+          "texte": "Dans quelle situation as-tu besoin du courage de Dieu ?",
+          "voix": "Dans quelle situation as-tu besoin du courage de Dieu ? Partage ta réponse dans les commentaires pour qu'on prie ensemble. Écris Amen si cette parole te parle."
+        },
+        {
+          "k": "fin",
+          "voix": "Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt."
+        }
+      ]
+    }
+  ]
+}
