@@ -37,7 +37,7 @@ on:
       edition:
         description: "Édition (auto = selon l'heure)"
         type: choice
-        options: [auto, matin, midi, carte, serie, soir]
+        options: [auto, matin, midi, carte, serie, soir, moment]
         default: auto
 
 run-name: ${{ inputs.bonus && 'Autre verset (bonus)' || format('Verset du jour ({0})', inputs.edition || 'auto') }}
@@ -95,6 +95,26 @@ jobs:
           else
             echo "Édition à fabriquer : $ED ($CLE)"
           fi
+
+      # Moment clé (Noël, fin d'année, Pâques… : data/moments.json) : un Short en plus (en ligne à 10 h) et la vidéo paysage du thème (18 h).
+      # Le premier passage de la journée les lance ; les suivants ne font rien si c'est déjà fait.
+      - name: Moment clé du jour (s'il y en a un)
+        if: ${{ !inputs.bonus && !inputs.forcer && inputs.edition != 'moment' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          JOUR=$(date -u +%F); H=$((10#$(date -u +%H)))
+          curl -sf -o /tmp/moments.json "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/data/moments.json" || exit 0
+          M=$(node -p "const m=require('/tmp/moments.json').find(m => m.date === '$JOUR'); m ? (m.court ? 'court' : '-') + ' ' + (m.long || '-') : ''")
+          [ -n "$M" ] || { echo "Pas de moment clé aujourd'hui."; exit 0; }
+          set -- $M
+          if [ $H -ge 5 ] && [ $H -lt 20 ]; then
+            [ "$1" = "court" ] && ! grep -q "^$JOUR-moment " historique.txt && gh workflow run quotidien.yml --repo "$GITHUB_REPOSITORY" --ref main -f edition=moment
+            curl -sf -o /tmp/hl.txt "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/historique-longs.txt" || exit 0
+            [ "$2" != "-" ] && ! grep -q " $2 " /tmp/hl.txt && gh workflow run long.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi
+          exit 0
 
       # GitHub oublie ou retarde souvent les tâches programmées de long.yml (le 21/12, un seul essai, à 20 h 14).
       # Chaque passage de cette tâche-ci (réveillée à l'heure) relance donc la vidéo paysage du jour tant qu'elle n'est pas faite.
@@ -227,6 +247,7 @@ jobs:
           else
             case "$EDITION" in
               midi) T="☀️ Le message de midi est prêt"; H="12 h" ;;
+              moment) T="🎉 La vidéo du moment est prête"; H="10 h" ;;
               carte) T="🕊 La carte du jour est prête"; H="15 h" ;;
               serie) T="📖 La série est prête"; H="$([ "$(date -u +%u)" = "3" ] && echo 15 || echo 9) h" ;;
               soir) T="🌙 Le message du soir est prêt"; H="20 h" ;;

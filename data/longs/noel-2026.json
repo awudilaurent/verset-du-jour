@@ -1,0 +1,235 @@
+{
+ "id": "noel-2026",
+ "format": "moment",
+ "titreYoutube": "La nuit de Noël racontée : la naissance de Jésus | Luc 2",
+ "accroche": true,
+ "musique": "harpe",
+ "hashtags": "#noël #naissancedejésus #histoirebiblique #bible #jésus #versetdujour",
+ "motsCles": [
+  "histoire de noël",
+  "naissance de jésus",
+  "la nuit de noël",
+  "noël dans la bible",
+  "verset de noël",
+  "message de noël chrétien",
+  "luc 2"
+ ],
+ "photos": "le récit de la nuit de Noël dans la Bible : nuit étoilée, collines, village ancien de pierre, moutons, feu de camp, paille, lanterne, bougie, lumière dans la nuit ; jamais de père Noël, de cadeaux, de sapin ni de ville moderne",
+ "sections": [
+  {
+   "nom": "Introduction",
+   "fond": "etoiles",
+   "palette": "nuit",
+   "plans": [
+    {
+     "k": "titre",
+     "surtitre": "C'EST NOËL",
+     "titre": "La nuit de Noël",
+     "sous": "Le récit de la naissance de Jésus",
+     "voix": "Il fait nuit sur les collines, près de Bethléhem. Des bergers veillent sur leurs troupeaux. Autour d'eux, tout le monde dort. Personne ne sait encore que cette nuit va changer le monde. Voici le récit de Noël, dans l'Évangile de Luc, chapitre 2."
+    }
+   ]
+  },
+  {
+   "nom": "Le voyage",
+   "fond": "vagues",
+   "palette": "aube",
+   "plans": [
+    {
+     "k": "chapitre",
+     "num": 1,
+     "titre": "Le voyage",
+     "voix": "Tout commence par un voyage."
+    },
+    {
+     "k": "retour",
+     "voix": "L'empereur Auguste veut compter la population. Chacun doit se faire inscrire dans sa ville. Alors Joseph quitte Nazareth, et prend la route de Bethléhem. Marie est avec lui, et elle attend un enfant."
+    },
+    {
+     "k": "lecture",
+     "livre": 42,
+     "chapitre": 2,
+     "nomLivre": "Luc",
+     "de": 6,
+     "a": 7
+    },
+    {
+     "k": "idee",
+     "grand": "Pas de place pour lui",
+     "voix": "Le Sauveur arrive, et son premier lit est une mangeoire. Dieu aurait pu choisir un palais. Il a choisi l'endroit le plus simple, pour que personne n'ait peur de s'approcher."
+    }
+   ]
+  },
+  {
+   "nom": "Les bergers",
+   "fond": "etoiles",
+   "palette": "nuit",
+   "plans": [
+    {
+     "k": "chapitre",
+     "num": 2,
+     "titre": "Les bergers",
+     "voix": "Pendant ce temps, dans les champs."
+    },
+    {
+     "k": "lecture",
+     "livre": 42,
+     "chapitre": 2,
+     "nomLivre": "Luc",
+     "de": 8,
+     "a": 9
+    },
+    {
+     "k": "retour",
+     "voix": "Mets-toi à leur place. Une nuit comme les autres, le froid, la fatigue. Et soudain, la lumière."
+    },
+    {
+     "k": "lecture",
+     "livre": 42,
+     "chapitre": 2,
+     "nomLivre": "Luc",
+     "de": 10,
+     "a": 12
+    },
+    {
+     "k": "idee",
+     "grand": "Une joie pour tout le peuple",
+     "voix": "Regarde à qui Dieu l'annonce en premier. Pas à l'empereur, ni aux puissants. À des bergers, en plein travail, au milieu de la nuit."
+    },
+    {
+     "k": "lecture",
+     "livre": 42,
+     "chapitre": 2,
+     "nomLivre": "Luc",
+     "de": 13,
+     "a": 14
+    }
+   ]
+  },
+  {
+   "nom": "La rencontre",
+   "fond": "rayons",
+   "palette": "or",
+   "plans": [
+    {
+     "k": "chapitre",
+     "num": 3,
+     "titre": "La rencontre",
+     "voix": "Les bergers auraient pu rester là. Ils se lèvent."
+    },
+    {
+     "k": "lecture",
+     "livre": 42,
+     "chapitre": 2,
+     "nomLivre": "Luc",
+     "de": 15,
+     "a": 16
+    },
+    {
+     "k": "retour",
+     "voix": "Ils cherchaient un Sauveur, et ils trouvent un nouveau-né. Rien d'impressionnant. Et pourtant, tout est vrai, comme l'ange l'avait dit."
+    },
+    {
+     "k": "lecture",
+     "livre": 42,
+     "chapitre": 2,
+     "nomLivre": "Luc",
+     "de": 19,
+     "a": 20
+    },
+    {
+     "k": "idee",
+     "grand": "Ils retournent au même travail, avec une autre joie",
+     "voix": "Le lendemain, les brebis sont toujours là. Leur vie n'a pas changé de décor. Mais eux, ils savent maintenant que Dieu est venu jusqu'à eux."
+    }
+   ]
+  },
+  {
+   "nom": "Et pour toi ?",
+   "fond": "aurore",
+   "palette": "aube",
+   "plans": [
+    {
+     "k": "chapitre",
+     "num": 4,
+     "titre": "Et pour toi ?",
+     "voix": "Et toi, comment vis-tu ce Noël ?"
+    },
+    {
+     "k": "liste",
+     "titre": "Ce que Noël te dit",
+     "items": [
+      {
+       "t": "Tu n'es pas oublié",
+       "s": "L'ange est venu vers des bergers",
+       "voix": "Si tu passes Noël seul, ou loin des tiens, souviens-toi des bergers. Dieu les a trouvés dans leur nuit."
+      },
+      {
+       "t": "Tu n'as pas besoin d'être prêt",
+       "s": "Jésus est né dans une mangeoire",
+       "voix": "Ta maison n'est pas parfaite, ton cœur non plus. Jésus n'a pas attendu une belle chambre pour venir."
+      },
+      {
+       "t": "Tu peux le dire à quelqu'un",
+       "s": "Les bergers ont raconté",
+       "voix": "Les bergers n'ont pas gardé la nouvelle pour eux. Un appel, une visite, un repas partagé peuvent la porter aujourd'hui."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nom": "La prière",
+   "fond": "bokeh",
+   "palette": "or",
+   "plans": [
+    {
+     "k": "chapitre",
+     "num": 5,
+     "titre": "Prions ensemble",
+     "voix": "Prions ensemble."
+    },
+    {
+     "k": "priere",
+     "voix": "Seigneur Jésus, merci d'être venu jusqu'à nous."
+    },
+    {
+     "k": "priere",
+     "voix": "Viens dans ma maison, même si tout n'est pas en ordre."
+    },
+    {
+     "k": "priere",
+     "voix": "Console ceux qui pleurent quelqu'un à Noël."
+    },
+    {
+     "k": "priere",
+     "voix": "Reste près de ceux qui sont seuls ce soir."
+    },
+    {
+     "k": "priere",
+     "voix": "Et fais de moi un porteur de ta paix. Amen."
+    }
+   ]
+  },
+  {
+   "nom": "Joyeux Noël",
+   "fond": "particules",
+   "palette": "nuit",
+   "plans": [
+    {
+     "k": "retour",
+     "voix": "La nuit est revenue sur les collines. Mais ce n'est plus la même nuit. Un enfant est né, et la lumière est là."
+    },
+    {
+     "k": "question",
+     "texte": "À qui vas-tu souhaiter Noël cette année ?",
+     "voix": "À qui vas-tu souhaiter Noël cette année ? Écris son prénom en commentaire, et envoie-lui cette vidéo."
+    },
+    {
+     "k": "fin",
+     "voix": "Joyeux Noël, à toi et à toute ta maison. Abonne-toi pour recevoir chaque jour une parole de vie."
+    }
+   ]
+  }
+ ]
+}

@@ -137,11 +137,11 @@ const imagesCalmes = async (graine) => {
 };
 
 // textes : un texte par partie de la vidéo ; renvoie la liste des photos (chemins pour staticFile), ou null
-export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defaut, graine = 0, paysage = false}) => {
+export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defaut, graine = 0, paysage = false, requetes = null}) => { // requetes : recherches déjà choisies (moments clés)
   const dossier = path.join(dossierPublic, 'photos', cle);
   fs.rmSync(dossier, {recursive: true, force: true});
   fs.mkdirSync(dossier, {recursive: true});
-  const req = await recherches(textes, consigne, defaut);
+  const req = requetes?.length === textes.length ? requetes : await recherches(textes, consigne, defaut);
   const prises = new Set();
   const res = [];
   // paysage : toutes les recherches d'abord, puis un tri d'un seul coup ; les photos refusées sont remplacées par une image calme

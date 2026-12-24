@@ -73,6 +73,6 @@ export const motsClesLong = (doc) => {
   const psaume = debut.match(/Psaume \d+/)?.[0];
   const refs = debut.match(/(?:[123] )?\p{Lu}[\p{L}]+ \d+(?::\d+(?:-\d+)?)?/gu) ?? [];
   const surtitre = doc.format === 'personnage' || doc.format === 'priere' ? doc.id.replace(/^[a-z]+-/, '').replace(/-/g, ' ') : null;
-  return motsCles([...refs, psaume && `${psaume} expliqué`, doc.format === 'personnage' && `histoire de ${surtitre} bible`, doc.format === 'priere' && `prière pour ${surtitre}`,
+  return motsCles([...(doc.motsCles ?? []), ...refs, psaume && `${psaume} expliqué`, doc.format === 'personnage' && `histoire de ${surtitre} bible`, doc.format === 'priere' && `prière pour ${surtitre}`,
     ...(LONGS[doc.format] ?? []), 'bible', 'bible louis segond', 'verset du jour', 'jésus', 'foi chrétienne']);
 };
