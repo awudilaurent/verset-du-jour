@@ -162,6 +162,29 @@ export const retirerClaquements = (ech) => {
   return e;
 };
 
+// Raccourcit les silences de plus de `max` secondes (sans toucher à la parole) et recale les repères des phrases
+export const enchainer = (ech, reperes, max = 0.38) => {
+  const f = Math.round(TAUX * 0.01), nb = Math.floor(ech.length / f), garde = Math.round(max * 100);
+  const muet = (k) => { for (let i = k * f; i < (k + 1) * f; i++) if (Math.abs(ech[i]) > 350) return false; return true; };
+  const gardees = []; // fenêtres de 10 ms conservées
+  const carte = new Float64Array(nb + 1); // ancienne fenêtre → nouvelle
+  for (let k = 0; k < nb;) {
+    let j = k; while (j < nb && muet(j)) j++;
+    const bord = k === 0 || j === nb, n = j - k, limite = bord ? 8 : garde;
+    if (n > limite) { // silence trop long : on garde le début et la fin, on enlève le milieu
+      const a = bord && k === 0 ? 0 : Math.ceil(limite / 2), b = limite - a;
+      for (let x = k; x < j; x++) { carte[x] = gardees.length; if (x < k + a || x >= j - b) gardees.push(x); }
+    } else for (let x = k; x < j; x++) { carte[x] = gardees.length; gardees.push(x); }
+    if (j < nb) { carte[j] = gardees.length; gardees.push(j); }
+    k = j + 1;
+  }
+  carte[nb] = gardees.length;
+  const out = new Int16Array(gardees.length * f);
+  gardees.forEach((k, i) => out.set(ech.subarray(k * f, (k + 1) * f), i * f));
+  const t = (s) => carte[Math.max(0, Math.min(nb, Math.round(s * 100)))] / 100;
+  return {ech: adoucir(out), segments: reperes.map((r) => ({texte: r.texte, debut: t(r.debut), fin: t(r.fin)}))};
+};
+
 // Petit fondu pour éviter les clics aux raccords
 const adoucir = (ech) => {
   const n = Math.min(ech.length >> 1, Math.round(TAUX * 0.01));
@@ -262,7 +285,25 @@ export const creerMoteur = async (config) => {
     fs.rmSync(`${base}.wav`, {force: true});
     return adoucir(rogner(ech));
   };
-  const m = {phrase, nom: () => (gem ? `Gemini ${gem.voix}` : moteur), texteEntier: null};
+  // Texte dit d'une traite (message de midi) : l'intonation s'enchaîne d'une phrase à l'autre et les silences sont raccourcis.
+  // Renvoie {ech, segments} ou null (on revient alors à la lecture phrase par phrase).
+  const fluide = async (texteEcrit) => {
+    if (moteur !== 'edge') return null;
+    const base = path.join(tmp, `f${n++}`);
+    try {
+      fs.writeFileSync(`${base}.txt`, prononcer(texteEcrit), 'utf8');
+      lancer(['-m', 'edge_tts', '--voice', edge.voix, `--rate=${edge.debit}`, `--pitch=${edge.hauteur}`, '-f', `${base}.txt`, '--write-media', `${base}.mp3`, '--write-subtitles', `${base}.srt`], 'edge-tts');
+      const sec = (x) => { const [h, mi, s] = x.replace(',', '.').split(':').map(Number); return h * 3600 + mi * 60 + s; };
+      const reperes = [...fs.readFileSync(`${base}.srt`, 'utf8').replace(/\r/g, '').matchAll(/([\d:,]+) --> ([\d:,]+)\n([\s\S]*?)(?:\n\n|$)/g)]
+        .map((x) => ({debut: sec(x[1]), fin: sec(x[2]), texte: x[3].replace(/\n/g, ' ').trim()}));
+      if (!reperes.length) return null;
+      return enchainer(versPcm(`${base}.mp3`), reperes);
+    } catch (e) {
+      console.warn(`⚠ lecture d'une traite impossible (${e.message.split('\n')[0]}) : phrase par phrase.`);
+      return null;
+    } finally { for (const x of ['txt', 'mp3', 'srt']) fs.rmSync(`${base}.${x}`, {force: true}); }
+  };
+  const m = {phrase, fluide, nom: () => (gem ? `Gemini ${gem.voix}` : moteur), texteEntier: null};
 
   // Voix Gemini (ESSAI, seulement si config.voix.gemini est donné) : une seule demande par scène pour ménager le quota gratuit.
   // En cas de refus (quota, panne), on revient à la voix habituelle pour le reste de la vidéo.
@@ -384,6 +425,14 @@ export const piste = async (moteur, texte, fichier, pauses, perso = {}) => {
       morceaux.length = 0;
     }
   }
+  if (perso.fluide && morceaux.length && moteur.fluide) {
+    const r = await moteur.fluide(morceaux.join(' '));
+    if (r) {
+      for (const s of r.segments) segments.push({...s, debut: s.debut + t / TAUX, fin: s.fin + t / TAUX});
+      blocs.push(r.ech); t += r.ech.length;
+      morceaux.length = 0;
+    }
+  }
   for (let i = 0; i < morceaux.length; i++) {
     const ech = await moteur.phrase(morceaux[i]);
     segments.push({texte: morceaux[i], debut: t / TAUX, fin: (t + ech.length) / TAUX});
@@ -473,13 +522,13 @@ export const genererVoix = async (moteur, v, dossierPublic, cle, config, perso =
     accroche: v.question,
     reference: referenceParlee(v.reference),
     verset: v.texte,
-    application: `${v.intro ?? "Pour aujourd'hui."} ${v.application}`,
+    application: `${v.intro ?? "Pour aujourd'hui."} ${v.application}`.trim(),
     cta: `${v.cta ?? config.voix?.cta ?? "Écris Amen. Et partage ce verset à quelqu'un qui en a besoin."} ${config.voix?.abonnement ?? ''}`.trim(),
   };
   const res = {};
   for (const [nom, texte] of Object.entries(textes)) {
     const rel = `voix/${cle}/${nom}.wav`;
-    const opts = {avant: nom === 'accroche' ? perso?.debut : null, apres: nom === 'cta' ? perso?.fin : null, remplace: perso?.lecture?.[nom] ?? null};
+    const opts = {avant: nom === 'accroche' ? perso?.debut : null, apres: nom === 'cta' ? perso?.fin : null, remplace: perso?.lecture?.[nom] ?? null, fluide: nom === 'application' && !!v.encouragement};
     const {duree, segments} = await piste(moteur, texte, path.join(dossierPublic, rel), pauses, opts);
     res[nom] = {src: rel, duree, segments};
   }

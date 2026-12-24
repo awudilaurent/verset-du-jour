@@ -18,7 +18,11 @@ export const decoupe = (texte: string) => texte.split(/(?<!«)\s+(?![;:!?»])/).
 
 const img = (s: number) => Math.ceil(s * FPS);
 
-export const calculer = (texte: string, voix?: Voix | null) => {
+// Minutage d'une vidéo : le message de midi (« encouragement ») enchaîne plus vite après la question et après le verset
+export const calculerVideo = (v: {texte: string; voix?: Voix | null; encouragement?: string[] | null}) =>
+  v.encouragement?.length ? calculer(v.texte, v.voix, 33, 72) : calculer(v.texte, v.voix);
+
+export const calculer = (texte: string, voix?: Voix | null, pauseVerset = PAUSE_VERSET_VOIX, accrocheMin = ACCROCHE) => {
   const mots = decoupe(texte);
 
   if (!voix) {
@@ -37,7 +41,7 @@ export const calculer = (texte: string, voix?: Voix | null) => {
   }
 
   // Avec voix : chaque section dure au moins le temps de la parole
-  const dureeAccroche = Math.max(ACCROCHE, MARGE_VOIX + img(voix.accroche.duree) + 15);
+  const dureeAccroche = Math.max(accrocheMin, MARGE_VOIX + img(voix.accroche.duree) + 15);
   const debutVerset = dureeAccroche;
   const debutReference = MARGE_VOIX; // relatif au début de la section verset
   const debutMots = debutReference + img(voix.reference.duree) + Math.round(0.6 * FPS); // respiration après la référence
@@ -62,7 +66,7 @@ export const calculer = (texte: string, voix?: Voix | null) => {
   }
   const finRevelation = debutMots + dureeMots;
 
-  const debutApplication = debutVerset + finRevelation + PAUSE_VERSET_VOIX;
+  const debutApplication = debutVerset + finRevelation + pauseVerset;
   const dureeApplication = Math.max(APPLICATION, MARGE_VOIX + img(voix.application.duree) + 24);
   const debutCta = debutApplication + dureeApplication;
   const dureeCta = Math.max(CTA, MARGE_VOIX + img(voix.cta.duree) + 24);

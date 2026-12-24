@@ -97,6 +97,21 @@ else if (EDITION !== 'matin') {
   console.log(`🕊  Édition ${EDITION} : ${TYPES[type].titre} — ${versets[indices[0]].reference}`);
 }
 else indices = [(jourDeLAnnee() - 1) % versets.length];
+// Message de midi : un vrai encouragement qui part de l'image du verset (data/encouragements-midi.json), dit d'une traite.
+// Pour revenir à l'ancien (deux phrases et un schéma) : "encouragementMidi": false dans config.json, ou --ancien-message pour un essai.
+if (EDITION === 'midi' && config.encouragementMidi !== false && !args.includes('--ancien-message')) {
+  const messages = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'encouragements-midi.json'), 'utf8'));
+  // Un midi sur trois, le message tient en deux phrases (encouragements-midi-courts.json) ; le jour change de type à chaque fois,
+  // pour que les encouragements, les déclarations et les promesses y passent tous. --court ou --long pour forcer (essai).
+  const j = Math.floor(Date.now() / 86400000);
+  const court = args.includes('--court') || (!args.includes('--long') && (Math.floor(j / 3) + j) % 3 === 0);
+  const courts = court ? JSON.parse(fs.readFileSync(path.join(racine, 'data', 'encouragements-midi-courts.json'), 'utf8')) : {};
+  console.log(`💛 Message de midi : ${court ? 'court (2 phrases)' : 'long (5 phrases)'}`);
+  versets.forEach((v, k) => {
+    const phrases = courts[v.reference] ?? messages[v.reference];
+    if (phrases?.length) versets[k] = {...v, encouragement: phrases, application: phrases.join(' ').replaceAll('*', '')};
+  });
+}
 // Accroche du tout début : une vidéo sur deux ouvre avec un geste à faire (champ « accroche » de chaque verset, jamais deux fois
 // les mêmes mots), l'autre garde la question. On pourra comparer les deux. --accroche geste|question pour forcer (essai).
 const N_JOUR = Math.floor(Date.now() / 86400000);
@@ -106,7 +121,7 @@ const forceAccroche = args.includes('--accroche') ? args[args.indexOf('--accroch
 const ouvrir = (v) => (v?.accroche && (forceAccroche ? forceAccroche === 'geste' : tourGeste)
   ? {...v, questionTitre: v.question, question: v.accroche, geste: true} : v);
 // textes propres au type (midi, soir) ajoutés au verset
-const enrichir0 = (v) => (v.type && TYPES[v.type] ? {...v, intro: v.geste ? intro4(INTROS_SIMPLES) : intro4(GESTES_TYPE[v.type] ?? [TYPES[v.type].intro]), cta: TYPES[v.type].cta}
+const enrichir0 = (v) => (v.encouragement ? {...v, intro: '', cta: TYPES[v.type]?.cta} : v.type && TYPES[v.type] ? {...v, intro: v.geste ? intro4(INTROS_SIMPLES) : intro4(GESTES_TYPE[v.type] ?? [TYPES[v.type].intro]), cta: TYPES[v.type].cta}
   : v.geste && !v.intro ? {...v, intro: intro4(INTROS_SIMPLES)}
   : EDITION === 'matin' && !v.intro ? {...v, intro: GESTES_MATIN[Math.floor(Date.now() / 86400000) % GESTES_MATIN.length]} : v);
 // Fin personnalisée selon le verset (--appel, ou "appelPersonnalise": true dans config.json) : voir scripts/appel.mjs
@@ -204,9 +219,10 @@ if ((args.includes('--photos') || photosMelange) && !CARTE) {
     if (!v) continue;
     if (!args.includes('--photos') && Math.floor(rang(i) / 2) % 2 !== 0) continue;
     photosParIndice[i] = await chercherPhotos({
-      textes: [v.question, v.texte, v.application, `${v.mot} — ${v.texte}`],
+      textes: [v.encouragement ? `${v.question} (début d'une vidéo sur ce verset : ${v.texte})` : v.question, v.texte,
+        v.encouragement ? `Le lieu ou l'objet dont parle ce message : ${v.application}` : v.application, `${v.mot} — ${v.texte}`],
       dossierPublic: path.join(racine, 'public'), cle: `jour-${String(i + 1).padStart(3, '0')}`, graine: rang(i), defaut: 'peaceful nature light',
-      consigne: 'Vidéo chrétienne du verset du jour : photos paisibles et lumineuses (nature, ciel, lumière, mains, chemin, vie quotidienne simple), sans visage en gros plan, sans texte, sans symbole religieux d’une autre religion.',
+      consigne: 'Vidéo chrétienne du verset du jour : photos paisibles et lumineuses (nature, ciel, lumière, mains, chemin, vie quotidienne simple), sans visage en gros plan, sans texte, sans symbole religieux d’une autre religion.' + (v.encouragement ? ' Jamais d’animal ni de bouche ouverte.' : ''),
     });
   }
 }

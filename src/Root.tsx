@@ -2,7 +2,7 @@ import React from 'react';
 import {Composition} from 'remotion';
 import versets from '../data/versets.json';
 import {VersetProps, VersetVideo} from './VersetVideo';
-import {calculer, FPS} from './timing';
+import {calculer, calculerVideo, FPS} from './timing';
 import {BanniereVerset, LogoVerset} from './Marque';
 import {CarteVideo, DUREE_CARTE} from './Carte';
 import cartes from '../data/carte.json';
@@ -29,7 +29,7 @@ export const Root: React.FC = () => (
     fps={FPS}
     durationInFrames={calculer(exemple.texte).total}
     defaultProps={exemple}
-    calculateMetadata={({props}) => ({durationInFrames: calculer(props.texte, props.voix).total})}
+    calculateMetadata={({props}) => ({durationInFrames: calculerVideo(props).total})}
   />
   </>
 );
