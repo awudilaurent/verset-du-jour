@@ -18,7 +18,7 @@ import {Narration, STYLES_NARRATION, StyleNarration} from './Narrations';
 import type {Etape} from './FilNarratif';
 import type {Piste} from './timing';
 import {getPalette, Palette} from './palettes';
-import {calculer, decoupe, MARGE_VOIX, Voix} from './timing';
+import {calculer, calculerVideo, decoupe, MARGE_VOIX, Voix} from './timing';
 
 export type VersetProps = {
   reference: string;
@@ -223,7 +223,7 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
 
   const p = getPalette(props.palette);
   const enc = props.encouragement?.length ? props.encouragement : null;
-  const t = calculer(props.texte, props.voix, enc ? 33 : undefined); // midi : on enchaîne plus vite après le verset
+  const t = calculerVideo(props);
   const voix = props.voix;
   const volumeMusique = voix ? 0.09 : 0.35; // fond plus discret (demande du 13/12)
   const graine = props.reference;

@@ -12,7 +12,7 @@ const decouper = (phrase: string) => {
   let fort = false;
   return phrase.split(/\s+(?![;:!?])/).map((brut) => {
     if (brut.startsWith('*')) fort = true;
-    const m = {texte: brut.replace(/\*/g, '').replace(/\s+/g, ' '), fort};
+    const m = {texte: brut.replace(/\*/g, '').replace(/\s+/g, '\u00a0'), fort};
     if (/\*[^*]*$/.test(brut.slice(brut.startsWith('*') ? 1 : 0))) fort = false;
     return m;
   });
