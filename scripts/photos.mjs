@@ -39,6 +39,13 @@ const convient = (...textes) => !HORS_SUJET.test(textes.filter(Boolean).join(' '
 // Renvoie une liste de photos {id, url, auteur, banque}
 const chercher = async (requete, paysage = false) => {
   const q = encodeURIComponent(requete);
+  // photo choisie à la main : « id:12345 » (numéro Pixabay)
+  if (/^id:\d+$/.test(requete)) {
+    if (!PIXABAY) return [];
+    const r = await fetch(`https://pixabay.com/api/?key=${PIXABAY}&id=${requete.slice(3)}`, {signal: AbortSignal.timeout(30000)});
+    if (!r.ok) throw new Error(`Pixabay ${r.status}`);
+    return ((await r.json()).hits ?? []).map((x) => ({id: `px${x.id}`, url: x.largeImageURL, auteur: x.user, banque: 'Pixabay', sujet: x.tags, petite: x.previewURL}));
+  }
   if (PIXABAY) {
     const r = await fetch(`https://pixabay.com/api/?key=${PIXABAY}&q=${q}&image_type=photo&orientation=${paysage ? 'horizontal' : 'vertical'}&safesearch=true&per_page=20`, {signal: AbortSignal.timeout(30000)});
     if (!r.ok) throw new Error(`Pixabay ${r.status}`);
