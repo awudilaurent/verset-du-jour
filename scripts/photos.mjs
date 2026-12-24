@@ -120,7 +120,7 @@ Réponds seulement par un tableau JSON de ${lot.length} nombres : le numéro de 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 // La banque freine parfois (429) : on attend et on réessaie, au lieu de laisser un écran sans photo
 const telecharger = async (url) => {
-  for (const attente of [0, 4000, 12000, 30000]) {
+  for (const attente of [0, 5000, 15000, 40000, 80000]) {
     if (attente) await dormir(attente);
     const r = await fetch(url, {headers: AGENT, signal: AbortSignal.timeout(60000)});
     if (r.ok) return Buffer.from(await r.arrayBuffer());
@@ -173,6 +173,7 @@ export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defa
       if (!choix) throw new Error('aucune photo');
       prises.add(choix.id);
       const img = await telecharger(choix.url);
+      if (paysage) await dormir(1200); // doucement : Pixabay refuse les demandes trop rapprochées (24/12 : 7 photos de Noël perdues)
       const nom = `${String(i + 1).padStart(2, '0')}.jpg`;
       fs.writeFileSync(path.join(dossier, nom), img);
       res.push(`photos/${cle}/${nom}`);
