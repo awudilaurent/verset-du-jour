@@ -1,0 +1,47 @@
+[
+ {
+  "date": "2026-12-25",
+  "nom": "Noël",
+  "long": "noel-2026",
+  "court": {
+   "reference": "Luc 2:7",
+   "texte": "Elle enfanta son fils premier-né. Elle l'emmaillota, et le coucha dans une crèche, parce qu'il n'y avait pas de place pour eux dans l'hôtellerie.",
+   "mot": "crèche",
+   "question": "Pourquoi une mangeoire ?",
+   "type": "moment",
+   "palette": "or",
+   "voix": "fr-FR-DeniseNeural",
+   "encouragement": [
+    "Une crèche, c'est la *mangeoire* des animaux.",
+    "Le Sauveur du monde aurait pu naître dans un palais.",
+    "Il est venu là où *personne ne l'attendait*.",
+    "Tu te sens peut-être trop petit, trop loin, ou pas prêt pour l'accueillir.",
+    "Noël te dit le contraire : *il est venu jusqu'à toi*.",
+    "Joyeux Noël, à toi et à toute ta maison."
+   ],
+   "application": "Une crèche, c'est la mangeoire des animaux. Le Sauveur du monde aurait pu naître dans un palais. Il est venu là où personne ne l'attendait. Tu te sens peut-être trop petit, trop loin, ou pas prêt pour l'accueillir. Noël te dit le contraire : il est venu jusqu'à toi. Joyeux Noël, à toi et à toute ta maison.",
+   "titreVideo": "Noël : pourquoi une mangeoire ? | Luc 2:7 | Verset de Noël",
+   "photos": [
+    "id:542516",
+    "id:8041247",
+    "id:4626850",
+    "id:7302669"
+   ],
+   "motsCles": [
+    "verset de noël",
+    "verset biblique noël",
+    "naissance de jésus",
+    "message de noël chrétien",
+    "joyeux noël chrétien"
+   ],
+   "hashtags": "#noël #versetdujour #naissancedejésus #bible #jésus #foi #shorts",
+   "habillage": {
+    "etiquette": "C'EST NOËL",
+    "moment": "nuit",
+    "ctaMot": "Jésus est né",
+    "ctaSous": "et envoie-la à quelqu'un qui est seul à Noël",
+    "cta": "Écris : Jésus est né. Et envoie cette vidéo à quelqu'un qui est seul à Noël."
+   }
+  }
+ }
+]

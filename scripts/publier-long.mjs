@@ -11,7 +11,7 @@ if (!fichierMeta) throw new Error('Usage : node scripts/publier-long.mjs out/lon
 const meta = JSON.parse(fs.readFileSync(fichierMeta, 'utf8'));
 const video = path.join(path.dirname(fichierMeta), meta.fichier);
 // vidéos de 3 minutes (semaine, prière, personnage, promesses, psaume) : 18 h, juste avant le pic d'audience
-const HEURES = {meditation: 19, etude: 16, semaine: 18, priere: 18, personnage: 18, promesses: 18, psaume: 18};
+const HEURES = {meditation: 19, etude: 16, semaine: 18, priere: 18, personnage: 18, promesses: 18, psaume: 18, moment: 18};
 const maintenant = new Date();
 const quand = heure ? new Date(heure)
   : new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), maintenant.getUTCDate(), HEURES[meta.format] ?? 19));

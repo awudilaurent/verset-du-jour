@@ -71,6 +71,13 @@ jobs:
           if [ -z "${{ inputs.release }}${{ inputs.id }}" ]; then
             J=$(date -u +%u)
             if [ "$F" = "auto" ]; then
+              # moment clé (Noël, fin d'année, Pâques…) : la vidéo écrite pour cette date prend la place du jour ;
+              # le sujet prévu n'est pas perdu, il passe à la fois suivante
+              M=$(node -p "(require('./data/moments.json').find(m => m.date === '$(date -u +%F)') || {}).long || ''" 2>/dev/null || true)
+              if [ -n "$M" ] && [ "${{ inputs.essai }}" != "true" ]; then
+                if grep -q " $M " historique-longs.txt 2>/dev/null; then echo "Vidéo du moment clé ($M) déjà faite."; echo "faire=non" >> "$GITHUB_OUTPUT"; exit 0; fi
+                echo "Moment clé : $M"; echo "id=$M" >> "$GITHUB_OUTPUT"; echo "faire=oui" >> "$GITHUB_OUTPUT"; exit 0
+              fi
               case "$J" in 1) F=semaine ;; 2) F=priere ;; 3) F=personnage ;; 4) F=meditation ;; 5) F=promesses ;; 6) F=etude ;; 7) F=psaume ;; esac
             fi
             if [ "$F" = "aucune" ]; then echo "Pas de vidéo longue aujourd'hui."; echo "faire=non" >> "$GITHUB_OUTPUT"; exit 0; fi
@@ -97,7 +104,7 @@ jobs:
 
       - name: Texte écrit par Gemini et contrôlé
         id: texte
-        if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.release == '' && inputs.id == '' }}
+        if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.release == '' && inputs.id == '' && steps.quoi.outputs.id == '' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: echo "id=$(node scripts/ecrire-long.mjs ${{ steps.quoi.outputs.format }})" >> "$GITHUB_OUTPUT"
@@ -112,7 +119,7 @@ jobs:
         run: pip install -r requirements.txt
       - name: Fabrication
         if: ${{ steps.quoi.outputs.faire == 'oui' && inputs.release == '' }}
-        run: node scripts/long.mjs "${{ inputs.id || steps.texte.outputs.id }}"
+        run: node scripts/long.mjs "${{ inputs.id || steps.quoi.outputs.id || steps.texte.outputs.id }}"
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

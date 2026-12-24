@@ -39,6 +39,13 @@ const convient = (...textes) => !HORS_SUJET.test(textes.filter(Boolean).join(' '
 // Renvoie une liste de photos {id, url, auteur, banque}
 const chercher = async (requete, paysage = false) => {
   const q = encodeURIComponent(requete);
+  // photo choisie à la main : « id:12345 » (numéro Pixabay)
+  if (/^id:\d+$/.test(requete)) {
+    if (!PIXABAY) return [];
+    const r = await fetch(`https://pixabay.com/api/?key=${PIXABAY}&id=${requete.slice(3)}`, {signal: AbortSignal.timeout(30000)});
+    if (!r.ok) throw new Error(`Pixabay ${r.status}`);
+    return ((await r.json()).hits ?? []).map((x) => ({id: `px${x.id}`, url: x.largeImageURL, auteur: x.user, banque: 'Pixabay', sujet: x.tags, petite: x.previewURL}));
+  }
   if (PIXABAY) {
     const r = await fetch(`https://pixabay.com/api/?key=${PIXABAY}&q=${q}&image_type=photo&orientation=${paysage ? 'horizontal' : 'vertical'}&safesearch=true&per_page=20`, {signal: AbortSignal.timeout(30000)});
     if (!r.ok) throw new Error(`Pixabay ${r.status}`);
@@ -113,7 +120,7 @@ Réponds seulement par un tableau JSON de ${lot.length} nombres : le numéro de 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 // La banque freine parfois (429) : on attend et on réessaie, au lieu de laisser un écran sans photo
 const telecharger = async (url) => {
-  for (const attente of [0, 4000, 12000, 30000]) {
+  for (const attente of [0, 5000, 15000, 40000, 80000]) {
     if (attente) await dormir(attente);
     const r = await fetch(url, {headers: AGENT, signal: AbortSignal.timeout(60000)});
     if (r.ok) return Buffer.from(await r.arrayBuffer());
@@ -137,11 +144,11 @@ const imagesCalmes = async (graine) => {
 };
 
 // textes : un texte par partie de la vidéo ; renvoie la liste des photos (chemins pour staticFile), ou null
-export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defaut, graine = 0, paysage = false}) => {
+export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defaut, graine = 0, paysage = false, requetes = null}) => { // requetes : recherches déjà choisies (moments clés)
   const dossier = path.join(dossierPublic, 'photos', cle);
   fs.rmSync(dossier, {recursive: true, force: true});
   fs.mkdirSync(dossier, {recursive: true});
-  const req = await recherches(textes, consigne, defaut);
+  const req = requetes?.length === textes.length ? requetes : await recherches(textes, consigne, defaut);
   const prises = new Set();
   const res = [];
   // paysage : toutes les recherches d'abord, puis un tri d'un seul coup ; les photos refusées sont remplacées par une image calme
@@ -158,7 +165,7 @@ export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defa
   for (let i = 0; i < textes.length; i++) {
     try {
       let photos = candidats ? candidats[i] : await chercher(req[i], paysage);
-      const n = choisies?.[i];
+      const n = /^id:/.test(req[i]) && photos.length ? 0 : choisies?.[i]; // choisie à la main : jamais refusée
       if (n >= 0 && photos[n]) photos = [photos[n], ...calmes]; else if (n < 0) photos = calmes;
       if (!photos.length) photos = candidats ? calmes : await chercher(defaut, paysage);
       const libres = photos.filter((p) => !prises.has(p.id));
@@ -166,6 +173,7 @@ export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defa
       if (!choix) throw new Error('aucune photo');
       prises.add(choix.id);
       const img = await telecharger(choix.url);
+      if (paysage) await dormir(1200); // doucement : Pixabay refuse les demandes trop rapprochées (24/12 : 7 photos de Noël perdues)
       const nom = `${String(i + 1).padStart(2, '0')}.jpg`;
       fs.writeFileSync(path.join(dossier, nom), img);
       res.push(`photos/${cle}/${nom}`);

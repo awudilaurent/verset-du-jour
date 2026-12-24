@@ -13,7 +13,7 @@ import path from 'node:path';
 import {creerMoteur, genererVoix, lecturePerso, voixPerso} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
 import {appelPersonnalise, styleDuJour} from './appel.mjs';
-import {seoVerset, titreVerset, NOM_TYPE} from './seo.mjs';
+import {motsCles, seoVerset, titreVerset, NOM_TYPE} from './seo.mjs';
 // Pas de tiret cadratin (« — ») dans les textes ni les descriptions : remplacé par une virgule
 const sansTirets = (x) => (typeof x === 'string' ? x.replace(/\s*—\s*/g, ', ').replace(/\s+–\s+/g, ', ').replace(/^, /gm, '')
   : Array.isArray(x) ? x.map(sansTirets) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, sansTirets(v)])) : x);
@@ -21,8 +21,12 @@ const sansTirets = (x) => (typeof x === 'string' ? x.replace(/\s*—\s*/g, ', ')
 const racine = path.resolve(import.meta.dirname, '..');
 const argsEd = process.argv.slice(2);
 const EDITION = argsEd.includes('--edition') ? argsEd[argsEd.indexOf('--edition') + 1] : 'matin';
-if (!['matin', 'midi', 'soir', 'carte', 'serie'].includes(EDITION)) throw new Error(`Édition inconnue : ${EDITION}`);
-const versets = JSON.parse(fs.readFileSync(path.join(racine, 'data', EDITION === 'matin' ? 'versets.json' : `${EDITION}.json`), 'utf8'));
+if (!['matin', 'midi', 'soir', 'carte', 'serie', 'moment'].includes(EDITION)) throw new Error(`Édition inconnue : ${EDITION}`);
+// « Moment clé » (Noël, fin d'année, Pâques…) : un Short en plus, écrit pour cette date dans data/moments.json. --date AAAA-MM-JJ pour un essai.
+const DATE_MOMENT = argsEd.includes('--date') ? argsEd[argsEd.indexOf('--date') + 1] : new Date().toISOString().slice(0, 10);
+const versets = EDITION === 'moment'
+  ? JSON.parse(fs.readFileSync(path.join(racine, 'data', 'moments.json'), 'utf8')).map((m) => ({...m.court, date: m.date, nomMoment: m.nom}))
+  : JSON.parse(fs.readFileSync(path.join(racine, 'data', EDITION === 'matin' ? 'versets.json' : `${EDITION}.json`), 'utf8'));
 // Chaque type de contenu : ce qui est dit et écrit autour du verset
 const TYPES = {
   exhortation: {etiquette: 'COURAGE POUR AUJOURD’HUI', intro: 'Lève la tête, et reçois ceci.', titre: 'Exhortation', moment: 'jour',
@@ -73,6 +77,13 @@ let serieDuJour = null;
 let indices;
 if (args.includes('--tous')) indices = versets.map((_, i) => i);
 else if (args.includes('--jour')) indices = [Number(args[args.indexOf('--jour') + 1]) - 1];
+else if (EDITION === 'moment') {
+  const k = versets.findIndex((v) => v.date === DATE_MOMENT && v.texte);
+  if (k < 0) throw new Error(`Aucun moment clé prévu le ${DATE_MOMENT} (data/moments.json)`);
+  indices = [k];
+  TYPES.moment = versets[k].habillage; // étiquette, ciel et fin de la vidéo propres à ce moment
+  console.log(`🎉 Moment clé : ${versets[k].nomMoment} — ${versets[k].reference}`);
+}
 else if (EDITION === 'serie') {
   const r = rangSerie();
   indices = [r % versets.length];
@@ -152,7 +163,7 @@ const musiques = fs.existsSync(dossierMusique)
 
 // Rotation quotidienne (voix, fond, animation) : selon la date pour la vidéo du jour, selon le n° sinon
 const modeJour = !args.includes('--tous') && !args.includes('--jour');
-const decalage = bonus ? 1 + Math.floor(Math.random() * 997) : {matin: 0, midi: 1, soir: 2, serie: 3}[EDITION]; // bonus : autre décor, autre animation, autre voix ; midi et soir : décalés
+const decalage = bonus ? 1 + Math.floor(Math.random() * 997) : {matin: 0, midi: 1, soir: 2, serie: 3, moment: 4}[EDITION]; // bonus : autre décor, autre animation, autre voix ; midi et soir : décalés
 const rang = (i) => (modeJour ? Math.floor(Date.now() / 86400000) : i) + decalage;
 
 // Voix off (edge-tts ou Piper, gratuites) : générée AVANT l'assemblage, car Remotion copie public/ au moment du bundle
@@ -180,7 +191,7 @@ if (voixActive) {
     const configDuJour = {...config, voix: {...config.voix, edge: {...config.voix?.edge, voix: voixDuJour}}};
     // voix Gemini : seulement avec --voix-gemini (essai) ; femme si la voix du jour est Denise, homme si c'est Henri
     // voix Gemini : avec --voix-gemini, ou une vidéo sur deux si config.voix.gemini.melange
-    const avecGemini = args.includes('--voix-gemini') || (config.voix?.gemini?.melange === true && rang(i) % 2 === 1);
+    const avecGemini = args.includes('--voix-gemini') || (EDITION !== 'moment' && config.voix?.gemini?.melange === true && rang(i) % 2 === 1);
     if (avecGemini) configDuJour.voix.gemini = {voix: /Henri/.test(voixDuJour) ? 'Algieba' : 'Sulafat', ...config.voix?.gemini};
     const moteur = await creerMoteur(configDuJour);
     // ta voix (enregistrée dans le Studio) : seulement avec --ma-voix (essai) ou une fois activée dans config.json
@@ -189,7 +200,7 @@ if (voixActive) {
     const lecture = args.includes('--lecture') ? lecturePerso(args[args.indexOf('--lecture') + 1]) : null;
     if (lecture) { perso = {...(perso ?? {}), lecture}; console.log(`🎙  Tes lectures : ${Object.keys(lecture).join(', ')}`); }
     if (perso) console.log(`🎙  Ta voix : ${[perso.debut && 'début', perso.fin && 'fin'].filter(Boolean).join(' et ')}`);
-    if (args.includes('--appel') || config.appelPersonnalise === true) {
+    if (EDITION !== 'moment' && (args.includes('--appel') || config.appelPersonnalise === true)) {
       const moment = TYPES[versets[i].type]?.moment;
       appels[i] = await appelPersonnalise(versets[i], moment === 'nuit' || moment === 'crepuscule' ? 'nuit' : moment === 'jour' ? 'jour' : 'matin',
         args.includes('--style-fin') ? args[args.indexOf('--style-fin') + 1] : styleDuJour({midi: 1, soir: 1, serie: 1}[EDITION] ?? 0));
@@ -212,15 +223,16 @@ const ANIMATIONS = ['monte', 'fondu', 'zoom', 'glisse', 'lumiere', 'descend'];
 const photosParIndice = {};
 // photos : avec --photos, ou une vidéo sur deux si config.photos.melange (décalé par rapport à la voix)
 const photosMelange = config.photos?.melange === true;
-if ((args.includes('--photos') || photosMelange) && !CARTE) {
+if ((args.includes('--photos') || photosMelange) && !CARTE) { // moment clé : toujours des photos
   const {chercherPhotos} = await import('./photos.mjs');
   for (const i of indices) {
     const v = versets[i];
     if (!v) continue;
-    if (!args.includes('--photos') && Math.floor(rang(i) / 2) % 2 !== 0) continue;
+    if (EDITION !== 'moment' && !args.includes('--photos') && Math.floor(rang(i) / 2) % 2 !== 0) continue;
     photosParIndice[i] = await chercherPhotos({
       textes: [v.encouragement ? `${v.question} (début d'une vidéo sur ce verset : ${v.texte})` : v.question, v.texte,
         v.encouragement ? `Le lieu ou l'objet dont parle ce message : ${v.application}` : v.application, `${v.mot} — ${v.texte}`],
+      ...(v.photos ? {requetes: v.photos} : {}),
       dossierPublic: path.join(racine, 'public'), cle: `jour-${String(i + 1).padStart(3, '0')}`, graine: rang(i), defaut: 'peaceful nature light',
       consigne: 'Vidéo chrétienne du verset du jour : photos paisibles et lumineuses (nature, ciel, lumière, mains, chemin, vie quotidienne simple), sans visage en gros plan, sans texte, sans symbole religieux d’une autre religion.' + (v.encouragement ? ' Jamais d’animal ni de bouche ouverte.' : ''),
     });
@@ -245,7 +257,7 @@ for (const i of indices) {
   if (!v) throw new Error(`Aucun verset n°${i + 1}`);
   const ty = TYPES[v.type] ?? {};
   const inputProps = CARTE ? {...v, compte: config.compte, musique: IMAGE ? null : 'musique/carte.wav'} : {
-    ...v,
+    ...v, photos: undefined,
     etiquette: ty.etiquette ?? (serieDuJour ? `SÉRIE « ${serieDuJour.nom.toUpperCase()} » · ${serieDuJour.rang}/${serieDuJour.total}` : undefined), ctaMot: appels[i]?.mot ?? ty.ctaMot, ctaSous: appels[i]?.sous ?? ty.ctaSous, moment: ty.moment,
     compte: config.compte,
     musique: musiques.length ? `music/${musiques[i % musiques.length]}` : musiqueFond,
@@ -293,14 +305,14 @@ for (const i of indices) {
   const seo = seoVerset({...v, question: v.questionTitre ?? v.question}, EDITION);
   fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify(sansTirets({
     ...(apercu ?? {}),
-    titre: CARTE ? titreVerset(v.meditation.split(/[.?!]/)[0].trim(), v.reference, 'Parole du jour')
+    titre: v.titreVideo ? v.titreVideo : CARTE ? titreVerset(v.meditation.split(/[.?!]/)[0].trim(), v.reference, 'Parole du jour')
       : ty.titre ? titreVerset(`${NOM_TYPE[v.type] ?? ty.titre} : ${v.questionTitre ?? v.question}`, v.reference)
       : titreVerset(v.questionTitre ?? v.question, v.reference, 'Verset du jour', serieDuJour ? `Série ${serieDuJour.nom} ${serieDuJour.rang}/${serieDuJour.total}` : null),
     description: [`${seo.entete}`, `« ${v.texte} » (Bible Louis Segond 1910)`, [CARTE ? v.meditation : v.application, seo.aide].filter(Boolean).join('\n'),
       appels[i] ? `Écris « ${appels[i].mot} » ${appels[i].sous} 🙏` : `${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏`,
       '🔔 Abonne-toi pour recevoir un verset de la Bible chaque jour et une prière chaque soir.',
-      config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}` : null, seo.hashtags].filter(Boolean).join('\n\n'),
-    motsCles: seo.motsCles,
+      config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}` : null, v.hashtags ?? seo.hashtags].filter(Boolean).join('\n\n'),
+    motsCles: v.motsCles ? motsCles([v.reference, ...v.motsCles, ...seo.motsCles]) : seo.motsCles,
     accroche: v.geste ? 'geste' : 'question', // pour comparer les deux dans les statistiques
     fichier: path.basename(sortie),
     edition: EDITION,
