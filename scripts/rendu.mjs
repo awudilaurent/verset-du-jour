@@ -213,9 +213,10 @@ if ((args.includes('--photos') || photosMelange) && !CARTE) {
     if (!v) continue;
     if (!args.includes('--photos') && Math.floor(rang(i) / 2) % 2 !== 0) continue;
     photosParIndice[i] = await chercherPhotos({
-      textes: [v.question, v.texte, v.application, `${v.mot} — ${v.texte}`],
+      textes: [v.encouragement ? `${v.question} (début d'une vidéo sur ce verset : ${v.texte})` : v.question, v.texte,
+        v.encouragement ? `Le lieu ou l'objet dont parle ce message : ${v.application}` : v.application, `${v.mot} — ${v.texte}`],
       dossierPublic: path.join(racine, 'public'), cle: `jour-${String(i + 1).padStart(3, '0')}`, graine: rang(i), defaut: 'peaceful nature light',
-      consigne: 'Vidéo chrétienne du verset du jour : photos paisibles et lumineuses (nature, ciel, lumière, mains, chemin, vie quotidienne simple), sans visage en gros plan, sans texte, sans symbole religieux d’une autre religion.',
+      consigne: 'Vidéo chrétienne du verset du jour : photos paisibles et lumineuses (nature, ciel, lumière, mains, chemin, vie quotidienne simple), sans visage en gros plan, sans texte, sans symbole religieux d’une autre religion.' + (v.encouragement ? ' Jamais d’animal ni de bouche ouverte.' : ''),
     });
   }
 }

@@ -52,11 +52,11 @@ export const Encouragement: React.FC<{phrases: string[]; p: Palette; duree: numb
         <div style={{fontSize: 28, letterSpacing: 4, color: p.texte, opacity: 0.8}}>{reference}</div>
       </div>
       {phrases.map((ph, i) => {
-        const entree = i ? debuts[i] - 9 : 0;
-        const sortie = i < phrases.length - 1 ? debuts[i + 1] - 5 : Infinity;
-        if (f < entree || f > sortie + 10) return null;
-        const a = interpolate(f, [entree, entree + 12], [0, 1], bloque);
-        const s = sortie === Infinity ? 0 : interpolate(f, [sortie - 4, sortie + 8], [0, 1], bloque);
+        const entree = i ? debuts[i] - 6 : 0;
+        const sortie = i < phrases.length - 1 ? debuts[i + 1] - 13 : Infinity;
+        if (f < entree || f > sortie + 8) return null;
+        const a = interpolate(f, [entree, entree + 10], [0, 1], bloque);
+        const s = sortie === Infinity ? 0 : interpolate(f, [sortie, sortie + 8], [0, 1], bloque);
         const mots = decouper(ph);
         const poids = mots.map((m) => m.texte.length + 2);
         const total = poids.reduce((x, y) => x + y, 0);
