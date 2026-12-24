@@ -101,8 +101,14 @@ else indices = [(jourDeLAnnee() - 1) % versets.length];
 // Pour revenir à l'ancien (deux phrases et un schéma) : "encouragementMidi": false dans config.json, ou --ancien-message pour un essai.
 if (EDITION === 'midi' && config.encouragementMidi !== false && !args.includes('--ancien-message')) {
   const messages = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'encouragements-midi.json'), 'utf8'));
+  // Un midi sur trois, le message tient en deux phrases (encouragements-midi-courts.json) ; le jour change de type à chaque fois,
+  // pour que les encouragements, les déclarations et les promesses y passent tous. --court ou --long pour forcer (essai).
+  const j = Math.floor(Date.now() / 86400000);
+  const court = args.includes('--court') || (!args.includes('--long') && (Math.floor(j / 3) + j) % 3 === 0);
+  const courts = court ? JSON.parse(fs.readFileSync(path.join(racine, 'data', 'encouragements-midi-courts.json'), 'utf8')) : {};
+  console.log(`💛 Message de midi : ${court ? 'court (2 phrases)' : 'long (5 phrases)'}`);
   versets.forEach((v, k) => {
-    const phrases = messages[v.reference];
+    const phrases = courts[v.reference] ?? messages[v.reference];
     if (phrases?.length) versets[k] = {...v, encouragement: phrases, application: phrases.join(' ').replaceAll('*', '')};
   });
 }
