@@ -213,22 +213,39 @@ export const preparerModele = async (nom) => {
 };
 
 const lancer = (args, quoi) => {
-  const r = spawnSync(PYTHON, args, {encoding: 'utf8', env: {...process.env, PYTHONIOENCODING: 'utf-8'}});
+  const r = spawnSync(PYTHON, args, {encoding: 'utf8', timeout: 120000, env: {...process.env, PYTHONIOENCODING: 'utf-8'}});
   if (r.status !== 0) throw new Error(`${quoi} a échoué (${PYTHON} ${args.slice(0, 2).join(' ')}). As-tu fait "pip install -r requirements.txt" ?\n${r.stderr || r.error}`);
 };
 
-const phraseEdge = (texte, fichier, o) => {
+// La voix habituelle passe par internet : si elle ne répond pas, on patiente (environ 1 min 40 en tout) avant de renoncer.
+// Le 24/12, trois essais en 10 secondes ne suffisaient pas : la vidéo a changé de voix en route.
+const ATTENTES = (process.env.VOIX_ATTENTES ?? '3,8,15,30,45').split(',').map(Number);
+const insister = async (faire) => {
+  for (let essai = 0; ; essai++) {
+    try { return faire(); } catch (e) {
+      if (essai >= ATTENTES.length) throw e;
+      console.warn(`  (voix habituelle sans réponse, nouvel essai dans ${ATTENTES[essai]} s)`);
+      await new Promise((ok) => setTimeout(ok, ATTENTES[essai] * 1000));
+    }
+  }
+};
+
+// Une seule voix du début à la fin : si un moteur change pendant le travail (panne, quota), on refait TOUT avec la voix qui reste.
+export const memeVoix = async (moteurs, faire) => {
+  for (let tour = 0; ; tour++) {
+    const avant = moteurs.map((m) => m.nom()).join();
+    const r = await faire();
+    if (moteurs.map((m) => m.nom()).join() === avant || tour >= 3) return r;
+    if (moteurs.some((m) => m.nom() === 'piper')) for (const m of moteurs) await m.secours();
+    console.warn('\n⚠ La voix a changé en route : on refait toute la narration avec une seule voix.');
+  }
+};
+
+const phraseEdge = async (texte, fichier, o) => {
   const entree = `${fichier}.txt`;
   fs.writeFileSync(entree, texte, 'utf8');
   try {
-    for (let essai = 1; ; essai++) {
-      try {
-        lancer(['-m', 'edge_tts', '--voice', o.voix, `--rate=${o.debit}`, `--pitch=${o.hauteur}`, '-f', entree, '--write-media', fichier], 'edge-tts');
-        return;
-      } catch (e) {
-        if (essai >= 3) throw e;
-      }
-    }
+    await insister(() => lancer(['-m', 'edge_tts', '--voice', o.voix, `--rate=${o.debit}`, `--pitch=${o.hauteur}`, '-f', entree, '--write-media', fichier], 'edge-tts'));
   } finally {
     fs.rmSync(entree, {force: true});
   }
@@ -270,7 +287,7 @@ export const creerMoteur = async (config) => {
     const base = path.join(tmp, `p${n++}`);
     if (moteur === 'edge') {
       try {
-        phraseEdge(texte, `${base}.mp3`, edge);
+        await phraseEdge(texte, `${base}.mp3`, edge);
         const ech = versPcm(`${base}.mp3`);
         fs.rmSync(`${base}.mp3`, {force: true});
         return adoucir(rogner(ech));
@@ -292,7 +309,7 @@ export const creerMoteur = async (config) => {
     const base = path.join(tmp, `f${n++}`);
     try {
       fs.writeFileSync(`${base}.txt`, prononcer(texteEcrit), 'utf8');
-      lancer(['-m', 'edge_tts', '--voice', edge.voix, `--rate=${edge.debit}`, `--pitch=${edge.hauteur}`, '-f', `${base}.txt`, '--write-media', `${base}.mp3`, '--write-subtitles', `${base}.srt`], 'edge-tts');
+      await insister(() => lancer(['-m', 'edge_tts', '--voice', edge.voix, `--rate=${edge.debit}`, `--pitch=${edge.hauteur}`, '-f', `${base}.txt`, '--write-media', `${base}.mp3`, '--write-subtitles', `${base}.srt`], 'edge-tts'));
       const sec = (x) => { const [h, mi, s] = x.replace(',', '.').split(':').map(Number); return h * 3600 + mi * 60 + s; };
       const reperes = [...fs.readFileSync(`${base}.srt`, 'utf8').replace(/\r/g, '').matchAll(/([\d:,]+) --> ([\d:,]+)\n([\s\S]*?)(?:\n\n|$)/g)]
         .map((x) => ({debut: sec(x[1]), fin: sec(x[2]), texte: x[3].replace(/\n/g, ' ').trim()}));
@@ -303,7 +320,7 @@ export const creerMoteur = async (config) => {
       return null;
     } finally { for (const x of ['txt', 'mp3', 'srt']) fs.rmSync(`${base}.${x}`, {force: true}); }
   };
-  const m = {phrase, fluide, nom: () => (gem ? `Gemini ${gem.voix}` : moteur), texteEntier: null};
+  const m = {phrase, fluide, nom: () => (gem ? `Gemini ${gem.voix}` : moteur), texteEntier: null, secours: async () => { gem = null; m.texteEntier = null; await assurerPiper(); moteur = 'piper'; }};
 
   // Voix Gemini (ESSAI, seulement si config.voix.gemini est donné) : une seule demande par scène pour ménager le quota gratuit.
   // En cas de refus (quota, panne), on revient à la voix habituelle pour le reste de la vidéo.
@@ -361,7 +378,8 @@ export const creerMoteur = async (config) => {
           const ech = adoucir(rogner(retirerClaquements(await demandeGemini(modele, texte))));
           const attendu = texte.length / 14; // environ 14 caractères par seconde en français parlé
           if (ech.length / TAUX > attendu * 1.7 + 2) {
-            console.warn(`  ⚠ voix Gemini suspecte (${(ech.length / TAUX).toFixed(1)} s pour environ ${attendu.toFixed(1)} s attendues) : voix habituelle pour cette partie`);
+            console.warn(`  ⚠ voix Gemini suspecte (${(ech.length / TAUX).toFixed(1)} s pour environ ${attendu.toFixed(1)} s attendues) : voix habituelle pour toute la vidéo`);
+            gem = null; m.texteEntier = null;
             return null;
           }
           return ech;
@@ -516,7 +534,8 @@ export const referenceParlee = (ref) => {
 };
 
 // Génère les 5 pistes d'un verset et renvoie leurs chemins (relatifs à public/), durées et minutages
-export const genererVoix = async (moteur, v, dossierPublic, cle, config, perso = null) => {
+export const genererVoix = (moteur, ...reste) => memeVoix([moteur], () => genererPistes(moteur, ...reste));
+const genererPistes = async (moteur, v, dossierPublic, cle, config, perso = null) => {
   const pauses = {...PAUSES, ...(config.voix?.pauses ?? {})};
   const textes = {
     accroche: v.question,
