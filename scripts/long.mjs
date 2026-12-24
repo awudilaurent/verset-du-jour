@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {bundle} from '@remotion/bundler';
 import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
-import {creerMoteur, piste} from './voix.mjs';
+import {creerMoteur, memeVoix, piste} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
 import {INFOS_COURTS} from './formats-courts.mjs';
 import {motsClesLong} from './seo.mjs';
@@ -91,7 +91,7 @@ const motsDatés = (segments) => segments.flatMap((s) => {
 const MARGE = {verset: 0.45, chapitre: 1.2, titre: 1.4, liste: 0.6, priere: 1.0, fin: 2.5, question: 1.5};
 const DEBUT_VOIX = 8; // images avant la voix
 let t = 0;
-for (const [i, p] of plans.entries()) {
+await memeVoix(Object.values(moteurs), async () => { t = 0; for (const [i, p] of plans.entries()) {
   const rel = `voix/long-${id}/${String(i).padStart(3, '0')}.wav`;
   const {duree, segments} = await piste(p.vis.k === 'priere' && !p.vis.accroche && p.qui === 'denise' ? moteurs.priere : moteurs[p.qui], p.voix, path.join(dossierPublic, rel), pauses);
   p.audio = rel;
@@ -101,7 +101,7 @@ for (const [i, p] of plans.entries()) {
   if (p.vis.k === 'chapitre') p.duree = Math.max(p.duree, 3 * FPS);
   t += p.duree;
   process.stdout.write(`\r🎙  Voix ${i + 1}/${plans.length}`);
-}
+} });
 console.log(`\n⏱  Durée : ${(t / FPS / 60).toFixed(1)} min`);
 for (const [si, s] of sections.entries()) {
   const ps = plans.filter((p) => p.section === si);
