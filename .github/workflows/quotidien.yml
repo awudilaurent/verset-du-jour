@@ -64,6 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.ref }} # la dernière version, même si la tâche a attendu son tour (25/12 : Short de Noël publié deux fois)
           sparse-checkout: historique.txt
       - id: deja
         env:
@@ -141,6 +142,8 @@ jobs:
       CLE: ${{ needs.verif.outputs.cle }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -201,13 +204,22 @@ jobs:
       - name: Historique (garde l'automatisation active)
         if: ${{ !inputs.bonus }}
         run: |
-          echo "$CLE $(ls out/*.json | xargs -n1 basename)" >> historique.txt
+          LIGNE="$CLE $(ls out/*.json | xargs -n1 basename)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add historique.txt
-          git commit -m "Verset : $CLE"
-          # une autre tâche (vidéo paysage) peut avoir enregistré au même moment : on reprend sa version puis on renvoie
-          ok=; for i in 1 2 3 4; do git pull --rebase -q && git push -q && ok=1 && break; sleep 5; done; [ -n "$ok" ]
+          # on repart à chaque essai de la dernière version en ligne et on y ajoute notre ligne : jamais de conflit,
+          # même si une autre vidéo s'est enregistrée entre-temps
+          ok=
+          for i in 1 2 3 4 5; do
+            if git fetch -q origin "$GITHUB_REF" && git reset -q FETCH_HEAD && git checkout -q FETCH_HEAD -- historique.txt; then
+              grep -qxF "$LIGNE" historique.txt || echo "$LIGNE" >> historique.txt
+              git add historique.txt
+              git diff --cached --quiet || git commit -q -m "Verset : $CLE"
+              git push -q origin "HEAD:$GITHUB_REF" && ok=1 && break
+            fi
+            sleep 5
+          done
+          [ -n "$ok" ] && echo "✔ Enregistré : $LIGNE"
 
       # Pour l'app Studio : les vidéos des 7 derniers jours, nommées par date, dans la branche « videos »
       # (un seul commit réécrit à chaque fois : le dépôt ne grossit pas). Un échec ici ne bloque rien.
