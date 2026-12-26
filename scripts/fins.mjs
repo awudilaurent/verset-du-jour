@@ -6,10 +6,11 @@ export const RANG_EDITION = {matin: 0, midi: 1, soir: 2, serie: 3, moment: 4};
 
 export const avecAbonnement = (edition, jour) => RANG_EDITION[edition] < 3 && (jour + Math.floor(jour / 3) + RANG_EDITION[edition]) % 3 === 0;
 
+const tour = (edition, jour) => { const k = jour + (RANG_EDITION[edition] ?? 0); return k + Math.floor(k / 6); };
 // simple | court | declaration
 export const styleFin = (edition, jour) => {
   const k = jour + (RANG_EDITION[edition] ?? 0);
-  return (k + Math.floor(k / 6)) % 2 === 0 ? 'simple' : Math.floor(k / 2) % 2 ? 'declaration' : 'court';
+  return tour(edition, jour) % 2 === 0 ? 'simple' : Math.floor(k / 2) % 2 ? 'declaration' : 'court';
 };
 
 // Mots très courts, qui changent à chaque fois (les fins tirées du verset continuent, une vidéo sur deux)
@@ -27,7 +28,7 @@ const SIMPLES = {
 };
 export const finSimple = (edition, jour, moment, type) => {
   const l = SIMPLES[moment === 'nuit' ? 'nuit' : 'jour'];
-  const a = type === 'declaration' ? {mot: 'Je le déclare', sous: ''} : l[(Math.floor(jour / 2) + (RANG_EDITION[edition] ?? 0) * 4) % l.length];
+  const a = type === 'declaration' ? {mot: 'Je le déclare', sous: ''} : l[(Math.floor(tour(edition, jour) / 2) + (RANG_EDITION[edition] ?? 0) * 4) % l.length];
   // « Écris : Amen, et bonne nuit. » se dit d'une traite ; « et partage… » fait une deuxième phrase
   const voix = !a.sous ? `Écris : ${a.mot}.` : a.sous.startsWith('et partage') ? `Écris : ${a.mot}. Et${a.sous.slice(2)}.` : `Écris : ${a.mot}${a.sous.startsWith('et ') ? ',' : ''} ${a.sous}.`;
   return {...a, style: 'simple', voix};
