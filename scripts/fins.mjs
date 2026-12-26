@@ -12,19 +12,22 @@ export const styleFin = (edition, jour) => {
   return (k + Math.floor(k / 6)) % 2 === 0 ? 'simple' : Math.floor(k / 2) % 2 ? 'declaration' : 'court';
 };
 
+// Mots très courts, qui changent à chaque fois (les fins tirées du verset continuent, une vidéo sur deux)
+const P = "et partage à quelqu'un";
 const SIMPLES = {
   jour: [
-    {mot: 'Amen', sous: 'si tu reçois cette parole'}, {mot: 'Je reçois', sous: ''}, {mot: 'Amen, je reçois', sous: ''},
-    {mot: "J'y crois", sous: "et partage à quelqu'un que tu aimes"}, {mot: 'Amen', sous: ''}, {mot: 'Merci Seigneur', sous: "et partage à quelqu'un"},
+    {mot: 'Amen', sous: 'si tu reçois cette parole'}, {mot: 'Je reçois', sous: ''}, {mot: 'Merci Seigneur', sous: P}, {mot: "J'y crois", sous: ''},
+    {mot: 'Amen, je reçois', sous: ''}, {mot: 'Gloire à Dieu', sous: P}, {mot: "C'est pour moi", sous: ''}, {mot: 'Alléluia', sous: P},
+    {mot: 'Oui Seigneur', sous: ''}, {mot: 'Amen', sous: "et partage à quelqu'un que tu aimes"}, {mot: 'Dieu est bon', sous: ''}, {mot: 'Merci Jésus', sous: ''}, {mot: 'Je crois', sous: P},
   ],
   nuit: [
-    {mot: 'Amen', sous: 'et bonne nuit'}, {mot: 'Je reçois', sous: 'et dors en paix'}, {mot: 'Merci Seigneur', sous: 'pour cette journée'},
-    {mot: 'Amen, je reçois', sous: ''}, {mot: 'Amen', sous: 'et dors en paix'},
+    {mot: 'Amen', sous: 'et bonne nuit'}, {mot: 'Je reçois', sous: 'et dors en paix'}, {mot: 'Merci Seigneur', sous: 'pour cette journée'}, {mot: 'Amen, je reçois', sous: ''},
+    {mot: 'Dieu veille', sous: 'et dors en paix'}, {mot: 'Gloire à Dieu', sous: ''}, {mot: 'Merci Jésus', sous: 'et bonne nuit'},
   ],
 };
 export const finSimple = (edition, jour, moment, type) => {
   const l = SIMPLES[moment === 'nuit' ? 'nuit' : 'jour'];
-  const a = type === 'declaration' ? {mot: 'Je le déclare', sous: ''} : l[(Math.floor(jour / 2) + (RANG_EDITION[edition] ?? 0) * 2) % l.length];
+  const a = type === 'declaration' ? {mot: 'Je le déclare', sous: ''} : l[(Math.floor(jour / 2) + (RANG_EDITION[edition] ?? 0) * 4) % l.length];
   // « Écris : Amen, et bonne nuit. » se dit d'une traite ; « et partage… » fait une deuxième phrase
   const voix = !a.sous ? `Écris : ${a.mot}.` : a.sous.startsWith('et partage') ? `Écris : ${a.mot}. Et${a.sous.slice(2)}.` : `Écris : ${a.mot}${a.sous.startsWith('et ') ? ',' : ''} ${a.sous}.`;
   return {...a, style: 'simple', voix};
