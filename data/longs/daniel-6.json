@@ -1,0 +1,231 @@
+{
+  "id": "daniel-6",
+  "format": "etude",
+  "titreYoutube": "Daniel 6 : La fosse aux lions et la fidélité | Étude biblique en 4 questions",
+  "accroche": true,
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "ÉTUDE BIBLIQUE",
+          "titre": "Daniel 6",
+          "sous": "Fidélité face aux lions",
+          "voix": "Darius appose son sceau royal sur le décret irrévocable. Dans sa chambre haute, Daniel ouvre ses fenêtres vers Jérusalem. Il se met à genoux trois fois par jour pour prier son Dieu. Des hommes jaloux l'observent en cachette et préparent son accusation. La fosse aux lions attend déjà le serviteur fidèle. Découvrons ensemble les vérités de ce chapitre 6 du livre de Daniel."
+        },
+        {
+          "k": "liste",
+          "titre": "Les 4 questions",
+          "numeros": true,
+          "items": [
+            {
+              "t": "Qui sont les acteurs ?",
+              "voix": "On va le lire avec quatre questions simples. Un : quels sont les acteurs de ce texte ?"
+            },
+            {
+              "t": "Que fait chacun ?",
+              "voix": "Deux : quelles sont les actions menées par chaque personnage ?"
+            },
+            {
+              "t": "Quels détails particuliers ?",
+              "voix": "Trois : quels sont les détails particuliers ?"
+            },
+            {
+              "t": "Quelles leçons ?",
+              "voix": "Et quatre : quelles leçons ce texte nous enseigne-t-il ?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "La lecture",
+      "fond": "etoiles",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 0,
+          "titre": "La lecture",
+          "voix": "Commençons par lire le texte. Daniel, chapitre 6."
+        },
+        {
+          "k": "lecture",
+          "livre": 27,
+          "chapitre": 6,
+          "nomLivre": "Daniel",
+          "de": 1,
+          "a": 28
+        }
+      ]
+    },
+    {
+      "nom": "Les acteurs",
+      "fond": "vagues",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 1,
+          "titre": "Les acteurs",
+          "voix": "Première question : qui sont les acteurs de ce texte ?"
+        },
+        {
+          "k": "liste",
+          "titre": "Les acteurs",
+          "items": [
+            {
+              "t": "Darius",
+              "s": "Roi des Mèdes et des Perses",
+              "voix": "Darius est le roi qui établit le décret sous la pression des chefs."
+            },
+            {
+              "t": "Daniel",
+              "s": "Chef ayant un esprit supérieur",
+              "voix": "Daniel sert le roi avec fidélité et continue de prier son Dieu."
+            },
+            {
+              "t": "Les chefs et les satrapes",
+              "s": "Conspirateurs jaloux de Daniel",
+              "voix": "Les chefs et les satrapes cherchent une occasion d'accuser Daniel auprès du roi."
+            },
+            {
+              "t": "Le Dieu de Daniel",
+              "s": "Le Dieu vivant et éternel",
+              "voix": "Dieu envoie son ange pour fermer la gueule des lions et sauver Daniel."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Les actions",
+      "fond": "aurore",
+      "palette": "foret",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 2,
+          "titre": "Les actions",
+          "voix": "Deuxième question : que fait chaque personnage ?"
+        },
+        {
+          "k": "liste",
+          "titre": "Qui fait quoi ?",
+          "items": [
+            {
+              "t": "Darius",
+              "s": "Écrit le décret puis cherche à sauver Daniel",
+              "voix": "Darius signe le décret irrévocable. Ensuite, il passe la nuit à jeun et cherche à délivrer Daniel."
+            },
+            {
+              "t": "Les chefs et les satrapes",
+              "s": "Poussent le roi à signer le décret",
+              "voix": "Ils piègent Daniel en utilisant son attachement à la loi de son Dieu."
+            },
+            {
+              "t": "Daniel",
+              "s": "Prie Dieu trois fois par jour",
+              "voix": "Daniel continue de prier aux fenêtres ouvertes, sans modifier sa conduite."
+            },
+            {
+              "t": "Le Dieu de Daniel",
+              "s": "Envoie son ange dans la fosse",
+              "voix": "Dieu protège Daniel et ferme la gueule des lions affamés."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Les détails",
+      "fond": "bokeh",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 3,
+          "titre": "Les détails",
+          "voix": "Troisième question : quels sont les détails particuliers ?"
+        },
+        {
+          "k": "citation",
+          "texte": "les fenêtres de la chambre supérieure étaient ouvertes dans la direction de Jérusalem",
+          "ref": "Daniel 6:10",
+          "voix": "Daniel garde les yeux tournés vers la promesse de Dieu. Sa prière reste publique et régulière malgré la menace du décret."
+        },
+        {
+          "k": "citation",
+          "texte": "il passa la nuit à jeun, il ne fit point venir de concubine auprès de lui",
+          "ref": "Daniel 6:18",
+          "voix": "Le roi Darius éprouve un profond regret pour sa décision. Il refuse tout plaisir pendant que Daniel est dans la fosse."
+        },
+        {
+          "k": "citation",
+          "texte": "Mon Dieu a envoyé son ange et fermé la gueule des lions",
+          "ref": "Daniel 6:22",
+          "voix": "Daniel témoigne de l'intervention divine immédiate. L'innocence de Daniel est reconnue devant Dieu et devant le roi."
+        }
+      ]
+    },
+    {
+      "nom": "Les leçons",
+      "fond": "rayons",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 4,
+          "titre": "Les leçons",
+          "voix": "Quatrième question : quelles leçons ce texte nous enseigne-t-il ?"
+        },
+        {
+          "k": "liste",
+          "titre": "Ce que Daniel 6 nous enseigne",
+          "numeros": true,
+          "items": [
+            {
+              "t": "La fidélité se voit dans le travail",
+              "s": "Servir Dieu avec un esprit supérieur",
+              "voix": "Première leçon, la fidélité quotidienne se remarque dans nos tâches. Daniel surpassait les autres par sa conduite irréprochable au service du royaume."
+            },
+            {
+              "t": "La prière ne se négocie pas",
+              "s": "Garder ses habitudes spirituelles malgré l'opposition",
+              "voix": "Deuxième leçon, la menace ne doit pas éteindre notre prière. Daniel continue de louer Dieu trois fois par jour comme auparavant."
+            },
+            {
+              "t": "Dieu soutient ceux qui lui font confiance",
+              "s": "Une foi maintenue devant l'adversité",
+              "voix": "Troisième leçon, Dieu agit en faveur de ceux qui restent intègres. Aucune blessure n'est trouvée sur Daniel parce qu'il a eu confiance en son Dieu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "retour",
+          "voix": "Devant ta fenêtre ou dans ta chambre, tu peux plier les genoux aujourd'hui. Les pressions autour de toi ne changent pas la présence de ton Dieu. Tu peux lui faire confiance avec un cœur paisible."
+        },
+        {
+          "k": "question",
+          "texte": "Comment gardes-tu ta fidélité à Dieu dans tes occupations quotidiennes ?",
+          "voix": "Comment gardes-tu ta fidélité à Dieu dans tes occupations quotidiennes ? Écris ta réponse dans les commentaires ci-dessous. Et partage cette étude à quelqu'un qui en a besoin."
+        },
+        {
+          "k": "fin",
+          "voix": "Garde cette parole dans ton cœur. À bientôt.",
+          "sansAbonnement": true
+        }
+      ]
+    }
+  ]
+}
