@@ -6,6 +6,7 @@
 //   dimanche psaume      « Un psaume lu et médité »
 // Chaque format dit : quel passage prendre (data/longs/programme.json), quelle consigne donner à Gemini,
 // quels contrôles faire sur sa réponse, et comment en faire la fiche de la vidéo (mêmes plans que la méditation).
+import {finLongue} from './fins.mjs';
 export const FORMATS_COURTS = ['semaine', 'priere', 'personnage', 'promesses', 'psaume'];
 export const HEURE_COURTS = 18; // heure de Lomé, juste avant le pic d'audience (18 h – 21 h)
 
@@ -187,7 +188,7 @@ export const ficheCourte = (format, p, textes, r, id) => {
   const lecture = (t) => ({k: 'lecture', livre: t.p.livre, chapitre: t.p.chapitre, nomLivre: t.p.nom, de: t.p.verset ?? t.versets[0].n, a: t.p.verset ?? t.versets.at(-1).n});
   const priere = (titre = 'Prions ensemble') => ({nom: 'La prière', fond: 'bokeh', palette: 'or', plans: [{k: 'chapitre', num: 3, titre, voix: 'Prions ensemble.'}, ...r.priere.map((l) => ({k: 'priere', voix: l}))]});
   const fin = (palette) => ({nom: 'Et toi ?', fond: 'particules', palette, plans: [{k: 'retour', voix: r.retour}, {k: 'question', texte: r.question.texte, voix: r.question.voix},
-    {k: 'fin', voix: 'Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt.'}]});
+    finLongue('Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt.')]});
   const base = {id, format, titreYoutube: r.titreYoutube, accroche: true};
   if (format === 'semaine') return {...base, sections: [
     {nom: 'Introduction', fond: 'rayons', palette: 'aube', plans: [{k: 'titre', surtitre: 'UN VERSET POUR TA SEMAINE', titre: refDe(p), sous: r.sous, voix: r.intro}]},

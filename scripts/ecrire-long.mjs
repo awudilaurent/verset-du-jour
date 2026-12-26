@@ -5,6 +5,7 @@
 //  - chaque personnage cité doit apparaître dans le texte ;
 //  - références limitées au chapitre étudié, longueurs maîtrisées, pas de tiret cadratin.
 // Si aucune réponse ne passe les contrôles, le script s'arrête en erreur : rien n'est fabriqué ni publié.
+import {finLongue} from './fins.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {STYLE, stylePb, dejaRacontees, memeHistoire} from './style-longs.mjs';
@@ -227,7 +228,7 @@ const doc = COURT ? ficheCourte(format, p, textes, r, id) : format === 'meditati
     ]},
     {nom: 'La prière', fond: 'bokeh', palette: 'or', plans: [{k: 'chapitre', num: 3, titre: 'Prions ensemble', voix: 'Prions ensemble.'}, ...r.priere.map((l) => ({k: 'priere', voix: l}))]},
     {nom: 'Et toi ?', fond: 'particules', palette: 'aube', plans: [{k: 'retour', voix: r.retour}, {k: 'question', texte: r.question.texte, voix: r.question.voix},
-      {k: 'fin', voix: 'Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt.'}]},
+      finLongue('Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt.')]},
   ],
 } : {
   id, format, titreYoutube: r.titreYoutube, accroche: true,
@@ -261,7 +262,7 @@ const doc = COURT ? ficheCourte(format, p, textes, r, id) : format === 'meditati
       {k: 'liste', titre: `Ce que ${ref} nous enseigne`, numeros: true, items: r.lecons.map((l) => ({t: l.t, ...(l.s ? {s: l.s} : {}), voix: l.voix}))},
     ]},
     {nom: 'Et toi ?', fond: 'particules', palette: 'mer', plans: [{k: 'retour', voix: r.retour}, {k: 'question', texte: r.question.texte, voix: r.question.voix},
-      {k: 'fin', voix: 'Abonne-toi pour ne rater aucune étude. À bientôt.'}]},
+      finLongue('Abonne-toi pour ne rater aucune étude. À bientôt.')]},
   ],
 };
 fs.writeFileSync(path.join(racine, 'data', 'longs', `${id}.json`), JSON.stringify(doc, null, 2));

@@ -37,6 +37,7 @@ export type VersetProps = {
   encouragement?: string[] | null; // midi : phrases du message, affichées une à une au rythme de la voix (à la place du schéma)
   etiquette?: string; // titre de la partie « message » (sinon « POUR AUJOURD'HUI »)
   ctaMot?: string; // mot à écrire en commentaire (sinon « Amen »)
+  abonnement?: boolean; // false : la vidéo se termine sans « Abonne-toi »
   ctaSous?: string; // phrase sous l'appel (sinon « et partage à quelqu'un qui en a besoin »)
   moment?: string; // ciel imposé : jour, crepuscule, nuit
   photos?: (string | null)[] | null; // vraies photos en fond, une par partie (essai)
@@ -173,7 +174,7 @@ const Application: React.FC<{texte: string; p: Palette; duree: number; etapes: E
   );
 };
 
-const Cta: React.FC<{compte: string; p: Palette; duree: number; mot?: string; sous?: string}> = ({compte, p, duree, mot = 'Amen', sous = "et partage à quelqu'un qui en a besoin"}) => {
+const Cta: React.FC<{compte: string; p: Palette; duree: number; mot?: string; sous?: string; abonnement?: boolean}> = ({compte, p, duree, mot = 'Amen', sous = "et partage à quelqu'un qui en a besoin", abonnement = true}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const o = useFondu(duree, 12, 1);
@@ -187,7 +188,7 @@ const Cta: React.FC<{compte: string; p: Palette; duree: number; mot?: string; so
           <div style={{fontSize: mot.length > 38 ? 64 : 70, color: p.accent, fontStyle: 'italic'}}>«&nbsp;{mot}&nbsp;»</div>
         </div>
       ) : (
-        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: mot.length > 16 ? 60 : mot.length > 11 ? 68 : mot.length > 6 ? 76 : 92, color: p.texte, textAlign: 'center', lineHeight: 1.2}}>
+        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: (mot.length > 16 ? 60 : mot.length > 11 ? 68 : mot.length > 6 ? 76 : 92) * (sous ? 1 : 1.15), color: p.texte, textAlign: 'center', lineHeight: 1.2}}>
           Écris <span style={{color: p.accent, fontStyle: 'italic', whiteSpace: 'nowrap'}}>«&nbsp;{mot}&nbsp;»</span>
         </div>
       )}
@@ -198,7 +199,7 @@ const Cta: React.FC<{compte: string; p: Palette; duree: number; mot?: string; so
         {sous}
       </div>
       <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 44, color: p.texte, marginTop: 80, textAlign: 'center', opacity: interpolate(f, [30, 45], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}}>
-        🔔 Abonne-toi pour ton verset chaque jour
+        {abonnement ? '🔔 Abonne-toi pour ton verset chaque jour' : null}
       </div>
       <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 38, color: p.accent, marginTop: 30, letterSpacing: 2}}>
         {compte}
@@ -254,7 +255,7 @@ export const VersetVideo: React.FC<VersetProps> = (props) => {
         {voix ? <Sequence from={MARGE_VOIX}><Audio src={staticFile(voix.application.src)} /></Sequence> : null}
       </Sequence>
       <Sequence from={t.debutCta} durationInFrames={t.dureeCta}>
-        <Cta compte={props.compte} p={p} duree={t.dureeCta} mot={props.ctaMot} sous={props.ctaSous} />
+        <Cta compte={props.compte} p={p} duree={t.dureeCta} mot={props.ctaMot} sous={props.ctaSous} abonnement={props.abonnement} />
         {voix ? <Sequence from={MARGE_VOIX}><Audio src={staticFile(voix.cta.src)} /></Sequence> : null}
       </Sequence>
     </AbsoluteFill>
