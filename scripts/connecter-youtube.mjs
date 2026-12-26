@@ -15,6 +15,7 @@ import http from 'node:http';
 const args = process.argv.slice(2);
 const opt = (nom) => (args.includes(nom) ? args[args.indexOf(nom) + 1] : undefined);
 const depot = opt('--depot') ?? 'awudilaurent/verset-du-jour';
+const attendue = opt('--chaine') ?? 'Verset du jour'; // nom de la chaîne à relier
 const fichierClient = opt('--client');
 if (!fichierClient || !fs.existsSync(fichierClient)) {
   console.error('✖ Indique le fichier JSON de ton ID client OAuth : --client chemin/vers/client_secret_....json');
@@ -73,9 +74,13 @@ const chaine = await (await fetch('https://www.googleapis.com/youtube/v3/channel
 })).json();
 const nom = chaine.items?.[0]?.snippet?.title ?? '(nom inconnu)';
 console.log(`2. Chaîne autorisée : « ${nom} »`);
+// Mauvaise chaîne choisie : on n'enregistre rien (sinon les vidéos partiraient au mauvais endroit)
+const simple = (t) => t.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
+if (!simple(nom).includes(simple(attendue))) { console.error(`✖ Ce n'est pas « ${attendue} » : rien n'a été changé. Relance et choisis la bonne chaîne.`); process.exit(1); }
+const compte = spawnSync('gh', ['auth', 'token', '--user', depot.split('/')[0]], {encoding: 'utf8'}).stdout?.trim();
 
 const secret = (nomSecret, valeur) => {
-  const r = spawnSync('gh', ['secret', 'set', nomSecret, '-R', depot], {input: valeur, encoding: 'utf8'});
+  const r = spawnSync('gh', ['secret', 'set', nomSecret, '-R', depot], {input: valeur, encoding: 'utf8', env: {...process.env, ...(compte ? {GH_TOKEN: compte} : {})}});
   if (r.status !== 0) throw new Error(`gh secret set ${nomSecret} : ${r.stderr}`);
 };
 secret('YT_CLIENT_ID', client.client_id);
