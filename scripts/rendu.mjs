@@ -13,6 +13,7 @@ import path from 'node:path';
 import {creerMoteur, genererVoix, lecturePerso, voixPerso} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
 import {appelPersonnalise, styleDuJour} from './appel.mjs';
+import {avecAbonnement, finSimple, styleFin} from './fins.mjs';
 import {motsCles, seoVerset, titreVerset, NOM_TYPE} from './seo.mjs';
 // Pas de tiret cadratin (« — ») dans les textes ni les descriptions : remplacé par une virgule
 const sansTirets = (x) => (typeof x === 'string' ? x.replace(/\s*—\s*/g, ', ').replace(/\s+–\s+/g, ', ').replace(/^, /gm, '')
@@ -137,6 +138,9 @@ const enrichir0 = (v) => (v.encouragement ? {...v, intro: '', cta: TYPES[v.type]
   : EDITION === 'matin' && !v.intro ? {...v, intro: GESTES_MATIN[Math.floor(Date.now() / 86400000) % GESTES_MATIN.length]} : v);
 // Fin personnalisée selon le verset (--appel, ou "appelPersonnalise": true dans config.json) : voir scripts/appel.mjs
 const appels = {};
+// Fins variées : « Abonne-toi » une fois sur trois, et souvent un mot tout simple à écrire (scripts/fins.mjs)
+const FINS_VARIEES = config.finsVariees !== false;
+const abonner = !FINS_VARIEES || avecAbonnement(EDITION, N_JOUR);
 const enrichir = (v, i) => (appels[i] ? {...enrichir0(v), cta: appels[i].voix} : enrichir0(v));
 
 // --bonus : « un autre verset » (bouton de l'app). Un verset au hasard, d'un autre thème que celui du jour,
@@ -200,10 +204,15 @@ if (voixActive) {
     const lecture = args.includes('--lecture') ? lecturePerso(args[args.indexOf('--lecture') + 1]) : null;
     if (lecture) { perso = {...(perso ?? {}), lecture}; console.log(`🎙  Tes lectures : ${Object.keys(lecture).join(', ')}`); }
     if (perso) console.log(`🎙  Ta voix : ${[perso.debut && 'début', perso.fin && 'fin'].filter(Boolean).join(' et ')}`);
+    if (FINS_VARIEES) {
+      if (!abonner) configDuJour.voix = {...configDuJour.voix, abonnement: ''};
+      console.log(abonner ? '🔔 Abonnement : demandé dans cette vidéo' : '🔕 Abonnement : pas dans cette vidéo');
+    }
     if (EDITION !== 'moment' && (args.includes('--appel') || config.appelPersonnalise === true)) {
       const moment = TYPES[versets[i].type]?.moment;
-      appels[i] = await appelPersonnalise(versets[i], moment === 'nuit' || moment === 'crepuscule' ? 'nuit' : moment === 'jour' ? 'jour' : 'matin',
-        args.includes('--style-fin') ? args[args.indexOf('--style-fin') + 1] : styleDuJour({midi: 1, soir: 1, serie: 1}[EDITION] ?? 0));
+      const quand = moment === 'nuit' || moment === 'crepuscule' ? 'nuit' : moment === 'jour' ? 'jour' : 'matin';
+      const style = args.includes('--style-fin') ? args[args.indexOf('--style-fin') + 1] : FINS_VARIEES ? styleFin(EDITION, N_JOUR) : styleDuJour({midi: 1, soir: 1, serie: 1}[EDITION] ?? 0);
+      appels[i] = style === 'simple' ? finSimple(EDITION, N_JOUR, quand, versets[i].type) : await appelPersonnalise(versets[i], quand, style);
       console.log(appels[i] ? `💬 Fin personnalisée (${appels[i].style}) : « ${appels[i].mot} » · ${appels[i].sous}` : '💬 Fin habituelle');
     }
     voixParIndice[i] = await genererVoix(moteur, enrichir(versets[i], i), dossierPublic, cle, configDuJour, perso);
@@ -258,7 +267,7 @@ for (const i of indices) {
   const ty = TYPES[v.type] ?? {};
   const inputProps = CARTE ? {...v, compte: config.compte, musique: IMAGE ? null : 'musique/carte.wav'} : {
     ...v, photos: undefined,
-    etiquette: ty.etiquette ?? (serieDuJour ? `SÉRIE « ${serieDuJour.nom.toUpperCase()} » · ${serieDuJour.rang}/${serieDuJour.total}` : undefined), ctaMot: appels[i]?.mot ?? ty.ctaMot, ctaSous: appels[i]?.sous ?? ty.ctaSous, moment: ty.moment,
+    etiquette: ty.etiquette ?? (serieDuJour ? `SÉRIE « ${serieDuJour.nom.toUpperCase()} » · ${serieDuJour.rang}/${serieDuJour.total}` : undefined), ctaMot: appels[i]?.mot ?? ty.ctaMot, ctaSous: appels[i]?.sous ?? ty.ctaSous, abonnement: abonner, moment: ty.moment,
     compte: config.compte,
     musique: musiques.length ? `music/${musiques[i % musiques.length]}` : musiqueFond,
     voix: voixParIndice[i] ?? null,
@@ -309,7 +318,7 @@ for (const i of indices) {
       : ty.titre ? titreVerset(`${NOM_TYPE[v.type] ?? ty.titre} : ${v.questionTitre ?? v.question}`, v.reference)
       : titreVerset(v.questionTitre ?? v.question, v.reference, 'Verset du jour', serieDuJour ? `Série ${serieDuJour.nom} ${serieDuJour.rang}/${serieDuJour.total}` : null),
     description: [`${seo.entete}`, `« ${v.texte} » (Bible Louis Segond 1910)`, [CARTE ? v.meditation : v.application, seo.aide].filter(Boolean).join('\n'),
-      appels[i] ? `Écris « ${appels[i].mot} » ${appels[i].sous} 🙏` : `${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏`,
+      appels[i] ? `Écris « ${appels[i].mot} »${appels[i].sous ? ` ${appels[i].sous}` : ''} 🙏` : `${ty.ctaMot ? `Écris « ${ty.ctaMot} »` : 'Écris « Amen »'} si cette parole te parle 🙏`,
       '🔔 Abonne-toi pour recevoir un verset de la Bible chaque jour et une prière chaque soir.',
       config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}` : null, v.hashtags ?? seo.hashtags].filter(Boolean).join('\n\n'),
     motsCles: v.motsCles ? motsCles([v.reference, ...v.motsCles, ...seo.motsCles]) : seo.motsCles,

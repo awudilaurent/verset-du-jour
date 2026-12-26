@@ -249,7 +249,7 @@ const Question: React.FC<{v: Vis; p: Palette; duree: number}> = ({v, p, duree}) 
   );
 };
 
-const Fin: React.FC<{p: Palette; duree: number; compte: string}> = ({p, duree, compte}) => {
+const Fin: React.FC<{p: Palette; duree: number; compte: string; sansAbonnement?: boolean}> = ({p, duree, compte, sansAbonnement}) => {
   const {e, f} = useEntree(duree);
   const s = interpolate(f, [duree - 20, duree], [1, 0], clamp);
   const cloche = Math.sin(f / 3) * interpolate((f % 60), [0, 20, 60], [18, 0, 0], clamp);
@@ -257,10 +257,10 @@ const Fin: React.FC<{p: Palette; duree: number; compte: string}> = ({p, duree, c
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', opacity: s}}>
       <div style={{fontFamily: SERIF, fontWeight: 700, fontSize: 110, color: p.texte, opacity: e, transform: `translateY(${(1 - e) * -40}px)`}}>Verset du jour</div>
       <div style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 50, color: p.texte, opacity: 0.85 * e, marginTop: 10}}>Une parole de vie pour chaque jour</div>
-      <div style={{display: 'flex', alignItems: 'center', gap: 24, marginTop: 60, padding: '24px 60px', borderRadius: 60, background: '#e53935', color: '#fff',
+      {sansAbonnement ? null : <div style={{display: 'flex', alignItems: 'center', gap: 24, marginTop: 60, padding: '24px 60px', borderRadius: 60, background: '#e53935', color: '#fff',
         fontFamily: SANS, fontWeight: 800, fontSize: 52, transform: `scale(${spring({frame: f - 15, fps: 30, config: {damping: 10}}) * (1 + 0.04 * Math.sin(f / 8))})`}}>
         <span style={{display: "inline-block", transform: `rotate(${cloche}deg)`}}>▶</span> Abonne-toi
-      </div>
+      </div>}
       <div style={{marginTop: 40, fontFamily: SANS, fontWeight: 600, fontSize: 36, color: p.accent, opacity: interpolate(f, [30, 45], [0, 1], clamp)}}>{compte}</div>
     </AbsoluteFill>
   );
@@ -330,7 +330,7 @@ export const VersetLong: React.FC<LongProps> = ({plans, sections, musique, compt
               : v.k === 'priere' && v.accroche ? <Scene p={p} duree={pl.duree} mots={pl.mots} />
               : v.k === 'priere' ? <Priere p={p} duree={pl.duree} mots={pl.mots} />
               : v.k === 'question' ? <Question v={v} p={p} duree={pl.duree} />
-              : v.k === 'fin' ? <Fin p={p} duree={pl.duree} compte={compte} /> : null}
+              : v.k === 'fin' ? <Fin p={p} duree={pl.duree} compte={compte} sansAbonnement={v.sansAbonnement} /> : null}
           </Sequence>
         );
       })}
