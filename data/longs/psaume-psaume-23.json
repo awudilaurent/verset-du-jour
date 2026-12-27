@@ -1,0 +1,119 @@
+{
+  "id": "psaume-psaume-23",
+  "format": "psaume",
+  "titreYoutube": "Psaume 23 : L’Éternel est mon berger, je ne manquerai de rien | Psaume lu et médité",
+  "accroche": true,
+  "musique": "harpe",
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "UN PSAUME LU ET MÉDITÉ",
+          "titre": "Psaume 23",
+          "sous": "Le Seigneur te conduit en paix",
+          "voix": "Tu es assis sur une chaise en plastique devant ta boutique. Les vendeurs du marché rangent leurs étals et le vent souffle. Tu te répètes tout bas que tu as lutté toute la journée. Ta poitrine se serre en regardant les cahiers de ventes vides. La Bible te montre un berger fidèle qui marche à tes côtés. Écoute le Psaume 23."
+        }
+      ]
+    },
+    {
+      "nom": "La lecture",
+      "fond": "etoiles",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "lecture",
+          "livre": 19,
+          "chapitre": 23,
+          "nomLivre": "Psaume",
+          "de": 1,
+          "a": 6
+        }
+      ]
+    },
+    {
+      "nom": "La méditation",
+      "fond": "aurore",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 2,
+          "titre": "Méditons",
+          "voix": "Méditons ce psaume."
+        },
+        {
+          "k": "idee",
+          "grand": "Le vrai repos près des eaux paisibles",
+          "voix": "Le berger voit ton corps fatigué et tes pensées lourdes après le travail. Il ne te demande pas de courir sans arrêt par tes propres moyens. Il te guide près des eaux paisibles pour apaiser ton cœur. Là-bas, il restaure ton âme et te redonne de nouvelles forces."
+        },
+        {
+          "k": "idee",
+          "grand": "La sécurité dans la vallée de l'ombre de la mort",
+          "voix": "Quand tu marches dans la vallée de l'ombre de la mort, le chemin fait peur. L'obscurité cherche parfois à troubler tes pensées ou à te décourager. Tu ne crains aucun mal parce que le berger est là avec toi. Sa houlette et son bâton te rassurent dans les moments difficiles."
+        },
+        {
+          "k": "idee",
+          "grand": "Une table dressée en face de tes adversaires",
+          "voix": "Même quand des adversaires se dressent contre toi, Dieu ne t'abandonne pas dans le besoin. Il dresses devant toi une table abondante et oins d'huile ta tête avec soin. Ta coupe déborde de bénédictions et sa grâce t'accompagne tous les jours de ta vie."
+        }
+      ]
+    },
+    {
+      "nom": "La prière",
+      "fond": "bokeh",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 3,
+          "titre": "Prions ensemble",
+          "voix": "Prions ensemble."
+        },
+        {
+          "k": "priere",
+          "voix": "Éternel mon berger, je dépose toute ma fatigue entre tes mains ce soir."
+        },
+        {
+          "k": "priere",
+          "voix": "Dirige-moi près des eaux paisibles et restaure mon âme troublée."
+        },
+        {
+          "k": "priere",
+          "voix": "Sois avec moi dans la vallée sombre et rassure-moi par ta présence."
+        },
+        {
+          "k": "priere",
+          "voix": "Que le bonheur et la grâce m'accompagnent tous les jours de ma vie."
+        },
+        {
+          "k": "priere",
+          "voix": "Au nom de Jésus. Amen."
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "retour",
+          "voix": "Tu es toujours assis sur cette chaise en plastique devant la boutique. Les soucis du commerce n'ont pas tous disparu, mais ton esprit est apaisé. Tu sais désormais que tu ne marcheras plus jamais tout seul sur ce chemin."
+        },
+        {
+          "k": "question",
+          "texte": "Quel verset du Psaume 23 fortifie ton cœur ce soir ?",
+          "voix": "Quel verset du Psaume 23 fortifie ton cœur ce soir ? Partage ta pensée dans les commentaires pour encourager un frère ou une sœur. Écris Amen si cette parole te parle."
+        },
+        {
+          "k": "fin",
+          "voix": "Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt."
+        }
+      ]
+    }
+  ]
+}
