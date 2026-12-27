@@ -102,3 +102,4 @@
 2026-12-26-soir soir-023.json
 2026-12-27 jour-001.json
 2026-12-27-midi midi-009.json
+2026-12-27-carte carte-007.json
