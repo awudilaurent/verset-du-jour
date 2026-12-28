@@ -1,0 +1,122 @@
+{
+  "id": "semaine-proverbes-16-3",
+  "format": "semaine",
+  "titreYoutube": "Remets tes projets entre les mains de Dieu | Proverbes 16:3 | Un verset pour ta semaine",
+  "accroche": true,
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "UN VERSET POUR TA SEMAINE",
+          "titre": "Proverbes 16:3",
+          "sous": "L'Éternel dirige chacun de tes pas",
+          "voix": "Tu attends devant le bureau fermé, dossier en main. Le bruit des motos dans la rue couvre presque tes pensées. Tu te répètes tout bas que ce dossier doit absolument être accepté ce matin. La peur de l'échec te serre soudain la poitrine. Tu traverses un moment difficile. Pourtant, la sagesse de la Parole de Dieu vient transformer ta manière d'avancer. Voici ton verset pour cette semaine."
+        }
+      ]
+    },
+    {
+      "nom": "Le verset",
+      "fond": "etoiles",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "lecture",
+          "livre": 20,
+          "chapitre": 16,
+          "nomLivre": "Proverbes",
+          "de": 3,
+          "a": 3
+        },
+        {
+          "k": "idee",
+          "grand": "Dieu pèse les esprits et oriente tes pas",
+          "voix": "Dans le livre des Proverbes, au chapitre 16, verset 3, la Bible dit : Recommande à l’Éternel tes œuvres, Et tes projets réussiront. Dans tout ce chapitre, le roi Salomon explique que l'homme forme des projets dans son cœur, mais que c'est l'Éternel qui pèse les esprits et dirige réellement nos pas. Nous pensons souvent que nos seuls efforts personnels suffisent pour réussir. Or, la parole de Dieu montre que toute décision dépend de lui et qu'il établit des balances justes dans notre travail."
+        }
+      ]
+    },
+    {
+      "nom": "Cette semaine",
+      "fond": "aurore",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "liste",
+          "titre": "Cette semaine",
+          "items": [
+            {
+              "t": "Dépose tes intentions avant d'agir",
+              "voix": "Avant de frapper à une porte, de soumettre un dossier ou de signer un contrat, arrête-toi un instant pour parler franchement à Dieu. Remets-lui tes activités et demande-lui d'épurer les motivations secrètes de ton cœur."
+            },
+            {
+              "t": "Marche avec droiture et justice",
+              "voix": "Refuse fermement les raccourcis malhonnêtes ou les fausses promesses pour accélérer la réussite d'une affaire. Le chapitre 16 rappelle qu'un peu de bien acquis avec justice vaut beaucoup mieux que de grands revenus bâtis sur la fraude."
+            },
+            {
+              "t": "Accepte que Dieu oriente tes démarches",
+              "voix": "Quand une opportunité se ferme ou qu'une réponse tarde à venir, garde un esprit paisible sans céder à la panique. Rappelle-toi que si le cœur de l'homme médite sa voie, c'est l'Éternel qui maîtrise l'issue finale de chaque situation."
+            }
+          ]
+        },
+        {
+          "k": "idee",
+          "grand": "Note tes projets et prie chaque matin",
+          "voix": "Cette semaine, prends une feuille et écris la liste de tes démarches les plus importantes. Chaque matin, pose tes mains sur cette feuille et présente ces lignes à Dieu en lui demandant de guider tes décisions."
+        }
+      ]
+    },
+    {
+      "nom": "La prière",
+      "fond": "bokeh",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 3,
+          "titre": "Prions ensemble",
+          "voix": "Prions ensemble."
+        },
+        {
+          "k": "priere",
+          "voix": "Éternel mon Dieu, je te recommande toutes les œuvres de mes mains pour cette nouvelle semaine."
+        },
+        {
+          "k": "priere",
+          "voix": "Éloigne de mon cœur toute arrogance et donne-moi la sagesse d'agir avec justice."
+        },
+        {
+          "k": "priere",
+          "voix": "Prends le contrôle de mes projets et dirige mes pas selon ta volonté divine."
+        },
+        {
+          "k": "priere",
+          "voix": "Au nom de Jésus. Amen."
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "retour",
+          "voix": "Tu es toujours debout devant ce même bureau, ton dossier bien tenu sous le bras. La chaleur de la journée est toujours là, mais l'inquiétude étouffante a quitté ton cœur. Tu t'avances désormais avec la sérénité de celui qui sait que Dieu conduit sa marche."
+        },
+        {
+          "k": "question",
+          "texte": "Quel projet confies-tu à Dieu cette semaine ?",
+          "voix": "Quel est le projet important que tu choisis de recommander à l'Éternel aujourd'hui ? Partage ton intention dans les commentaires afin que nous priions ensemble. Écris Amen si cette parole te parle."
+        },
+        {
+          "k": "fin",
+          "voix": "Prends cette parole avec toi, et avance en paix. À bientôt.",
+          "sansAbonnement": true
+        }
+      ]
+    }
+  ]
+}
