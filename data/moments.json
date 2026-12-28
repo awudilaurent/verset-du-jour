@@ -43,5 +43,15 @@
     "cta": "Écris : Jésus est né. Et envoie cette vidéo à quelqu'un qui est seul à Noël."
    }
   }
+ },
+ {
+  "date": "2026-12-31",
+  "nom": "Dernier soir de l'année",
+  "long": "fin-annee-2026"
+ },
+ {
+  "date": "2027-01-01",
+  "nom": "Nouvelle année",
+  "long": "nouvelle-annee-2027"
  }
 ]

@@ -14,7 +14,7 @@ const video = path.join(path.dirname(fichierMeta), meta.fichier);
 const HEURES = {meditation: 19, etude: 16, semaine: 18, priere: 18, personnage: 18, promesses: 18, psaume: 18, moment: 18};
 const maintenant = new Date();
 const quand = heure ? new Date(heure)
-  : new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), maintenant.getUTCDate(), HEURES[meta.format] ?? 19));
+  : new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), maintenant.getUTCDate(), meta.heure ?? HEURES[meta.format] ?? 19));
 const programmer = quand - maintenant > 15 * 60 * 1000;
 console.log(`${meta.titre}\n${programmer ? `Programmé pour ${quand.toISOString()}` : 'Publication immédiate'}`);
 

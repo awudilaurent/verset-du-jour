@@ -1,0 +1,151 @@
+{
+ "id": "nouvelle-annee-2027",
+ "format": "moment",
+ "heure": 7,
+ "titreYoutube": "Prière du 1er janvier 2027 : confie ton année à Dieu | Psaume 121",
+ "accroche": true,
+ "musique": "harpe",
+ "hashtags": "#nouvelleannée #1erjanvier #prière #psaume121 #bible #versetdujour",
+ "motsCles": [
+  "prière nouvel an",
+  "prière du 1er janvier",
+  "prière pour la nouvelle année 2027",
+  "bonne année chrétienne",
+  "psaume 121",
+  "confier son année à dieu",
+  "prière du matin nouvelle année"
+ ],
+ "photos": "le premier matin de l'année, vécu simplement : lever du soleil, route vide le matin, montagne, porte ouverte, mains, maison, enfants africains de dos, personne qui marche ; jamais d'alcool ni de feu d'artifice au premier plan",
+ "sections": [
+  {
+   "nom": "Introduction",
+   "fond": "rayons",
+   "palette": "aube",
+   "plans": [
+    {
+     "k": "titre",
+     "surtitre": "1ER JANVIER 2027",
+     "titre": "Confie ton année à Dieu",
+     "sous": "Une prière avec le Psaume 121",
+     "voix": "Le jour se lève. La rue est vide, et la maison dort encore. Tu ouvres la porte, et l'air est frais. Devant toi, il y a douze mois que tu ne connais pas. Une joie, peut-être. Une épreuve aussi. Avant de faire le premier pas, confie cette année à Dieu, avec le Psaume 121."
+    }
+   ]
+  },
+  {
+   "nom": "D'où vient le secours",
+   "fond": "nuages",
+   "palette": "aube",
+   "plans": [
+    {
+     "k": "chapitre",
+     "num": 1,
+     "titre": "D'où vient le secours ?",
+     "voix": "Ce psaume, les voyageurs le chantaient en route."
+    },
+    {
+     "k": "lecture",
+     "livre": 19,
+     "chapitre": 121,
+     "nomLivre": "Psaume",
+     "de": 1,
+     "a": 4
+    },
+    {
+     "k": "idee",
+     "grand": "Celui qui te garde ne dort pas",
+     "voix": "Un voyageur regarde les montagnes devant lui. Il ne sait pas ce qui l'attend sur le chemin. Il se pose une question simple : qui va m'aider ? Et il répond : celui qui a fait ces montagnes."
+    }
+   ]
+  },
+  {
+   "nom": "Ton départ et ton arrivée",
+   "fond": "vagues",
+   "palette": "mer",
+   "plans": [
+    {
+     "k": "chapitre",
+     "num": 2,
+     "titre": "Ton départ et ton arrivée",
+     "voix": "Écoute la suite."
+    },
+    {
+     "k": "lecture",
+     "livre": 19,
+     "chapitre": 121,
+     "nomLivre": "Psaume",
+     "de": 5,
+     "a": 8
+    },
+    {
+     "k": "retour",
+     "voix": "Ton départ, c'est ce matin. Ton arrivée, tu ne la vois pas encore. Dieu ne te promet pas une route sans pierres. Il te promet de marcher avec toi."
+    }
+   ]
+  },
+  {
+   "nom": "La prière",
+   "fond": "bokeh",
+   "palette": "or",
+   "plans": [
+    {
+     "k": "chapitre",
+     "num": 3,
+     "titre": "Prions ensemble",
+     "voix": "Ouvre tes mains, et prions."
+    },
+    {
+     "k": "priere",
+     "voix": "Seigneur, voici cette année. Je ne la connais pas, mais toi, tu me connais."
+    },
+    {
+     "k": "priere",
+     "voix": "Je te confie ma maison, et chaque personne qui y dort."
+    },
+    {
+     "k": "priere",
+     "voix": "Je te confie mon travail, et celui que je cherche encore."
+    },
+    {
+     "k": "priere",
+     "voix": "Je te confie mon corps, ma santé, et ceux qui sont malades."
+    },
+    {
+     "k": "priere",
+     "voix": "Garde mes enfants, sur le chemin de l'école et sur tous les autres."
+    },
+    {
+     "k": "priere",
+     "voix": "Quand j'aurai peur, rappelle-moi que tu ne dors pas."
+    },
+    {
+     "k": "priere",
+     "voix": "Quand tout ira bien, garde-moi de t'oublier."
+    },
+    {
+     "k": "priere",
+     "voix": "Garde mon départ et mon arrivée, dès maintenant et à jamais. Amen."
+    }
+   ]
+  },
+  {
+   "nom": "Le premier pas",
+   "fond": "aurore",
+   "palette": "aube",
+   "plans": [
+    {
+     "k": "retour",
+     "voix": "Le soleil est levé. Dans la maison, quelqu'un se réveille. La rue est la même qu'hier. Mais tu ne pars pas seul."
+    },
+    {
+     "k": "question",
+     "texte": "Que confies-tu à Dieu cette année ?",
+     "voix": "Que confies-tu à Dieu cette année ? Écris-le en un mot, et envoie cette prière à ta famille."
+    },
+    {
+     "k": "fin",
+     "voix": "Bonne année, à toi et à toute ta maison. Abonne-toi pour recevoir chaque jour une parole de vie."
+    }
+   ]
+  }
+ ]
+}
