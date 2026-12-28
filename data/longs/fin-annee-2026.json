@@ -24,8 +24,8 @@
     {
      "k": "titre",
      "surtitre": "31 DÉCEMBRE",
-     "titre": "Finir l'année avec Dieu",
-     "sous": "Une prière pour ce soir",
+     "titre": "Dernière prière",
+     "sous": "Pour finir l'année avec Dieu",
      "voix": "Il est presque minuit. Dehors, les gens comptent déjà. Quelqu'un rit dans la maison d'à côté. Toi, tu es resté un moment à la fenêtre. Tu penses à une chaise vide, à un message jamais envoyé, à un rêve qui n'a pas marché. Avant que l'année ferme sa porte, prends trois minutes avec Dieu."
     }
    ]
@@ -155,5 +155,32 @@
     }
    ]
   }
+ ],
+ "photosChoisies": [
+  "id:2178705",
+  "id:2148190",
+  "id:4395124",
+  "id:1838776",
+  "id:1738417",
+  "id:3617876",
+  "id:465350",
+  "id:4006343",
+  "id:7666143",
+  "id:2974646",
+  "id:3612508",
+  "id:1926414",
+  "id:5441201",
+  "id:1868418",
+  "id:4644175",
+  "id:1088141",
+  "id:2544994",
+  "id:4661763",
+  "id:5979689",
+  "id:736881",
+  "id:2178705",
+  "id:1838776",
+  "id:5114845",
+  "id:5616035",
+  "id:3605547"
  ]
 }

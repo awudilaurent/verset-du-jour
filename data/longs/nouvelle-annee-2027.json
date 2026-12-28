@@ -25,7 +25,7 @@
     {
      "k": "titre",
      "surtitre": "1ER JANVIER 2027",
-     "titre": "Confie ton année à Dieu",
+     "titre": "Confie ton année",
      "sous": "Une prière avec le Psaume 121",
      "voix": "Le jour se lève. La rue est vide, et la maison dort encore. Tu ouvres la porte, et l'air est frais. Devant toi, il y a douze mois que tu ne connais pas. Une joie, peut-être. Une épreuve aussi. Avant de faire le premier pas, confie cette année à Dieu, avec le Psaume 121."
     }
@@ -147,5 +147,35 @@
     }
    ]
   }
+ ],
+ "photosChoisies": [
+  "id:4260399",
+  "id:1852985",
+  "id:3208158",
+  "id:5216272",
+  "id:2090495",
+  "id:3197686",
+  "id:8208608",
+  "id:2051448",
+  "id:7531093",
+  "id:5784006",
+  "id:2591874",
+  "id:8467482",
+  "id:489744",
+  "id:455338",
+  "id:1807524",
+  "id:3452582",
+  "id:1412569",
+  "id:1757091",
+  "id:550622",
+  "id:663726",
+  "id:1866519",
+  "id:10222199",
+  "id:2464986",
+  "id:3804124",
+  "id:203714",
+  "id:4260399",
+  "id:1284248",
+  "id:10606906"
  ]
 }
