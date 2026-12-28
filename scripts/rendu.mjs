@@ -326,7 +326,7 @@ for (const i of indices) {
     } catch (e) { console.warn(`⚠ Aperçu non créé : ${e.message}`); }
   }
   // Métadonnées pour la publication
-  const seo = seoVerset({...v, question: v.questionTitre ?? v.question}, EDITION);
+  const seo = seoVerset({...v, question: v.questionTitre ?? v.question}, special ? 'matin' : EDITION); // « Passe le cap » : pas « Prière du soir » dans la description
   fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify(sansTirets({
     ...(apercu ?? {}),
     titre: v.titreVideo ? v.titreVideo : CARTE ? titreVerset(v.meditation.split(/[.?!]/)[0].trim(), v.reference, 'Parole du jour')
