@@ -161,6 +161,6 @@ const intro = sansTirets(introEntiere).replace(/^(voix( off)?|voice)\s*:\s*/i, '
 const question = plans.find((p) => p.vis.k === 'question');
 const hashtags = doc.hashtags ?? INFOS_COURTS[doc.format]?.hashtags ?? (doc.format === 'etude' ? '#bible #étudebiblique #parolededieu #foi #jésus #versetdujour' : '#méditation #bible #prière #foi #parolededieu #versetdujour');
 const description = `${intro}\n\n${chapitres.join('\n')}\n\n${question ? `💬 ${question.vis.texte} Réponds en commentaire.\n\n` : ''}Texte biblique : Louis Segond 1910.\n\n${config.lienChaines ? `🔗 Toutes nos chaînes : ${config.lienChaines}\n\n` : ''}${hashtags}`;
-fs.writeFileSync(path.join(racine, 'out', `long-${id}.json`), JSON.stringify({id, format: doc.format, titre: doc.titreYoutube, fichier: `long-${id}.mp4`, duree: t / FPS,
+fs.writeFileSync(path.join(racine, 'out', `long-${id}.json`), JSON.stringify({id, format: doc.format, ...(doc.heure ? {heure: doc.heure} : {}), titre: doc.titreYoutube, fichier: `long-${id}.mp4`, duree: t / FPS,
   chapitres, description, motsCles: motsClesLong(doc), ...(avecMiniature ? {miniature} : {})}, null, 2));
 console.log(`✅ ${sortie}`);

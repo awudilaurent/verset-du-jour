@@ -1,0 +1,186 @@
+{
+ "id": "fin-annee-2026",
+ "format": "moment",
+ "titreYoutube": "Prière du 31 décembre : finir l'année avec Dieu | Psaume 90",
+ "accroche": true,
+ "musique": "piano",
+ "hashtags": "#findannée #31décembre #prière #psaume90 #bible #versetdujour",
+ "motsCles": [
+  "prière fin d'année",
+  "prière du 31 décembre",
+  "prière dernier jour de l'année",
+  "merci seigneur pour cette année",
+  "psaume 90",
+  "réveillon chrétien",
+  "prière pour finir l'année"
+ ],
+ "photos": "le dernier soir de l'année, vécu simplement : ville la nuit, fenêtre éclairée, chaise vide, bougie, téléphone, mains, famille africaine à table, ciel étoilé ; jamais d'alcool, de fête en boîte de nuit ni de sapin",
+ "sections": [
+  {
+   "nom": "Introduction",
+   "fond": "etoiles",
+   "palette": "nuit",
+   "plans": [
+    {
+     "k": "titre",
+     "surtitre": "31 DÉCEMBRE",
+     "titre": "Dernière prière",
+     "sous": "Pour finir l'année avec Dieu",
+     "voix": "Il est presque minuit. Dehors, les gens comptent déjà. Quelqu'un rit dans la maison d'à côté. Toi, tu es resté un moment à la fenêtre. Tu penses à une chaise vide, à un message jamais envoyé, à un rêve qui n'a pas marché. Avant que l'année ferme sa porte, prends trois minutes avec Dieu."
+    }
+   ]
+  },
+  {
+   "nom": "Compter ses jours",
+   "fond": "vagues",
+   "palette": "nuit",
+   "plans": [
+    {
+     "k": "chapitre",
+     "num": 1,
+     "titre": "Compter ses jours",
+     "voix": "Ce soir, tout le monde compte."
+    },
+    {
+     "k": "lecture",
+     "livre": 19,
+     "chapitre": 90,
+     "nomLivre": "Psaume",
+     "de": 12,
+     "a": 12
+    },
+    {
+     "k": "idee",
+     "grand": "Compter pour garder l'essentiel",
+     "voix": "On compte les secondes, l'argent, les invités. Moïse, lui, demande à Dieu de lui apprendre à compter ses jours. Il ne veut pas en avoir peur. Il veut savoir lesquels ont vraiment compté."
+    },
+    {
+     "k": "retour",
+     "voix": "Alors regarde ton année, un instant. Pas pour la noter. Juste pour la regarder avec lui."
+    }
+   ]
+  },
+  {
+   "nom": "Avant minuit",
+   "fond": "aurore",
+   "palette": "or",
+   "plans": [
+    {
+     "k": "chapitre",
+     "num": 2,
+     "titre": "Avant minuit",
+     "voix": "Avant minuit, fais trois choses simples."
+    },
+    {
+     "k": "liste",
+     "titre": "Avant minuit",
+     "items": [
+      {
+       "t": "Dis merci",
+       "s": "Une seule chose, mais précise",
+       "voix": "Un repas, une guérison, une personne qui est restée. Choisis une chose de cette année, et dis merci à voix haute."
+      },
+      {
+       "t": "Dépose",
+       "s": "Ce que tu ne veux plus porter",
+       "voix": "Une faute, une colère, une parole qui t'a blessé. Donne-lui un nom devant Dieu. Tu n'as pas besoin de belles phrases."
+      },
+      {
+       "t": "Appelle",
+       "s": "Une personne qui te manque",
+       "voix": "Il y a peut-être quelqu'un qui passe cette soirée seul. Un appel de deux minutes peut changer sa nuit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nom": "La prière",
+   "fond": "bokeh",
+   "palette": "or",
+   "plans": [
+    {
+     "k": "chapitre",
+     "num": 3,
+     "titre": "Prions ensemble",
+     "voix": "Maintenant, prions."
+    },
+    {
+     "k": "priere",
+     "voix": "Seigneur, merci. Je suis encore là ce soir."
+    },
+    {
+     "k": "priere",
+     "voix": "Merci pour les jours de joie, et pour ta présence dans les jours difficiles."
+    },
+    {
+     "k": "priere",
+     "voix": "Je te confie ceux que nous avons perdus cette année. Console leur famille."
+    },
+    {
+     "k": "priere",
+     "voix": "Pardonne-moi ce que j'ai mal fait. Aide-moi à pardonner aussi."
+    },
+    {
+     "k": "priere",
+     "voix": "Je dépose ce qui n'a pas marché. Garde ce que je n'ai pas su garder."
+    },
+    {
+     "k": "priere",
+     "voix": "Veille sur ceux qui passent cette nuit à l'hôpital, sur la route, ou loin de chez eux."
+    },
+    {
+     "k": "priere",
+     "voix": "Et apprends-moi à bien compter mes jours. Amen."
+    }
+   ]
+  },
+  {
+   "nom": "Minuit",
+   "fond": "particules",
+   "palette": "nuit",
+   "plans": [
+    {
+     "k": "retour",
+     "voix": "Dehors, les gens comptent toujours. Tu es encore à la fenêtre. La chaise est vide, mais ton cœur est un peu plus léger. Tu prends ton téléphone, et tu appelles."
+    },
+    {
+     "k": "question",
+     "texte": "Pour quoi dis-tu merci cette année ?",
+     "voix": "Pour quoi dis-tu merci cette année ? Un seul mot suffit, en commentaire."
+    },
+    {
+     "k": "fin",
+     "voix": "Passe une bonne fin d'année, dans la paix de Dieu. On se retrouve demain matin, pour confier la nouvelle année à Dieu."
+    }
+   ]
+  }
+ ],
+ "photosChoisies": [
+  "id:2178705",
+  "id:2148190",
+  "id:4395124",
+  "id:1838776",
+  "id:6314795",
+  "id:631084",
+  "id:465350",
+  "id:4006343",
+  "id:7666143",
+  "id:2974646",
+  "id:3612508",
+  "id:1926414",
+  "id:5441201",
+  "id:1868418",
+  "id:4644175",
+  "id:1088141",
+  "id:2544994",
+  "id:4661763",
+  "id:5979689",
+  "id:736881",
+  "id:9620082",
+  "id:4779953",
+  "id:5114845",
+  "id:5616035",
+  "id:3605547"
+ ]
+}

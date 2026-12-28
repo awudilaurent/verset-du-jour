@@ -60,6 +60,15 @@ const INTROS_SIMPLES = ["Pour aujourd'hui, garde ceci.", 'Voici ce que tu peux r
 const config = JSON.parse(fs.readFileSync(path.join(racine, 'config.json'), 'utf8'));
 
 const args = process.argv.slice(2);
+// « Passe le cap » (data/passe-le-cap.json) : aux dates prévues, une vidéo écrite pour ce jour prend la place de l'édition
+// du matin, de midi ou du soir. Les autres jours, rien ne change. Pour l'enlever : vider le fichier.
+let special = null;
+if (!args.some((a) => ['--tous', '--jour', '--bonus'].includes(a))) {
+  try {
+    special = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'passe-le-cap.json'), 'utf8')).find((x) => x.date === DATE_MOMENT && x.edition === EDITION && x.texte) ?? null;
+  } catch { /* pas de vidéo spéciale */ }
+}
+const ECRIT = EDITION === 'moment' || !!special; // texte, photos et fin écrits à la main
 const jourDeLAnnee = () => {
   const d = new Date();
   return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
@@ -76,7 +85,13 @@ const rangSerie = (quand = new Date()) => {
 };
 let serieDuJour = null;
 let indices;
-if (args.includes('--tous')) indices = versets.map((_, i) => i);
+if (special) {
+  versets.push(special);
+  indices = [versets.length - 1];
+  TYPES[special.type] = special.habillage;
+  console.log(`🎆 Passe le cap : ${special.nom} — ${special.reference}`);
+}
+else if (args.includes('--tous')) indices = versets.map((_, i) => i);
 else if (args.includes('--jour')) indices = [Number(args[args.indexOf('--jour') + 1]) - 1];
 else if (EDITION === 'moment') {
   const k = versets.findIndex((v) => v.date === DATE_MOMENT && v.texte);
@@ -111,7 +126,7 @@ else if (EDITION !== 'matin') {
 else indices = [(jourDeLAnnee() - 1) % versets.length];
 // Message de midi : un vrai encouragement qui part de l'image du verset (data/encouragements-midi.json), dit d'une traite.
 // Pour revenir à l'ancien (deux phrases et un schéma) : "encouragementMidi": false dans config.json, ou --ancien-message pour un essai.
-if (EDITION === 'midi' && config.encouragementMidi !== false && !args.includes('--ancien-message')) {
+if (EDITION === 'midi' && !special && config.encouragementMidi !== false && !args.includes('--ancien-message')) {
   const messages = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'encouragements-midi.json'), 'utf8'));
   // Un midi sur trois, le message tient en deux phrases (encouragements-midi-courts.json) ; le jour change de type à chaque fois,
   // pour que les encouragements, les déclarations et les promesses y passent tous. --court ou --long pour forcer (essai).
@@ -195,7 +210,7 @@ if (voixActive) {
     const configDuJour = {...config, voix: {...config.voix, edge: {...config.voix?.edge, voix: voixDuJour}}};
     // voix Gemini : seulement avec --voix-gemini (essai) ; femme si la voix du jour est Denise, homme si c'est Henri
     // voix Gemini : avec --voix-gemini, ou une vidéo sur deux si config.voix.gemini.melange
-    const avecGemini = args.includes('--voix-gemini') || (EDITION !== 'moment' && config.voix?.gemini?.melange === true && rang(i) % 2 === 1);
+    const avecGemini = args.includes('--voix-gemini') || (!ECRIT && config.voix?.gemini?.melange === true && rang(i) % 2 === 1);
     if (avecGemini) configDuJour.voix.gemini = {voix: /Henri/.test(voixDuJour) ? 'Algieba' : 'Sulafat', ...config.voix?.gemini};
     const moteur = await creerMoteur(configDuJour);
     // ta voix (enregistrée dans le Studio) : seulement avec --ma-voix (essai) ou une fois activée dans config.json
@@ -208,7 +223,7 @@ if (voixActive) {
       if (!abonner) configDuJour.voix = {...configDuJour.voix, abonnement: ''};
       console.log(abonner ? '🔔 Abonnement : demandé dans cette vidéo' : '🔕 Abonnement : pas dans cette vidéo');
     }
-    if (EDITION !== 'moment' && (args.includes('--appel') || config.appelPersonnalise === true)) {
+    if (!ECRIT && (args.includes('--appel') || config.appelPersonnalise === true)) {
       const moment = TYPES[versets[i].type]?.moment;
       const quand = moment === 'nuit' || moment === 'crepuscule' ? 'nuit' : moment === 'jour' ? 'jour' : 'matin';
       const style = args.includes('--style-fin') ? args[args.indexOf('--style-fin') + 1] : FINS_VARIEES ? styleFin(EDITION, N_JOUR) : styleDuJour({midi: 1, soir: 1, serie: 1}[EDITION] ?? 0);
@@ -237,7 +252,7 @@ if ((args.includes('--photos') || photosMelange) && !CARTE) { // moment clé : t
   for (const i of indices) {
     const v = versets[i];
     if (!v) continue;
-    if (EDITION !== 'moment' && !args.includes('--photos') && Math.floor(rang(i) / 2) % 2 !== 0) continue;
+    if (!ECRIT && !args.includes('--photos') && Math.floor(rang(i) / 2) % 2 !== 0) continue;
     photosParIndice[i] = await chercherPhotos({
       textes: [v.encouragement ? `${v.question} (début d'une vidéo sur ce verset : ${v.texte})` : v.question, v.texte,
         v.encouragement ? `Le lieu ou l'objet dont parle ce message : ${v.application}` : v.application, `${v.mot} — ${v.texte}`],
@@ -311,7 +326,7 @@ for (const i of indices) {
     } catch (e) { console.warn(`⚠ Aperçu non créé : ${e.message}`); }
   }
   // Métadonnées pour la publication
-  const seo = seoVerset({...v, question: v.questionTitre ?? v.question}, EDITION);
+  const seo = seoVerset({...v, question: v.questionTitre ?? v.question}, special ? 'matin' : EDITION); // « Passe le cap » : pas « Prière du soir » dans la description
   fs.writeFileSync(sortie.replace(/\.(mp4|jpg)$/, '.json'), JSON.stringify(sansTirets({
     ...(apercu ?? {}),
     titre: v.titreVideo ? v.titreVideo : CARTE ? titreVerset(v.meditation.split(/[.?!]/)[0].trim(), v.reference, 'Parole du jour')
