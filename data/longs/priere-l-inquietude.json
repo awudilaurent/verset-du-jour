@@ -1,0 +1,163 @@
+{
+  "id": "priere-l-inquietude",
+  "format": "priere",
+  "titreYoutube": "Prière contre l'inquiétude qui serre le cœur | Prie avec moi",
+  "accroche": true,
+  "musique": "piano",
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "PRIE AVEC MOI",
+          "titre": "L'inquiétude",
+          "sous": "La paix qui garde tes pensées",
+          "voix": "Tu es assis à l'arrière d'un taxi-moto au milieu de la poussière. Le conducteur slalome entre les camions et les nids-de-poule. Tout bas, tu te dis : « Comment je vais payer la scolarité ce mois-ci ? » Ta gorge se serre et ta respiration devient courte. Mais Dieu te prépare une garde royale pour tes pensées. Reste avec moi trois minutes, et prions."
+        }
+      ]
+    },
+    {
+      "nom": "La parole",
+      "fond": "etoiles",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "lecture",
+          "livre": 50,
+          "chapitre": 4,
+          "nomLivre": "Philippiens",
+          "de": 7,
+          "a": 7
+        },
+        {
+          "k": "idee",
+          "grand": "La paix de Dieu garde ton cœur",
+          "voix": "Paul écrit ces lignes depuis une prison, enchaîné à un soldat romain. Il s'adresse aux chrétiens de Philippes qui connaissent des tensions et des épreuves. Au chapitre 4, verset 7, le mot « gardera » désigne une sentinelle militaire qui protège une ville. La paix de Dieu n'est pas une simple émotion passagère. C'est un soldat céleste qui monte la garde autour de ton cœur fatigué."
+        }
+      ]
+    },
+    {
+      "nom": "La prière",
+      "fond": "bokeh",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 1,
+          "titre": "Prie avec moi",
+          "voix": "Répète après moi, dans ton cœur."
+        },
+        {
+          "k": "priere",
+          "voix": "Seigneur, je viens à toi avec tout ce qui me tourmente."
+        },
+        {
+          "k": "priere",
+          "voix": "Mes calculs pour les dépenses de demain m'étouffent."
+        },
+        {
+          "k": "priere",
+          "voix": "Je fais semblant d'être fort devant ma famille."
+        },
+        {
+          "k": "priere",
+          "voix": "Pourtant, la peur de manquer me ronge le ventre."
+        },
+        {
+          "k": "priere",
+          "voix": "Tu me dis de ne m'inquiéter de rien."
+        },
+        {
+          "k": "priere",
+          "voix": "Dis maintenant à Dieu le souci précis qui t'empêche de respirer ce matin. Nomme-le tout bas.",
+          "pause": 6
+        },
+        {
+          "k": "priere",
+          "voix": "Alors je dépose cette charge entre tes mains saintes."
+        },
+        {
+          "k": "priere",
+          "voix": "Je refuse de laisser les soucis diriger ma journée."
+        },
+        {
+          "k": "priere",
+          "voix": "Établis ta paix comme une sentinelle sur mon esprit."
+        },
+        {
+          "k": "priere",
+          "voix": "Que cette paix dépasse ma propre intelligence."
+        },
+        {
+          "k": "priere",
+          "voix": "Garde mes pensées fermes en Jésus-Christ."
+        },
+        {
+          "k": "priere",
+          "voix": "Je choisis de te dire merci avant même de voir l'issue."
+        },
+        {
+          "k": "priere",
+          "voix": "Au nom de Jésus. Amen."
+        }
+      ]
+    },
+    {
+      "nom": "Déclare",
+      "fond": "aurore",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "idee",
+          "grand": "La paix de Dieu garde mes pensées",
+          "voix": "Maintenant, dis-le avec moi : la paix de Dieu garde mes pensées. Rien ne peut forcer cette garde divine.",
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "nom": "Reçois",
+      "fond": "etoiles",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "priere",
+          "voix": "Que la paix de Dieu veille sur tes pas et calme chaque battement de ton cœur. Que ton esprit demeure abrité en Jésus-Christ. Écoute encore une fois."
+        },
+        {
+          "k": "lecture",
+          "livre": 50,
+          "chapitre": 4,
+          "nomLivre": "Philippiens",
+          "de": 7,
+          "a": 7,
+          "pause": 2.5
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "aube",
+      "plans": [
+        {
+          "k": "retour",
+          "voix": "Le taxi-moto accélère et la poussière retombe sur la route goudronnée. La facture est toujours là, mais ton souffle est revenu. La sentinelle de Dieu monte la garde sur tes pensées."
+        },
+        {
+          "k": "question",
+          "texte": "Quelle inquiétude déposes-tu entre les mains de Dieu ?",
+          "voix": "Quelle inquiétude déposes-tu entre les mains de Dieu ? Partage ce qui pèse sur ton cœur pour que nous soyons unis. Écris Amen si cette parole te parle."
+        },
+        {
+          "k": "fin",
+          "voix": "Que cette parole reste avec toi. À bientôt.",
+          "sansAbonnement": true
+        }
+      ]
+    }
+  ]
+}
