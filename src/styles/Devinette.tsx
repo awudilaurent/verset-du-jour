@@ -19,8 +19,8 @@ const Dessin: React.FC<{n: number; f: number; l: Ligne}> = ({n, f, l}) => (
   <svg width="800" height="560" viewBox="0 0 800 560" style={{display: 'block'}}>
     {n === 1 ? <g>{[0, 1, 2].map((c) => [...Array(3 + c)].map((_, k) => { const a = va(f, l.debut + 8 + k * 4 + c * 3, l.debut + 18 + k * 4 + c * 3); return <g key={`${c}${k}`} transform={`translate(${200 + c * 200} ${500 - k * 48 - (1 - a) * 300})`} opacity={a}><ellipse rx="86" ry="30" fill="#d99a1c" /><ellipse cy="-14" rx="86" ry="30" fill={JAUNE} /><ellipse cy="-14" rx="54" ry="17" fill="none" stroke="#d99a1c" strokeWidth="6" /></g>; }))}
       {[[150, 120], [600, 90]].map(([x, y], k) => <g key={k} transform={`translate(${x} ${y}) scale(${surgit(f, quand(l, /parle/) + k * 7)})`}><path d="M-90 -50 H90 V34 H10 L-14 66 L-18 34 H-90 Z" fill={NUIT} /><path d="M-54 -22 H54 M-54 4 H20" stroke={CREME} strokeWidth="11" strokeLinecap="round" /></g>)}</g> : null}
-    {n === 2 ? <g><Bonhomme x={400} y={440 - Math.abs(Math.sin(f / 7)) * 46} s={0.78} c={FOND} yeux /><Foule f={f} y={590} /></g> : null}
-    {n === 3 ? <g transform="translate(400 560) scale(0.78)"><Arbre f={f} /><Bonhomme x={120} y={-20 - va(f, l.debut + 20, l.debut + l.duree - 6) * 330} s={0.8} c={FOND} yeux /></g> : null}
+    {n === 2 ? <g><Bonhomme x={400} y={440 - Math.abs(Math.sin(f / 7)) * 46} s={0.78} c={FOND} yeux /><g transform="translate(40 80) scale(0.86)"><Foule f={f} y={590} /></g></g> : null}
+    {n === 3 ? <g transform="translate(400 560) scale(0.68)"><Arbre f={f} /><Bonhomme x={120} y={-20 - va(f, l.debut + 20, l.debut + l.duree - 6) * 330} s={0.8} c={FOND} yeux /></g> : null}
   </svg>
 );
 
@@ -43,7 +43,7 @@ export const Devinette: React.FC<StyleProps> = ({lignes, reference}) => {
         {[1, 2, 3].filter((x) => x <= n || k === 'compte').map((x) => { const q = ligne(lignes, `indice${x}`), a = va(f, q.debut - 2, q.debut + 14), dessous = (k === 'compte' ? 3 : n) - x; return (
           <div key={x} style={{position: 'absolute', top: 510 - dessous * 14, left: 90, right: 90, height: 940, background: CREME, borderRadius: 54, boxShadow: '0 26px 60px rgba(70,15,10,0.3)', overflow: 'hidden', transform: `translateY(${(1 - a) * 1500}px) rotate(${(1 - a) * 14 + (x - 2) * 1.4}deg) scale(${1 - dessous * 0.035})`}}>
             <div style={{height: 560, marginTop: 34, display: 'flex', justifyContent: 'center'}}><Dessin n={x} f={f} l={q} /></div>
-            <div style={{padding: '34px 50px 0', textAlign: 'center', fontWeight: 800, fontSize: 60, lineHeight: 1.2}}>{q.texte.replace(/^(Un|Deux|Trois)\. /, '')}</div>
+            <div style={{padding: '34px 50px 0', textWrap: 'balance', textAlign: 'center', fontWeight: 800, fontSize: 60, lineHeight: 1.2}}>{q.texte.replace(/^(Un|Deux|Trois)\. /, '')}</div>
           </div>); })}
         {k === 'compte' ? <AbsoluteFill style={{background: '#2a1346aa', alignItems: 'center', justifyContent: 'center', opacity: va(f, l.debut, l.debut + 6)}}><div style={{width: 520, height: 520, borderRadius: 260, background: JAUNE, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 330, transform: `scale(${1.12 - 0.12 * interpolate((f - l.debut) % (l.duree / 3), [0, 8], [0, 1], clamp)})`}}>{reste}</div></AbsoluteFill> : null}
       </> : null}

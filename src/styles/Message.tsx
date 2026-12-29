@@ -52,7 +52,7 @@ export const Message: React.FC<StyleProps> = ({lignes, reference}) => {
         </div>
       </AbsoluteFill> : null}
       {l.k === 'confie' ? <AbsoluteFill style={{opacity: aF}}>
-        <div style={{position: 'absolute', top: 430, left: 90, right: 90, textAlign: 'center', fontFamily: SERIF, fontWeight: 600, fontSize: 104, lineHeight: 1.18}}>Qu'est-ce qui tourne<br />dans <span style={{color: OR}}>ta tête</span> ?</div>
+        <div style={{position: 'absolute', top: 430, left: 90, right: 90, textAlign: 'center', fontFamily: SERIF, fontWeight: 600, fontSize: 92, lineHeight: 1.2}}>Qu'est-ce qui tourne<br />dans <span style={{color: OR}}>ta tête</span> ?</div>
         <div style={{position: 'absolute', top: 860, left: 70, right: 70, background: '#ffffff14', border: `3px solid ${OR}88`, borderRadius: 54, padding: '46px 50px', minHeight: 200, fontWeight: 600, fontSize: 58, lineHeight: 1.35}}>
           {tape.slice(0, n)}<span style={{display: 'inline-block', width: 6, height: 58, background: OR, marginLeft: 8, verticalAlign: 'middle', opacity: Math.floor(f / 14) % 2 ? 0 : 1}} />
         </div>
