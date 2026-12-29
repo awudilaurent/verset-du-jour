@@ -84,12 +84,12 @@ export const Personnage: React.FC<StyleProps> = ({lignes, reference}) => {
   const nuit = interpolate(f, [jalons[1], jalons[2], jalons[3], jalons[4]], [0.1, 1, 1, 0], clamp);
   const lum = interpolate(f, [L('ange').debut, L('ange').debut + 30, L('pain').debut + L('pain').duree - 30, L('route').debut + 10], [0, 1, 0.75, 0], clamp);
   const marche1 = k === 'assez' || k === 'marche', route = f >= L('route').debut;
-  const sol = Math.min(f, L('priere') ? L('priere').debut : f) * 2.2; // le paysage s'arrête quand il s'agenouille
+  const sol = Math.min(f, (L('priere') ?? L('reste'))?.debut ?? f) * 2.2; // le paysage s'arrête quand il s'agenouille
   const pres = va(f, L('dort').debut, L('dort').debut + 50) * (1 - va(f, L('route').debut - 10, L('route').debut + 4));
   const repas = f >= L('verset').debut && f < L('route').debut;
   const debutPain = L('pain').debut, mange = f > debutPain - 4 && f < debutPain + L('pain').parle * 0.75;
-  const fondu = Math.max(...['assis', 'route', 'priere'].map((x) => (L(x) ? interpolate(f, [L(x).debut - 9, L(x).debut, L(x).debut + 9], [0, 1, 0], clamp) : 0)));
-  const titre = k === 'assez', verset = k === 'verset', toi = k === 'toi', lis = k === 'lis', choix = k === 'choix', priere = k === 'priere', amen = k === 'amen';
+  const fondu = Math.max(...['assis', 'route', 'priere', 'reste'].map((x) => (L(x) ? interpolate(f, [L(x).debut - 9, L(x).debut, L(x).debut + 9], [0, 1, 0], clamp) : 0)));
+  const titre = k === 'assez', verset = k === 'verset', toi = k === 'toi', lis = k === 'lis', choix = k === 'choix', priere = k === 'priere', amen = k === 'amen', reste = k === 'reste' || k === 'reste2';
   const apres = f - L('verset').debut;
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
@@ -106,19 +106,21 @@ export const Personnage: React.FC<StyleProps> = ({lignes, reference}) => {
           <circle cx="290" cy="800" r="46" fill="#f3efe0" opacity={interpolate(nuit, [0.35, 1], [0, 1], clamp)} />
           {dunes(1230, 46, 240, 0.6, sable[0], marche1 || route ? sol * 0.25 : 0)}
           {dunes(1340, 40, 190, 2.1, sable[1], marche1 || route ? sol * 0.6 : 0)}
-          {!marche1 && !route ? <g transform="translate(700 1440) scale(1.25)"><Arbre f={f} c={ombre} /></g> : null}
+          {(!marche1 && !route) || reste ? <g transform={reste ? 'translate(170 1470) scale(1.3)' : 'translate(700 1440) scale(1.25)'}><Arbre f={f} c={ombre} /></g> : null}
           <circle cx="420" cy="1290" r={lum * (460 + Math.sin(f / 14) * 16)} fill="url(#ange)" />
+          {reste ? <g transform={`translate(${800 + (f - L('reste').debut) * 0.32} 1362) scale(0.4)`}><Marcheur f={f} c={ombre} courbe={0.1} /></g> : null}
           {lum > 0 ? <path d="M330 1440 L395 300 L445 300 L510 1440 Z" fill="#fff3cf" opacity={lum * 0.34} style={{filter: 'blur(22px)'}} /> : null}
           {dunes(1470, 16, 330, 1.2, sable[2], marche1 || route ? sol : 0)}
+          {reste ? <g transform="translate(560 1520) scale(1.12)"><circle cx="0" cy="-90" r={330 + Math.sin(f / 16) * 14} fill="url(#ange)" opacity="0.55" /><Repas /></g> : null}
           <g transform="translate(540 1476)">
-            {priere || amen ? <Genoux c={ombre} /> : marche1 ? <Marcheur f={f} c={ombre} courbe={1} /> : route ? <Marcheur f={f} c={ombre} courbe={0.1} /> : null}
+            {reste ? null : priere || amen ? <Genoux c={ombre} /> : marche1 ? <Marcheur f={f} c={ombre} courbe={1} /> : route ? <Marcheur f={f} c={ombre} courbe={0.1} /> : null}
             {!marche1 && !route ? <g transform="translate(-20 0)">{k === 'assis' || mange ? <Assis c={ombre} leve={mange ? 1 : 0} /> : <Couche c={ombre} f={f} />}</g> : null}
             {repas ? <g transform={`translate(-262 14) scale(${0.62 * va(f, L('verset').debut + 6, L('verset').debut + 26)})`}><Repas /></g> : null}
           </g>
         </svg>
       </AbsoluteFill>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 30%, transparent 60%, rgba(0,0,0,0.72) 86%, rgba(0,0,0,0.85) 100%)'}} />
-      <AbsoluteFill style={{background: '#04060f', opacity: (toi || lis || choix || priere || amen ? 0.26 : 0) * va(f, L('toi').debut, L('toi').debut + 20)}} />
+      <AbsoluteFill style={{background: '#2a0f18', opacity: (toi || lis || choix || priere || amen ? 0.26 : reste ? 0.12 : 0) * va(f, L('toi').debut, L('toi').debut + 20)}} />
 
       {titre ? <div style={{position: 'absolute', top: 430, width: '100%', textAlign: 'center', color: '#fff6e6'}}>
         <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 36, letterSpacing: 9, color: '#ffd59a', opacity: va(f, 0, 12)}}>UN JOUR, ÉLIE DIT À DIEU :</div>
@@ -146,7 +148,12 @@ export const Personnage: React.FC<StyleProps> = ({lignes, reference}) => {
         <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 260, lineHeight: 1, textShadow: '0 0 80px #ffcf6a, 0 8px 40px rgba(0,0,0,0.5)', opacity: va(f, cur.debut + cur.avant - 2, cur.debut + cur.avant + 10), transform: `scale(${0.94 + 0.06 * va(f, cur.debut, cur.debut + cur.duree)})`}}>Amen.</div>
         <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 48, marginTop: 46, color: '#ffe9c6', opacity: va(f, cur.debut + cur.avant + cur.parle + 4, cur.debut + cur.avant + cur.parle + 18)}}>Écris-le si tu as prié avec moi</div>
       </div> : null}
-      {!titre && !verset && !toi && !lis && !choix && !priere && !amen ? <div key={i} style={{position: 'absolute', bottom: 330, left: 100, right: 100}}><Mots l={cur} style={{fontFamily: SERIF, fontWeight: 600, fontStyle: 'italic', fontSize: 62, lineHeight: 1.3, color: '#fff8ea', textShadow: '0 3px 24px #000'}} /></div> : null}
+      {reste ? <div style={{position: 'absolute', top: 400, width: '100%', textAlign: 'center', fontFamily: SERIF, fontWeight: 600, color: '#fffaf0', textShadow: '0 6px 40px rgba(0,0,0,0.6)'}}>
+        <div style={{fontSize: 118, lineHeight: 1.14, opacity: va(f, quand(L('reste'), /^Il$/) - 4, quand(L('reste'), /^Il$/) + 14)}}>Il y en a<br /><span style={{color: '#ffd27d'}}>pour toi</span> aussi.</div>
+        <div style={{fontFamily: SANS, fontSize: 38, letterSpacing: 6, marginTop: 34, color: '#ffe9c6', opacity: va(f, quand(L('reste'), /^Il$/) + 30, quand(L('reste'), /^Il$/) + 44)}}>{reference.toUpperCase()}</div>
+      </div> : null}
+      {k === 'reste2' ? <div style={{position: 'absolute', bottom: 250, width: '100%', textAlign: 'center', fontFamily: SANS, fontWeight: 600, fontSize: 48, color: '#fff3dc', opacity: va(f, cur.debut + 2, cur.debut + 14)}}>Partage-le à quelqu'un de fatigué</div> : null}
+      {!titre && !verset && !reste && !toi && !lis && !choix && !priere && !amen ? <div key={i} style={{position: 'absolute', bottom: 330, left: 100, right: 100}}><Mots l={cur} style={{fontFamily: SERIF, fontWeight: 600, fontStyle: 'italic', fontSize: 62, lineHeight: 1.3, color: '#fff8ea', textShadow: '0 3px 24px #000'}} /></div> : null}
       <AbsoluteFill style={{background: '#000', opacity: fondu}} />
     </AbsoluteFill>
   );

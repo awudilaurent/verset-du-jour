@@ -11,7 +11,7 @@ const trait = (c: string, w = 9) => ({stroke: c, strokeWidth: w, fill: 'none', s
 const Etoile: React.FC<{x: number; y: number; r: number; o: number}> = ({x, y, r, o}) => <path d={`M${x - r} ${y} L${x + r} ${y} M${x} ${y - r} L${x} ${y + r} M${x - r * 0.6} ${y - r * 0.6} L${x + r * 0.6} ${y + r * 0.6} M${x + r * 0.6} ${y - r * 0.6} L${x - r * 0.6} ${y + r * 0.6}`} {...trait(JAUNE, 5)} opacity={o} />;
 const Lune: React.FC<{x: number; y: number; s: number}> = ({x, y, s}) => <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M30 -84 C-46 -76 -84 -10 -52 46 C-24 94 46 98 82 54 C24 60 -14 10 30 -84 Z" {...trait(JAUNE)} fill="#ffe08a33" /></g>;
 
-const Chambre: React.FC<{f: number; dort: number; parle: string; lampe: number}> = ({f, dort, parle, lampe}) => {
+const Chambre: React.FC<{f: number; dort: number; parle: string; lampe: number; ronfle?: boolean}> = ({f, dort, parle, lampe, ronfle}) => {
   const bouche = (q: string) => (parle === q ? 7 + 9 * Math.abs(Math.sin(f / 2.6)) : 3);
   const cligne = f % 97 < 5 ? 1 : 0;
   return (
@@ -45,11 +45,13 @@ const Chambre: React.FC<{f: number; dort: number; parle: string; lampe: number}>
       <g>
         <path d="M548 1448 C530 1300 560 1206 640 1196 C730 1200 752 1300 744 1448 Z" {...trait(ROSE)} fill="#ff9d8a40" />
         <path d="M584 1258 C520 1310 470 1348 420 1352" {...trait(ROSE, 20)} /><circle cx="410" cy="1354" r="17" fill="#6a4530" stroke={BLANC} strokeWidth="5" />
+        <g transform={ronfle ? `rotate(${15 + Math.sin(f / 15) * 3} 640 1190)` : undefined}>
         <circle cx="636" cy="1112" r="78" {...trait(BLANC)} fill="#6a4530" />
         <path d="M560 1098 C566 1020 704 1014 712 1098 C680 1066 600 1064 560 1098 Z" fill="#0a0d1c" stroke={BLANC} strokeWidth="6" />
         <path d="M582 1146 C590 1196 676 1200 692 1142" {...trait('#0a0d1c', 15)} />
-        {(f + 40) % 113 < 5 ? <path d="M596 1112 q12 8 22 0 M644 1112 q12 8 22 0" {...trait(BLANC, 6)} /> : <><circle cx="606" cy="1112" r="8" fill={BLANC} /><circle cx="652" cy="1112" r="8" fill={BLANC} /></>}
-        {parle === 'henri' ? <ellipse cx="628" cy="1150" rx="15" ry={bouche('henri')} fill="#3a0f14" stroke={BLANC} strokeWidth="5" /> : <path d="M606 1146 q22 18 44 0" {...trait(BLANC, 6)} />}
+        {ronfle || (f + 40) % 113 < 5 ? <path d="M596 1112 q12 8 22 0 M644 1112 q12 8 22 0" {...trait(BLANC, 6)} /> : <><circle cx="606" cy="1112" r="8" fill={BLANC} /><circle cx="652" cy="1112" r="8" fill={BLANC} /></>}
+        {parle === 'henri' ? <ellipse cx="628" cy="1150" rx="15" ry={bouche('henri')} fill="#3a0f14" stroke={BLANC} strokeWidth="5" /> : ronfle ? <ellipse cx="628" cy="1150" rx="12" ry={7 + 5 * Math.sin(f / 15)} fill="#3a0f14" stroke={BLANC} strokeWidth="5" /> : <path d="M606 1146 q22 18 44 0" {...trait(BLANC, 6)} />}
+        </g>
       </g>
     </g>
   );
@@ -88,7 +90,7 @@ export const Enfant: React.FC<StyleProps> = ({lignes, reference}) => {
   const reveil = k === 'noir' && l.qui === 'enfant'; // il rouvre les yeux pour une dernière phrase
   const dort = reveil ? interpolate(f, [l.debut, l.debut + 5, l.debut + l.duree - 8, l.debut + l.duree], [1, 0, 0, 1], clamp) : va(f, eteint.debut + eteint.avant + eteint.parle * 0.7, eteint.debut + eteint.avant + eteint.parle + 6);
   const change = i > 0 && lieu(lignes[i - 1].k) !== lieu(k);
-  const suiv = lignes[i + 1], part = suiv && lieu(suiv.k) !== lieu(k);
+  const suiv = lignes[i + 1], ronfle = l.motif === 'ronfle', part = suiv && lieu(suiv.k) !== lieu(k);
   const voile = Math.max(change ? interpolate(f, [l.debut, l.debut + 8], [1, 0], clamp) : 0, part ? interpolate(f, [l.debut + l.duree - 6, l.debut + l.duree], [0, 1], clamp) : 0);
   const graine = 1 + (Math.floor(f / 6) % 4); // le trait tremble toutes les 6 images
   const plan = chambre ? 1.02 + 0.05 * Math.sin(f / 160) : 1 + (f - l.debut) * 0.0005;
@@ -102,21 +104,25 @@ export const Enfant: React.FC<StyleProps> = ({lignes, reference}) => {
         </defs>
         <rect width="1080" height="1920" filter="url(#craie)" opacity="0.16" />
         <g filter="url(#tremble)" transform={`translate(540 1200) scale(${plan}) translate(-540 -1200)`}>
-          {chambre ? <Chambre f={f} dort={dort} parle={parle} lampe={lampe} /> : null}
+          {chambre ? <Chambre f={f} dort={dort} parle={parle} lampe={lampe} ronfle={ronfle} /> : null}
           {!chambre ? <>{new Array(34).fill(0).map((_, n) => <Etoile key={n} x={40 + random(`x${n}`) * 1000} y={260 + random(`y${n}`) * (k === 'ciel' ? 1450 : 620)} r={7 + random(`r${n}`) * 13} o={0.3 + 0.6 * Math.abs(Math.sin(f / 22 + n * 2))} />)}<Lune x={k === 'ciel' ? 540 : 850} y={k === 'ciel' ? 470 : 420} s={k === 'ciel' ? 1.5 : 1} /></> : null}
           {k === 'maison' || k === 'fin' ? <Maison f={f} halo={k === 'fin' ? 1 : va(f, l.debut + 6, l.debut + 46)} allumee={k === 'fin' ? 1 - va(f, fin.debut + 14, fin.debut + 26) : 1} /> : null}
         </g>
       </svg>
       {chambre ? <AbsoluteFill style={{background: '#050817', opacity: (1 - lampe) * 0.55}} /> : null}
       {chambre ? <Bulle key={i} l={l} f={f} /> : null}
+      {ronfle ? [0, 1, 2].map((n) => { // Zzz qui montent au-dessus de papa
+        const t = ((f + n * 22) % 66) / 66;
+        return <div key={n} style={{position: 'absolute', left: 735 + t * 120 + Math.sin(t * 6) * 16, top: 1010 - t * 250, fontFamily: CRAIE, fontWeight: 700, fontSize: 70 + t * 70, color: JAUNE, opacity: Math.sin(t * Math.PI)}}>Z</div>;
+      }) : null}
       {k === 'ciel' ? <AbsoluteFill><div style={{position: 'absolute', top: 740, left: 90, right: 90}}><Mots l={l} fort={/^(sommeille|dort)$/i} couleur={JAUNE} style={{fontFamily: CRAIE, fontWeight: 700, fontSize: 132, lineHeight: 1.08, color: BLANC, textShadow: '0 0 34px #182145, 0 0 34px #182145'}} /></div>
         <div style={{position: 'absolute', top: 1420, width: '100%', textAlign: 'center', fontFamily: CRAIE, fontWeight: 700, fontSize: 68, color: JAUNE, opacity: va(f, l.debut + 16, l.debut + 30)}}>{reference}</div></AbsoluteFill> : null}
       {k === 'maison' ? <div style={{position: 'absolute', top: 540, left: 80, right: 80}}><Mots l={l} style={{fontFamily: CRAIE, fontWeight: 700, fontSize: 108, lineHeight: 1.05, color: BLANC, textShadow: '0 0 30px #182145, 0 0 30px #182145'}} /></div> : null}
-      {l.motif === 'avion' ? (() => { // un avion en papier part de la maison vers la lune
-        const t = va(f, quand(l, /Envoie/), quand(l, /Envoie/) + 70), x = 540 + t * 330 - Math.sin(t * Math.PI) * 420, y = 1180 - t * 700;
+      {l.motif === 'avion' ? (() => { // un avion en papier part de la maison et sort par la droite, sous le texte
+        const t = va(f, quand(l, /Envoie/), quand(l, /Envoie/) + 70), x = 540 - Math.sin(Math.min(1, t * 1.6) * Math.PI) * 330 + t * t * 720, y = 1240 - Math.sin(t * Math.PI * 0.75) * 330;
         return <svg width="1080" height="1920" style={{position: 'absolute', opacity: t > 0 ? 1 : 0}}><g transform={`translate(${x} ${y}) rotate(${-50 + t * 40}) scale(${1.25 - t * 0.5})`}><path d="M-70 34 L84 -8 L-58 -48 L-34 -8 Z M-34 -8 L84 -8 M-34 -8 L-34 30" {...trait(BLANC, 8)} fill={FOND} /></g></svg>; })() : null}
       {k === 'fin' ? <div style={{position: 'absolute', top: 520, width: '100%', textAlign: 'center', fontFamily: CRAIE, fontWeight: 700, color: BLANC, textShadow: '0 0 30px #182145'}}>
-        <div style={{fontSize: (l.grand ?? '').length > 14 ? 118 : 150, opacity: va(f, l.debut, l.debut + 12)}}>{l.grand}</div>
+        <div style={{fontSize: (l.grand ?? '').length > 14 ? 118 : 150, lineHeight: 1.02, padding: '0 70px', textWrap: 'balance', opacity: va(f, l.debut, l.debut + 12)}}>{l.grand}</div>
         {l.petit ? <div style={{fontSize: 80, color: JAUNE, marginTop: 6, opacity: va(f, l.motif ? quand(l, /Envoie/) - 4 : l.debut + 34, l.motif ? quand(l, /Envoie/) + 10 : l.debut + 50)}}>{l.petit}</div> : null}
         {l.motif === 'amen' ? <div style={{position: 'relative', display: 'inline-block', marginTop: 14, fontSize: 190, lineHeight: 1, color: JAUNE, padding: '0 30px', clipPath: `inset(-20% ${100 - va(f, quand(l, /Amen/), quand(l, /Amen/) + 22) * 100}% -40% 0)`}}>Amen
           <svg width="430" height="40" style={{position: 'absolute', left: 10, bottom: -26}}><path d="M8 22 C120 4 300 4 420 20" {...trait(ROSE, 9)} /></svg></div> : null}

@@ -107,6 +107,26 @@
     "voix": "Lis la suite : premier livre des Rois, chapitre dix-neuf.",
     "pause": 2.0
    }
+  ],
+  "pain": [
+   {
+    "k": "toi",
+    "qui": "henri",
+    "voix": "Si tu es à bout ce soir, commence par là. Mange. Dors.",
+    "pause": 0.7
+   },
+   {
+    "k": "reste",
+    "qui": "henri",
+    "voix": "Dieu a pris soin de lui. Il y en a pour toi aussi.",
+    "pause": 1.6
+   },
+   {
+    "k": "reste2",
+    "qui": "henri",
+    "voix": "Partage ce verset à quelqu'un de fatigué.",
+    "pause": 2.2
+   }
   ]
  }
 }

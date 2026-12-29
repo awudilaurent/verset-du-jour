@@ -120,6 +120,29 @@
     "grand": "Dors bien.",
     "petit": "Lui, il veille. Psaume 121:4"
    }
+  ],
+  "chute": [
+   {
+    "k": "noir",
+    "qui": "enfant",
+    "voix": "Papa ? Papa ?",
+    "pause": 2.0,
+    "motif": "ronfle"
+   },
+   {
+    "k": "noir",
+    "qui": "enfant",
+    "voix": "Il dort déjà ! Mais Dieu, lui, il veille.",
+    "pause": 1.2,
+    "motif": "ronfle"
+   },
+   {
+    "k": "fin",
+    "qui": "henri",
+    "voix": "Et chez toi, qui s'endort en premier ? Dis-le en commentaire.",
+    "pause": 2.2,
+    "grand": "Et chez toi, qui s'endort en premier ?"
+   }
   ]
  }
 }
