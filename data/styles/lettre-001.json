@@ -1,0 +1,74 @@
+{
+ "style": "lettre",
+ "reference": "Matthieu 11:28",
+ "titreVideo": "Une lettre pour toi qui n'en peux plus | Matthieu 11:28",
+ "musique": "harpe",
+ "verset": {
+  "livre": 40,
+  "chapitre": 11,
+  "n": 28,
+  "texte": "Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos."
+ },
+ "lignes": [
+  {
+   "k": "ouvre",
+   "qui": "denise",
+   "voix": "Tu as reçu une lettre.",
+   "pause": 0.7
+  },
+  {
+   "k": "ecrit",
+   "qui": "denise",
+   "voix": "À toi, qui n'en peux plus.",
+   "pause": 0.6
+  },
+  {
+   "k": "ecrit",
+   "qui": "denise",
+   "voix": "Je ne sais pas ce que tu portes. Mais je sais que c'est lourd.",
+   "pause": 0.6
+  },
+  {
+   "k": "ecrit",
+   "qui": "denise",
+   "voix": "Tu dis que ça va, et tu tiens pour les autres.",
+   "pause": 0.7
+  },
+  {
+   "k": "ecrit",
+   "qui": "denise",
+   "voix": "Alors je recopie pour toi cette phrase de Jésus :",
+   "pause": 0.4
+  },
+  {
+   "k": "verset",
+   "qui": "denise",
+   "voix": "Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.",
+   "pause": 1.2
+  },
+  {
+   "k": "ecrit",
+   "qui": "denise",
+   "voix": "Tu n'as rien à prouver ce soir. Viens comme tu es.",
+   "pause": 0.8
+  }
+ ],
+ "fins": {
+  "ami": [
+   {
+    "k": "ami",
+    "qui": "denise",
+    "voix": "Prends soin de toi. Un ami.",
+    "pause": 2.8
+   }
+  ],
+  "reponse": [
+   {
+    "k": "reponse",
+    "qui": "denise",
+    "voix": "Et si tu lui répondais ? Commence comme ça : Seigneur, ce soir, je te donne…",
+    "pause": 2.8
+   }
+  ]
+ }
+}

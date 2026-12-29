@@ -1,0 +1,68 @@
+{
+ "style": "mot",
+ "reference": "Jean 14:27",
+ "titreVideo": "Ce que veut vraiment dire le mot « paix » | Jean 14:27",
+ "musique": "doux",
+ "verset": {
+  "livre": 43,
+  "chapitre": 14,
+  "n": 27,
+  "texte": "Je vous laisse la paix, je vous donne ma paix."
+ },
+ "lignes": [
+  {
+   "k": "mot",
+   "qui": "denise",
+   "voix": "Un seul mot aujourd'hui : paix.",
+   "pause": 0.6
+  },
+  {
+   "k": "bruit",
+   "qui": "denise",
+   "voix": "On croit que c'est quand il n'y a plus de bruit, plus de problème.",
+   "pause": 0.6
+  },
+  {
+   "k": "hebreu",
+   "qui": "denise",
+   "voix": "Mais dans la Bible, en hébreu, on dit : shalom.",
+   "pause": 0.6
+  },
+  {
+   "k": "entier",
+   "qui": "denise",
+   "voix": "Ce mot parle de ce qui est entier. De ce à quoi il ne manque rien.",
+   "pause": 0.9
+  },
+  {
+   "k": "verset",
+   "qui": "denise",
+   "voix": "Je vous laisse la paix, je vous donne ma paix.",
+   "pause": 1.2
+  },
+  {
+   "k": "toi",
+   "qui": "denise",
+   "voix": "Le bruit est peut-être encore là. Mais au milieu, lui peut te garder entier.",
+   "pause": 0.9
+  }
+ ],
+ "fins": {
+  "choix": [
+   {
+    "k": "choix",
+    "qui": "denise",
+    "voix": "Quel mot veux-tu comprendre ensuite ? Grâce, espérance, ou pardon ?",
+    "pause": 2.6
+   }
+  ],
+  "garde": [
+   {
+    "k": "garde",
+    "qui": "denise",
+    "voix": "Garde ce mot avec toi aujourd'hui. Shalom.",
+    "pause": 2.8
+   }
+  ]
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "style": "sortir",
+ "reference": "Psaume 121:8",
+ "titreVideo": "Attends ! Avant de sortir, prends ce verset | Psaume 121:8",
+ "musique": "aube",
+ "volume": 0.16,
+ "verset": {
+  "livre": 19,
+  "chapitre": 121,
+  "n": 8,
+  "texte": "L'Éternel gardera ton départ et ton arrivée, Dès maintenant et à jamais."
+ },
+ "lignes": [
+  {
+   "k": "attends",
+   "qui": "henri",
+   "voix": "Attends ! Ne sors pas tout de suite.",
+   "pause": 0.4
+  },
+  {
+   "k": "sac",
+   "qui": "henri",
+   "voix": "Tes clés ? Ton téléphone ? Ton sac ?",
+   "pause": 0.6
+  },
+  {
+   "k": "manque",
+   "qui": "henri",
+   "voix": "Il te manque une chose. Elle tient en une phrase.",
+   "pause": 0.5
+  },
+  {
+   "k": "verset",
+   "qui": "henri",
+   "voix": "L'Éternel gardera ton départ et ton arrivée, dès maintenant et à jamais.",
+   "pause": 0.9
+  },
+  {
+   "k": "sors",
+   "qui": "henri",
+   "voix": "Voilà. Maintenant, tu peux y aller.",
+   "pause": 0.9
+  }
+ ],
+ "fins": {
+  "route": [
+   {
+    "k": "route",
+    "qui": "henri",
+    "voix": "Bonne journée. Il sort avec toi.",
+    "pause": 2.8
+   }
+  ],
+  "midi": [
+   {
+    "k": "midi",
+    "qui": "henri",
+    "voix": "Fais une capture d'écran. Et relis-la à midi.",
+    "pause": 2.6
+   }
+  ]
+ }
+}

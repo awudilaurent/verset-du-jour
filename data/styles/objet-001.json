@@ -1,0 +1,74 @@
+{
+ "style": "objet",
+ "reference": "Lamentations 3:22-23",
+ "titreVideo": "Ton réveil a quelque chose à te dire | Lamentations 3:22-23",
+ "musique": "piano",
+ "verset": {
+  "livre": 25,
+  "chapitre": 3,
+  "n": 23,
+  "texte": "Elles se renouvellent chaque matin. Oh ! que ta fidélité est grande !"
+ },
+ "lignes": [
+  {
+   "k": "dit",
+   "qui": "henri",
+   "voix": "Bonjour. C'est moi, ton réveil.",
+   "pause": 0.5
+  },
+  {
+   "k": "dit",
+   "qui": "henri",
+   "voix": "Chaque matin, tu me tapes sur la tête avant de dire bonjour. Je ne t'en veux pas.",
+   "pause": 0.6
+  },
+  {
+   "k": "grave",
+   "qui": "henri",
+   "voix": "Mais je te vois. Avant même d'ouvrir les yeux, tu penses déjà à hier.",
+   "pause": 0.8
+  },
+  {
+   "k": "dit",
+   "qui": "henri",
+   "voix": "Alors ce matin, avant de m'éteindre, écoute.",
+   "pause": 0.6
+  },
+  {
+   "k": "avant",
+   "qui": "henri",
+   "voix": "Les bontés de l'Éternel ne sont pas épuisées.",
+   "pause": 0.3
+  },
+  {
+   "k": "verset",
+   "qui": "henri",
+   "voix": "Elles se renouvellent chaque matin. Oh ! que ta fidélité est grande !",
+   "pause": 1.2
+  },
+  {
+   "k": "jour",
+   "qui": "henri",
+   "voix": "Chaque matin. Même celui-ci.",
+   "pause": 0.9
+  }
+ ],
+ "fins": {
+  "cinq": [
+   {
+    "k": "cinq",
+    "qui": "henri",
+    "voix": "Tu veux encore cinq minutes ? D'accord. Mais passe-les avec lui.",
+    "pause": 2.4
+   }
+  ],
+  "demain": [
+   {
+    "k": "demain",
+    "qui": "henri",
+    "voix": "Allez, debout. À demain, six heures. Et cette fois, doucement, la main !",
+    "pause": 2.2
+   }
+  ]
+ }
+}
