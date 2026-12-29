@@ -143,8 +143,12 @@ const imagesCalmes = async (graine) => {
   return [...l.slice(d), ...l.slice(0, d)];
 };
 
+// Mots-clés refusés d'office, même si l'IA choisit la photo : des chatons pour « Orpa embrasse sa belle-mère » (essai du 29/12)
+const ANIMAL = /\b(cats?|kittens?|kitty|dogs?|pupp(y|ies)|pets?|monkeys?|squirrels?|rabbits?|hamsters?|parrots?)\b/i;
+// histoire de la Bible : ni rue, ni habits, ni objets d'aujourd'hui
+const MODERNE = /\b(street|city|urban|shopping|fashion|jeans|denim|shirt|t-shirt|jacket|hoodie|sneakers?|backpack|smartphone|phone|laptop|computer|office|business|cars?|traffic|road ?trip|train|bus|airport|light ?bulbs?|bulbs?|electric|neon|glasses|sunglasses|manicure|nails|coffee|cafe|tattoos?|selfie|students?|school|wedding|bride|hospital)\b/i;
 // textes : un texte par partie de la vidéo ; renvoie la liste des photos (chemins pour staticFile), ou null
-export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defaut, graine = 0, paysage = false, requetes = null}) => { // requetes : recherches déjà choisies (moments clés)
+export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defaut, graine = 0, paysage = false, requetes = null, epoqueBible = false}) => { // requetes : recherches déjà choisies (moments clés)
   const dossier = path.join(dossierPublic, 'photos', cle);
   fs.rmSync(dossier, {recursive: true, force: true});
   fs.mkdirSync(dossier, {recursive: true});
@@ -155,7 +159,7 @@ export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defa
   let candidats = null, choisies = null, calmes = [];
   if (paysage) {
     candidats = [];
-    for (const q of req) { candidats.push((await chercher(q, true).catch(() => [])).filter((p) => !HORLOGE.test(p.sujet ?? '')).slice(0, 10)); await dormir(150); }
+    for (const q of req) { candidats.push((await chercher(q, true).catch(() => [])).filter((p) => /^id:/.test(q) || (!HORLOGE.test(p.sujet ?? '') && !ANIMAL.test(p.sujet ?? '') && !(epoqueBible && MODERNE.test(p.sujet ?? '')))).slice(0, 10)); await dormir(150); }
     calmes = await imagesCalmes(graine);
     if (!calmes.length) calmes = await chercher(defaut, true).catch(() => []);
     choisies = await regarder(textes, candidats, consigne);
