@@ -7,7 +7,7 @@ const MAIN = 'Caveat, cursive', SANS = 'Inter, sans-serif', ENCRE = '#24356b', C
 
 const Ecrit: React.FC<{l: Ligne; style?: React.CSSProperties; depuis?: number}> = ({l, style, depuis = 0}) => {
   const f = useCurrentFrame() - l.debut - l.avant;
-  return <div style={style}>{l.mots.slice(depuis).map((x, n) => <React.Fragment key={n}><span style={{display: 'inline-block', clipPath: `inset(-20px ${interpolate(f, [x.t - 2, x.t + 4 + x.m.length], [100, -6], clamp)}% -20px -6px)`}}>{x.m}</span>{' '}</React.Fragment>)}</div>;
+  return <div style={style}>{l.mots.slice(depuis).map((x, n) => <React.Fragment key={n}><span style={{display: 'inline-block', clipPath: `inset(-20px ${interpolate(f, [x.t - 2, x.t + 4 + x.m.length], [100, -6], clamp)}% -20px ${f > x.t - 2 ? -6 : 0}px)`}}>{x.m}</span>{l.k === 'ami' && x.m === 'toi.' ? <br /> : ' '}</React.Fragment>)}</div>;
 };
 
 export const Lettre: React.FC<StyleProps> = ({lignes, reference}) => {
@@ -23,7 +23,7 @@ export const Lettre: React.FC<StyleProps> = ({lignes, reference}) => {
         <defs><radialGradient id="bougie"><stop offset="0" stopColor="#ffd98a" stopOpacity="0.75" /><stop offset="1" stopColor="#ffb14d" stopOpacity="0" /></radialGradient></defs><circle cx="930" cy="180" r={620 + flamme * 6} fill="url(#bougie)" />
       </svg>
       {/* enveloppe */}
-      <div style={{position: 'absolute', top: 640 + sort * 1500, left: 110, width: 860, height: 580, filter: 'drop-shadow(0 30px 50px #0007)', transform: `scale(${va(f, 0, 14, 0.9, 1)})`}}>
+      <div style={{position: 'absolute', top: 640 + sort * 2100, left: 110, width: 860, height: 580, filter: 'drop-shadow(0 30px 50px #0007)', transform: `scale(${va(f, 0, 14, 0.9, 1)})`}}>
         <svg width="860" height="580" style={{overflow: 'visible'}}><rect width="860" height="580" rx="14" fill="#e6cfa6" />
           <rect x="50" y={40 - rabat * 130} width="760" height="420" fill={PAPIER} /><path d="M0 560 V20 L430 340 L860 20 V560 Q860 580 840 580 H20 Q0 580 0 560 Z" fill="#f0dcb6" /><path d="M0 570 L350 280 M860 570 L510 280" stroke="#d2b886" strokeWidth="5" />
           <path d={`M4 8 L430 ${350 - rabat * 640} L856 8 Z`} fill={rabat > 0.5 ? '#d9bf90' : '#f7e6c4'} stroke="#d2b886" strokeWidth="5" strokeLinejoin="round" />

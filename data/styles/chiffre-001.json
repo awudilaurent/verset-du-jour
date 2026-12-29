@@ -1,0 +1,74 @@
+{
+ "style": "chiffre",
+ "reference": "Josué 6:20",
+ "titreVideo": "13 tours, et le mur est tombé au dernier | Josué 6:20",
+ "musique": "harpe",
+ "verset": {
+  "livre": 6,
+  "chapitre": 6,
+  "n": 20,
+  "texte": "il poussa de grands cris, et la muraille s'écroula"
+ },
+ "lignes": [
+  {
+   "k": "chiffre",
+   "qui": "henri",
+   "voix": "Treize.",
+   "pause": 0.7
+  },
+  {
+   "k": "six",
+   "qui": "henri",
+   "voix": "Un tour de la ville par jour, pendant six jours. Le mur est toujours là.",
+   "pause": 0.6
+  },
+  {
+   "k": "sept",
+   "qui": "henri",
+   "voix": "Le septième jour, sept tours. Six plus sept : treize.",
+   "pause": 0.6
+  },
+  {
+   "k": "douze",
+   "qui": "henri",
+   "voix": "Au douzième, le mur est encore debout.",
+   "pause": 0.9
+  },
+  {
+   "k": "treize",
+   "qui": "henri",
+   "voix": "Treizième tour. Le peuple entend la trompette,",
+   "pause": 0.2
+  },
+  {
+   "k": "verset",
+   "qui": "henri",
+   "voix": "il poussa de grands cris, et la muraille s'écroula.",
+   "pause": 1.4
+  },
+  {
+   "k": "toi",
+   "qui": "henri",
+   "voix": "Tu es peut-être au douzième tour. Continue de marcher avec lui.",
+   "pause": 0.9
+  }
+ ],
+ "fins": {
+  "tour": [
+   {
+    "k": "tour",
+    "qui": "henri",
+    "voix": "Et toi, tu en es à quel tour ? Écris ton chiffre.",
+    "pause": 2.5
+   }
+  ],
+  "lire": [
+   {
+    "k": "lire",
+    "qui": "henri",
+    "voix": "Lis toute l'histoire ce soir : Josué, chapitre 6.",
+    "pause": 2.5
+   }
+  ]
+ }
+}

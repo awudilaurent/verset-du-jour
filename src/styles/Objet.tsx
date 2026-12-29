@@ -33,7 +33,7 @@ export const Objet: React.FC<StyleProps> = ({lignes, reference}) => {
           {[...Array(12)].map((_, n) => <path key={n} d={`M0 -${n % 3 ? 164 : 158} V-${n % 3 ? 152 : 138}`} stroke={ENCRE} strokeWidth={n % 3 ? 6 : 10} strokeLinecap="round" transform={`rotate(${n * 30})`} />)}
           <path d="M0 4 V-92" stroke={ENCRE} strokeWidth="9" strokeLinecap="round" opacity="0.28" /><path d="M0 4 V80" stroke={ENCRE} strokeWidth="12" strokeLinecap="round" opacity="0.28" />
           {[-62, 62].map((x) => cligne ? <path key={x} d={`M${x - 26} -26 q26 18 52 0`} stroke={ENCRE} strokeWidth="11" fill="none" strokeLinecap="round" /> : <g key={x}><circle cx={x} cy="-30" r="27" fill={ENCRE} /><circle cx={x + 9} cy="-40" r="9" fill="#fff" /></g>)}
-          <path d={grave ? 'M-92 -84 L-40 -72 M92 -84 L40 -72' : 'M-90 -78 q26 -16 50 -4 M90 -78 q-26 -16 -50 -4'} stroke={ENCRE} strokeWidth="10" fill="none" strokeLinecap="round" />
+          <path d={grave ? 'M-92 -72 L-40 -90 M92 -72 L40 -90' : 'M-90 -78 q26 -16 50 -4 M90 -78 q-26 -16 -50 -4'} stroke={ENCRE} strokeWidth="10" fill="none" strokeLinecap="round" />
           <circle cx="-108" cy="24" r="22" fill="#ff9d8a" opacity="0.6" /><circle cx="108" cy="24" r="22" fill="#ff9d8a" opacity="0.6" />
           <ellipse cx="0" cy="52" rx="34" ry={bouche} fill="#7a2230" />
         </g>

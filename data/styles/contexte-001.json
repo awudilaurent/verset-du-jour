@@ -1,0 +1,68 @@
+{
+ "style": "contexte",
+ "reference": "Philippiens 4:4",
+ "titreVideo": "Il écrit « réjouissez-vous »… depuis une prison | Philippiens 4:4",
+ "musique": "doux",
+ "verset": {
+  "livre": 50,
+  "chapitre": 4,
+  "n": 4,
+  "texte": "Réjouissez-vous toujours dans le Seigneur ; je le répète, réjouissez-vous."
+ },
+ "lignes": [
+  {
+   "k": "carte",
+   "qui": "henri",
+   "voix": "Réjouissez-vous toujours ! Facile à dire, non ?",
+   "pause": 0.7
+  },
+  {
+   "k": "recul",
+   "qui": "henri",
+   "voix": "Regarde d'où il écrit ça.",
+   "pause": 1.0
+  },
+  {
+   "k": "prison",
+   "qui": "henri",
+   "voix": "Paul est enchaîné. Il ne sait pas encore s'il va vivre, ou mourir.",
+   "pause": 0.8
+  },
+  {
+   "k": "joie",
+   "qui": "henri",
+   "voix": "Sa joie ne vient donc pas de l'endroit où il est.",
+   "pause": 0.8
+  },
+  {
+   "k": "verset",
+   "qui": "henri",
+   "voix": "Réjouissez-vous toujours dans le Seigneur ; je le répète, réjouissez-vous.",
+   "pause": 1.0
+  },
+  {
+   "k": "cle",
+   "qui": "henri",
+   "voix": "Tout tient en trois mots : dans le Seigneur.",
+   "pause": 0.9
+  }
+ ],
+ "fins": {
+  "ou": [
+   {
+    "k": "ou",
+    "qui": "henri",
+    "voix": "Et toi, d'où tu m'écoutes ? Un bus, un lit, un bureau ? Il est là aussi.",
+    "pause": 2.4
+   }
+  ],
+  "lire": [
+   {
+    "k": "lire",
+    "qui": "henri",
+    "voix": "Ce soir, lis le chapitre 4 en entier. Cinq minutes suffisent.",
+    "pause": 2.5
+   }
+  ]
+ }
+}

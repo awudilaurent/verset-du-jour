@@ -17,9 +17,13 @@ import {Objet} from './Objet';
 import {UnMot} from './UnMot';
 import {Sortir} from './Sortir';
 import {Lettre} from './Lettre';
+import {Contexte} from './Contexte';
+import {Chiffre} from './Chiffre';
+import {Merci} from './Merci';
+import {Defi} from './Defi';
 
 // Un style = un univers complet. Pour en ajouter un : un fichier, et une ligne ici.
-const STYLES: Record<string, React.FC<StyleProps>> = {'vrai-faux': VraiFaux, personnage: Personnage, enfant: Enfant, message: Message, souffle: Souffle, devinette: Devinette, chemins: Chemins, objet: Objet, mot: UnMot, sortir: Sortir, lettre: Lettre};
+const STYLES: Record<string, React.FC<StyleProps>> = {'vrai-faux': VraiFaux, personnage: Personnage, enfant: Enfant, message: Message, souffle: Souffle, devinette: Devinette, chemins: Chemins, objet: Objet, mot: UnMot, sortir: Sortir, lettre: Lettre, contexte: Contexte, chiffre: Chiffre, merci: Merci, defi: Defi};
 
 export const StyleVideo: React.FC<StyleProps> = (p) => {
   const [h] = React.useState(() => delayRender('polices'));

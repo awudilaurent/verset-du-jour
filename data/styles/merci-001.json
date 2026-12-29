@@ -1,0 +1,63 @@
+{
+ "style": "merci",
+ "reference": "Psaume 103:2",
+ "titreVideo": "3 mercis avant de dormir : essaie ce soir | Psaume 103:2",
+ "musique": "piano",
+ "volume": 0.16,
+ "verset": {
+  "livre": 19,
+  "chapitre": 103,
+  "n": 2,
+  "texte": "Mon âme, bénis l'Éternel, Et n'oublie aucun de ses bienfaits !"
+ },
+ "lignes": [
+  {
+   "k": "intro",
+   "qui": "denise",
+   "voix": "Avant de dormir, on dit trois mercis. Tu le fais avec moi ?",
+   "pause": 0.6
+  },
+  {
+   "k": "m1",
+   "qui": "denise",
+   "voix": "Merci numéro un : une toute petite chose. Un café. Un fou rire.",
+   "pause": 2.6
+  },
+  {
+   "k": "m2",
+   "qui": "denise",
+   "voix": "Merci numéro deux : une personne. Dis son prénom.",
+   "pause": 2.8
+  },
+  {
+   "k": "m3",
+   "qui": "denise",
+   "voix": "Merci numéro trois : un moment difficile que tu as traversé.",
+   "pause": 2.8
+  },
+  {
+   "k": "verset",
+   "qui": "denise",
+   "voix": "Mon âme, bénis l'Éternel, et n'oublie aucun de ses bienfaits !",
+   "pause": 1.2
+  }
+ ],
+ "fins": {
+  "ecris": [
+   {
+    "k": "ecris",
+    "qui": "denise",
+    "voix": "Écris-moi un seul de tes mercis.",
+    "pause": 2.6
+   }
+  ],
+  "nuit": [
+   {
+    "k": "nuit",
+    "qui": "denise",
+    "voix": "Demain soir, trois nouveaux. Bonne nuit.",
+    "pause": 3.0
+   }
+  ]
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "style": "defi",
+ "reference": "Philippiens 2:14",
+ "titreVideo": "Défi : 24 heures sans te plaindre. Tu tiens ? | Philippiens 2:14",
+ "musique": "aube",
+ "volume": 0.18,
+ "verset": {
+  "livre": 50,
+  "chapitre": 2,
+  "n": 14,
+  "texte": "Faites toutes choses sans murmures ni hésitations"
+ },
+ "lignes": [
+  {
+   "k": "defi",
+   "qui": "henri",
+   "voix": "Défi du jour. Vingt-quatre heures sans te plaindre.",
+   "pause": 0.6
+  },
+  {
+   "k": "r1",
+   "qui": "henri",
+   "voix": "Règle un : mets un bracelet au poignet gauche.",
+   "pause": 0.5
+  },
+  {
+   "k": "r2",
+   "qui": "henri",
+   "voix": "Règle deux : tu te plains ? Il change de poignet, et tu repars à zéro.",
+   "pause": 0.6
+  },
+  {
+   "k": "r3",
+   "qui": "henri",
+   "voix": "Règle trois : à la place, dis une bonne chose.",
+   "pause": 0.6
+  },
+  {
+   "k": "mais",
+   "qui": "henri",
+   "voix": "Mais attention : demander de l'aide, ce n'est pas se plaindre.",
+   "pause": 0.8
+  },
+  {
+   "k": "verset",
+   "qui": "henri",
+   "voix": "Faites toutes choses sans murmures ni hésitations.",
+   "pause": 1.2
+  }
+ ],
+ "fins": {
+  "pret": [
+   {
+    "k": "pret",
+    "qui": "henri",
+    "voix": "Alors, tu commences quand ? Écris : je commence.",
+    "pause": 2.4
+   }
+  ],
+  "duel": [
+   {
+    "k": "duel",
+    "qui": "henri",
+    "voix": "Lance le défi à quelqu'un. Et comparez vos scores ce soir.",
+    "pause": 2.5
+   }
+  ]
+ }
+}
