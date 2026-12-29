@@ -43,7 +43,7 @@ Les vidéos sortent dans `out/`, avec un fichier `.json` qui contient le titre e
   - `pauses` : silence (en secondes) après un point-virgule ou deux-points (`pointVirgule`) et après un point (`point`). Le texte est lu phrase par phrase avec ces pauses, et les mots du verset apparaissent au rythme de la voix.
   - `cta` : la phrase lue à la fin ; `active` : `false` pour couper la voix
   - La musique de fond est automatiquement baissée quand la voix est active.
-- **Les versets** : `data/versets.json`. Les 30 premiers sont fournis ; ajoute les suivants au même format. Le `mot` doit figurer tel quel dans le `texte`. Palettes disponibles : `aube`, `nuit`, `mer`, `foret`, `or`.
+- **Les versets** : `data/versets.json`. 111 sont fournis ; ajoute les suivants à la fin, au même format (la rotation continue toute seule, voir `SUITE` dans `scripts/rendu.mjs`). Le `mot` doit figurer tel quel dans le `texte`. Palettes disponibles : `aube`, `nuit`, `mer`, `foret`, `or`.
 - **La musique** (facultative) : dépose des `.mp3` libres de droits (Pixabay Music) dans `public/music/`. Un fichier différent est utilisé chaque jour, en rotation.
 - **Les fonds et animations changent chaque jour** : 7 fonds animés (`particules`, `aurore`, `rayons`, `bokeh`, `etoiles`, `vagues`, `nuages`) et 6 façons de faire apparaître les mots (`monte`, `fondu`, `zoom`, `glisse`, `lumiere`, `descend`) tournent selon la date, avec un léger mouvement de caméra. Pour imposer un style à un verset, ajoute `"fond": "rayons"` et/ou `"animation": "lumiere"` dans `data/versets.json`.
 - **Les couleurs** : `src/palettes.ts`. **Les durées** : `src/timing.ts`.

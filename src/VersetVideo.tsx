@@ -91,7 +91,7 @@ const Accroche: React.FC<{question: string; p: Palette; duree: number}> = ({ques
         textAlign: 'center', transform: `scale(${0.94 + s * 0.06})`,
         textShadow: '0 6px 40px rgba(0,0,0,0.5)',
       }}>
-        {question}
+        {question.replace(/ ([?!:;»])/g, "\u00a0$1")}
       </div>
     </AbsoluteFill>
   );
