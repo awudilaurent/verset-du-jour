@@ -55,7 +55,7 @@ const ref = COURT ? id : format === 'meditation' ? `${p.nom} ${p.chapitre}:${p.v
 console.error(`📖 ${format} : ${ref}`);
 
 // ---------- Consignes ----------
-const commun = `Public : chrétiens d'Afrique francophone, tutoiement, mots simples, ton chaleureux et respectueux.
+const commun = `Public : chrétiens francophones de partout (France, Belgique, Suisse, Canada, Antilles, Afrique), tutoiement, mots simples, ton chaleureux et respectueux.
 Texte biblique : Louis Segond 1910 (donné ci-dessous). Ne cite JAMAIS un mot qui n'est pas dans ce texte quand tu cites.
 Les champs "voix" sont lus à voix haute : phrases courtes, naturelles, sans abréviation, références écrites en toutes lettres (« chapitre 22, verset 2 »).
 Fidèle au sens du texte, aucune promesse de miracle, d'argent ou de guérison, aucune doctrine propre à une dénomination.
