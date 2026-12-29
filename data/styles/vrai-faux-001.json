@@ -1,0 +1,56 @@
+{
+ "style": "vrai-faux",
+ "reference": "Psaume 121:2",
+ "titreVideo": "« Aide-toi, le ciel t'aidera » : c'est dans la Bible ? | Psaume 121:2",
+ "musique": "piano",
+ "verset": {
+  "livre": 19,
+  "chapitre": 121,
+  "n": 2,
+  "texte": "Le secours me vient de l'Éternel, qui a fait les cieux et la terre."
+ },
+ "lignes": [
+  {
+   "k": "phrase",
+   "qui": "denise",
+   "voix": "Aide-toi, le ciel t'aidera.",
+   "pause": 0.5
+  },
+  {
+   "k": "choix",
+   "qui": "denise",
+   "voix": "C'est écrit dans la Bible. Vrai, ou faux ?",
+   "pause": 2.4
+  },
+  {
+   "k": "tampon",
+   "qui": "denise",
+   "voix": "Faux ! On la lit dans une fable de La Fontaine.",
+   "pause": 0.7
+  },
+  {
+   "k": "bible",
+   "qui": "denise",
+   "voix": "La Bible, elle, dit ceci.",
+   "pause": 0.2
+  },
+  {
+   "k": "verset",
+   "qui": "denise",
+   "voix": "Le secours me vient de l'Éternel, qui a fait les cieux et la terre.",
+   "pause": 1.3
+  },
+  {
+   "k": "part",
+   "qui": "denise",
+   "voix": "Fais ta part, oui. Mais quand tu n'as plus de force, tu as le droit de demander de l'aide.",
+   "pause": 0.8
+  },
+  {
+   "k": "envoi",
+   "qui": "denise",
+   "voix": "Tu connais quelqu'un qui porte tout, sans rien demander ? Envoie-lui ce verset.",
+   "pause": 1.8
+  }
+ ]
+}

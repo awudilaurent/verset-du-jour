@@ -1,0 +1,74 @@
+{
+ "style": "enfant",
+ "reference": "Psaume 121:4",
+ "titreVideo": "« Papa, Dieu, il dort quand ? » La réponse de la Bible | Psaume 121:4",
+ "musique": "harpe",
+ "verset": {
+  "livre": 19,
+  "chapitre": 121,
+  "n": 4,
+  "texte": "Voici, il ne sommeille ni ne dort, celui qui garde Israël."
+ },
+ "lignes": [
+  {
+   "k": "chambre",
+   "qui": "enfant",
+   "voix": "Papa ? Dieu, il dort quand ?",
+   "pause": 0.7
+  },
+  {
+   "k": "chambre",
+   "qui": "henri",
+   "voix": "Jamais.",
+   "pause": 0.6
+  },
+  {
+   "k": "chambre",
+   "qui": "enfant",
+   "voix": "Même pas la nuit ?",
+   "pause": 0.4
+  },
+  {
+   "k": "chambre",
+   "qui": "henri",
+   "voix": "Même pas la nuit. C'est écrit dans la Bible.",
+   "pause": 0.4
+  },
+  {
+   "k": "ciel",
+   "qui": "henri",
+   "voix": "Voici, il ne sommeille ni ne dort, celui qui garde Israël.",
+   "pause": 1.4
+  },
+  {
+   "k": "chambre",
+   "qui": "enfant",
+   "voix": "Et il fait quoi, alors ?",
+   "pause": 0.4
+  },
+  {
+   "k": "maison",
+   "qui": "henri",
+   "voix": "Il veille. Sur toi, sur nous, et sur toute la maison.",
+   "pause": 0.9
+  },
+  {
+   "k": "chambre",
+   "qui": "enfant",
+   "voix": "Alors moi, je peux dormir !",
+   "pause": 0.4
+  },
+  {
+   "k": "eteint",
+   "qui": "henri",
+   "voix": "Oui. Toi, tu peux dormir.",
+   "pause": 0.9
+  },
+  {
+   "k": "fin",
+   "qui": "henri",
+   "voix": "Et toi aussi, qui m'écoutes.",
+   "pause": 2.6
+  }
+ ]
+}

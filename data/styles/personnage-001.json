@@ -1,0 +1,74 @@
+{
+ "style": "personnage",
+ "reference": "1 Rois 19:5",
+ "titreVideo": "« C'est assez » : le jour où Élie n'en pouvait plus | 1 Rois 19:5",
+ "musique": "doux",
+ "verset": {
+  "livre": 11,
+  "chapitre": 19,
+  "n": 5,
+  "texte": "Lève-toi, mange."
+ },
+ "lignes": [
+  {
+   "k": "assez",
+   "qui": "henri",
+   "voix": "Un jour, Élie a dit à Dieu : c'est assez !",
+   "pause": 0.9
+  },
+  {
+   "k": "marche",
+   "qui": "henri",
+   "voix": "Il vient de marcher toute une journée dans le désert.",
+   "pause": 0.3
+  },
+  {
+   "k": "assis",
+   "qui": "henri",
+   "voix": "Il s'assoit sous un arbre, à bout de forces.",
+   "pause": 0.6
+  },
+  {
+   "k": "dort",
+   "qui": "henri",
+   "voix": "Il s'endort. Et là, aucun reproche.",
+   "pause": 0.9
+  },
+  {
+   "k": "ange",
+   "qui": "henri",
+   "voix": "Un ange le touche, et lui dit :",
+   "pause": 0.2
+  },
+  {
+   "k": "verset",
+   "qui": "henri",
+   "voix": "Lève-toi, mange.",
+   "pause": 1.5
+  },
+  {
+   "k": "pain",
+   "qui": "henri",
+   "voix": "Il y a du pain, et de l'eau. Il mange, il boit, et il se recouche.",
+   "pause": 0.7
+  },
+  {
+   "k": "route",
+   "qui": "henri",
+   "voix": "Plus tard, il se relève. Et il marchera quarante jours.",
+   "pause": 0.9
+  },
+  {
+   "k": "toi",
+   "qui": "henri",
+   "voix": "Si tu es à bout ce soir, commence par là. Mange. Dors. Et parles-en à Dieu, et à quelqu'un.",
+   "pause": 1.0
+  },
+  {
+   "k": "lis",
+   "qui": "henri",
+   "voix": "Lis la suite : premier livre des Rois, chapitre dix-neuf.",
+   "pause": 2.0
+  }
+ ]
+}
