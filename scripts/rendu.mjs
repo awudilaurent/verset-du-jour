@@ -74,6 +74,25 @@ const jourDeLAnnee = () => {
   return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
 };
 
+// Nouveaux versets (écrits fin décembre 2026) : à partir de la date « des », chaque liste continue juste après les anciens,
+// un cran par jour, sans jamais repartir de zéro au 1er janvier (l'ancien compteur du matin repassait les mêmes versets).
+// Avant cette date, l'ancien calcul est gardé, sur les anciens versets seulement. Pour en ajouter d'autres : les mettre à la fin.
+const SUITE = {
+  matin: {des: '2027-01-02', anciens: 30},
+  carte: {des: '2027-01-05', anciens: 24},
+  midi: {des: '2027-01-05', anciens: {exhortation: 9, declaration: 8, promesse: 8}},
+  soir: {des: '2027-01-08', anciens: {priere: 8, meditation: 8}},
+};
+// parTour : nombre de jours entre deux vidéos de la même liste (1 le matin, 3 par type à midi, 2 par type le soir)
+const suivant = (edition, liste, ancienRang, parTour = 1, type = null) => {
+  const {des, anciens} = SUITE[edition];
+  const nAnciens = type ? anciens[type] : anciens;
+  const jour = Math.floor(Date.now() / 86400000);
+  const debut = Math.floor(Date.parse(des) / 86400000);
+  if (jour < debut) return ancienRang % Math.min(nAnciens, liste.length);
+  return (nAnciens + Math.floor(jour / parTour) - Math.floor(debut / parTour)) % liste.length;
+};
+
 // « La série » (data/serie.json) : le mercredi à la place de la carte du jour, et le samedi et le dimanche à 9 h en plus.
 // Des séries de 6 versets sur un thème (Paix, Courage…) ; chaque jour de série prend le verset suivant.
 const JOURS_SERIE = [0, 3, 6]; // dimanche, mercredi, samedi (jour UTC = heure de Lomé)
@@ -111,7 +130,7 @@ else if (EDITION === 'serie') {
 }
 else if (EDITION === 'carte') {
   // « La carte du jour » : un verset à part (data/carte.json), le suivant chaque jour
-  indices = [Math.floor(Date.now() / 86400000) % versets.length];
+  indices = [suivant('carte', versets, Math.floor(Date.now() / 86400000))];
   console.log(`🕊  Carte du jour : ${versets[indices[0]].reference}`);
 }
 else if (EDITION !== 'matin') {
@@ -120,10 +139,10 @@ else if (EDITION !== 'matin') {
   const types = TYPES_EDITION[EDITION];
   const type = types[n % types.length];
   const duType = versets.map((v, k) => [v, k]).filter(([v]) => v.type === type);
-  indices = [duType[Math.floor(n / types.length) % duType.length][1]];
+  indices = [duType[suivant(EDITION, duType, Math.floor(n / types.length), types.length, type)][1]];
   console.log(`🕊  Édition ${EDITION} : ${TYPES[type].titre} — ${versets[indices[0]].reference}`);
 }
-else indices = [(jourDeLAnnee() - 1) % versets.length];
+else indices = [suivant('matin', versets, jourDeLAnnee() - 1)];
 // Message de midi : un vrai encouragement qui part de l'image du verset (data/encouragements-midi.json), dit d'une traite.
 // Pour revenir à l'ancien (deux phrases et un schéma) : "encouragementMidi": false dans config.json, ou --ancien-message pour un essai.
 if (EDITION === 'midi' && !special && config.encouragementMidi !== false && !args.includes('--ancien-message')) {
