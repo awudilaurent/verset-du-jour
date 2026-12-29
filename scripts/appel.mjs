@@ -21,7 +21,7 @@ const consigneMot = {
   Elle doit contenir « je », « j' », « me », « moi », « ma », « mon » ou « mes ». Pas d'emoji, pas de guillemets.`,
 };
 
-const consigne = (v, moment, style) => `Tu écris la toute fin d'une courte vidéo chrétienne en français (verset biblique du jour, public d'Afrique francophone, tutoiement).
+const consigne = (v, moment, style) => `Tu écris la toute fin d'une courte vidéo chrétienne en français (verset biblique du jour, public francophone de partout, surtout en France, tutoiement).
 Verset : « ${v.texte} » (${v.reference})
 Question du début : ${v.question ?? ''}
 Message : ${v.application ?? v.meditation ?? ''}
