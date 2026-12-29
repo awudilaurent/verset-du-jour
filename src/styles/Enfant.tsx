@@ -1,7 +1,7 @@
 import '@fontsource/caveat/700.css';
 import React from 'react';
 import {AbsoluteFill, interpolate, random, useCurrentFrame} from 'remotion';
-import {clamp, enCours, ligne, Ligne, Mots, StyleProps, surgit, va} from './commun';
+import {clamp, enCours, ligne, Ligne, Mots, quand, StyleProps, surgit, va} from './commun';
 
 // Style « La question d'un enfant » : un dessin à la craie qui tremble un peu, comme fait à la main. Dialogue en bulles.
 const CRAIE = '"Caveat", cursive';
@@ -82,11 +82,13 @@ export const Enfant: React.FC<StyleProps> = ({lignes, reference}) => {
   const f = useCurrentFrame(), i = enCours(lignes, f), l = lignes[i], k = l.k;
   const eteint = ligne(lignes, 'eteint'), fin = ligne(lignes, 'fin');
   const parle = f >= l.debut + l.avant && f < l.debut + l.avant + l.parle ? l.qui : '';
-  const chambre = k === 'chambre' || k === 'eteint';
+  const lieu = (x: string) => (x === 'eteint' || x === 'noir' ? 'chambre' : x);
+  const chambre = lieu(k) === 'chambre';
   const lampe = 1 - interpolate(f, [eteint.debut + eteint.avant + eteint.parle * 0.5, eteint.debut + eteint.avant + eteint.parle * 0.5 + 4], [0, 1], clamp);
-  const dort = va(f, eteint.debut + eteint.avant + eteint.parle * 0.7, eteint.debut + eteint.avant + eteint.parle + 6);
-  const prec = i ? lignes[i - 1].k : k, change = (prec === 'eteint' ? 'chambre' : prec) !== (k === 'eteint' ? 'chambre' : k);
-  const suiv = lignes[i + 1], part = suiv && (suiv.k === 'eteint' ? 'chambre' : suiv.k) !== (k === 'eteint' ? 'chambre' : k);
+  const reveil = k === 'noir' && l.qui === 'enfant'; // il rouvre les yeux pour une dernière phrase
+  const dort = reveil ? interpolate(f, [l.debut, l.debut + 5, l.debut + l.duree - 8, l.debut + l.duree], [1, 0, 0, 1], clamp) : va(f, eteint.debut + eteint.avant + eteint.parle * 0.7, eteint.debut + eteint.avant + eteint.parle + 6);
+  const change = i > 0 && lieu(lignes[i - 1].k) !== lieu(k);
+  const suiv = lignes[i + 1], part = suiv && lieu(suiv.k) !== lieu(k);
   const voile = Math.max(change ? interpolate(f, [l.debut, l.debut + 8], [1, 0], clamp) : 0, part ? interpolate(f, [l.debut + l.duree - 6, l.debut + l.duree], [0, 1], clamp) : 0);
   const graine = 1 + (Math.floor(f / 6) % 4); // le trait tremble toutes les 6 images
   const plan = chambre ? 1.02 + 0.05 * Math.sin(f / 160) : 1 + (f - l.debut) * 0.0005;
@@ -110,9 +112,14 @@ export const Enfant: React.FC<StyleProps> = ({lignes, reference}) => {
       {k === 'ciel' ? <AbsoluteFill><div style={{position: 'absolute', top: 740, left: 90, right: 90}}><Mots l={l} fort={/^(sommeille|dort)$/i} couleur={JAUNE} style={{fontFamily: CRAIE, fontWeight: 700, fontSize: 132, lineHeight: 1.08, color: BLANC, textShadow: '0 0 34px #182145, 0 0 34px #182145'}} /></div>
         <div style={{position: 'absolute', top: 1420, width: '100%', textAlign: 'center', fontFamily: CRAIE, fontWeight: 700, fontSize: 68, color: JAUNE, opacity: va(f, l.debut + 16, l.debut + 30)}}>{reference}</div></AbsoluteFill> : null}
       {k === 'maison' ? <div style={{position: 'absolute', top: 540, left: 80, right: 80}}><Mots l={l} style={{fontFamily: CRAIE, fontWeight: 700, fontSize: 108, lineHeight: 1.05, color: BLANC, textShadow: '0 0 30px #182145, 0 0 30px #182145'}} /></div> : null}
+      {l.motif === 'avion' ? (() => { // un avion en papier part de la maison vers la lune
+        const t = va(f, quand(l, /Envoie/), quand(l, /Envoie/) + 70), x = 540 + t * 330 - Math.sin(t * Math.PI) * 420, y = 1180 - t * 700;
+        return <svg width="1080" height="1920" style={{position: 'absolute', opacity: t > 0 ? 1 : 0}}><g transform={`translate(${x} ${y}) rotate(${-50 + t * 40}) scale(${1.25 - t * 0.5})`}><path d="M-70 34 L84 -8 L-58 -48 L-34 -8 Z M-34 -8 L84 -8 M-34 -8 L-34 30" {...trait(BLANC, 8)} fill={FOND} /></g></svg>; })() : null}
       {k === 'fin' ? <div style={{position: 'absolute', top: 520, width: '100%', textAlign: 'center', fontFamily: CRAIE, fontWeight: 700, color: BLANC, textShadow: '0 0 30px #182145'}}>
-        <div style={{fontSize: 150, opacity: va(f, l.debut, l.debut + 12)}}>Dors bien.</div>
-        <div style={{fontSize: 74, color: JAUNE, marginTop: 6, opacity: va(f, l.debut + 34, l.debut + 50)}}>Lui, il veille. {reference}</div>
+        <div style={{fontSize: (l.grand ?? '').length > 14 ? 118 : 150, opacity: va(f, l.debut, l.debut + 12)}}>{l.grand}</div>
+        {l.petit ? <div style={{fontSize: 80, color: JAUNE, marginTop: 6, opacity: va(f, l.motif ? quand(l, /Envoie/) - 4 : l.debut + 34, l.motif ? quand(l, /Envoie/) + 10 : l.debut + 50)}}>{l.petit}</div> : null}
+        {l.motif === 'amen' ? <div style={{position: 'relative', display: 'inline-block', marginTop: 14, fontSize: 190, lineHeight: 1, color: JAUNE, padding: '0 30px', clipPath: `inset(-20% ${100 - va(f, quand(l, /Amen/), quand(l, /Amen/) + 22) * 100}% -40% 0)`}}>Amen
+          <svg width="430" height="40" style={{position: 'absolute', left: 10, bottom: -26}}><path d="M8 22 C120 4 300 4 420 20" {...trait(ROSE, 9)} /></svg></div> : null}
       </div> : null}
       <AbsoluteFill style={{background: '#0b1026', opacity: voile}} />
     </AbsoluteFill>

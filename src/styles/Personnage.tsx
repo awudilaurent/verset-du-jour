@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, interpolateColors, random, useCurrentFrame} from 'remotion';
-import {clamp, enCours, ligne, Mots, StyleProps, va} from './commun';
+import {clamp, enCours, ligne, Mots, quand, StyleProps, surgit, va} from './commun';
 
 // Style « Le personnage à bout » : un conte dessiné en silhouettes. Le ciel passe du soir à la nuit, puis à l'aube.
 const SERIF = '"Playfair Display", serif', SANS = 'Inter, sans-serif';
@@ -37,6 +37,25 @@ const Assis: React.FC<{c: string; leve: number}> = ({c, leve}) => (
     <g transform={`rotate(${34 - leve * 40} -8 -160)`}><circle cx="2" cy="-190" r="29" /><path d="M-28 -198 C-38 -164 -40 -146 -36 -130 L2 -156 Z" /></g>
   </g>
 );
+const Genoux: React.FC<{c: string}> = ({c}) => (
+  <g fill={c} stroke={c} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M-86 0 C-60 -30 -52 -70 -46 -120 C-40 -166 -10 -186 16 -176 C36 -150 40 -80 44 0 Z" strokeWidth="8" />
+    <path d="M10 -146 L62 -128 L70 -176" fill="none" strokeWidth="18" />
+    <g transform="rotate(20 6 -180)"><circle cx="16" cy="-208" r="28" /><path d="M-14 -216 C-26 -182 -28 -160 -24 -142 L14 -172 Z" /></g>
+  </g>
+);
+const ICONES: Record<string, React.ReactNode> = {
+  repos: <path d="M52 -34 C6 -30 -16 10 4 44 C20 72 60 74 80 48 C44 52 22 8 52 -34 Z" transform="translate(-38 -20)" />,
+  force: <path d="M10 -60 L-34 10 H-4 L-14 60 L36 -14 H4 Z" />,
+  parler: <path d="M-56 -40 H56 V26 H-6 L-34 56 V26 H-56 Z" />,
+};
+const Carte: React.FC<{f: number; t: number; icone: string; mot: string; penche: number}> = ({f, t, icone, mot, penche}) => (
+  <div style={{width: 286, height: 350, borderRadius: 34, background: 'rgba(255,248,232,0.95)', color: '#3b1d2b', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22,
+    opacity: va(f, t - 4, t + 4), transform: `scale(${surgit(f, t - 4)}) rotate(${penche}deg)`, boxShadow: '0 24px 60px rgba(30,10,20,0.45)'}}>
+    <svg width="140" height="150" viewBox="-70 -75 140 150" fill="#e58a4e" stroke="#e58a4e" strokeWidth="6" strokeLinejoin="round">{ICONES[icone]}</svg>
+    <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 50, lineHeight: 1.05, textAlign: 'center'}}>{mot}</div>
+  </div>
+);
 const Couche: React.FC<{c: string; f: number}> = ({c, f}) => {
   const s = Math.sin(f / 26) * 5; // il respire
   return (
@@ -65,12 +84,12 @@ export const Personnage: React.FC<StyleProps> = ({lignes, reference}) => {
   const nuit = interpolate(f, [jalons[1], jalons[2], jalons[3], jalons[4]], [0.1, 1, 1, 0], clamp);
   const lum = interpolate(f, [L('ange').debut, L('ange').debut + 30, L('pain').debut + L('pain').duree - 30, L('route').debut + 10], [0, 1, 0.75, 0], clamp);
   const marche1 = k === 'assez' || k === 'marche', route = f >= L('route').debut;
-  const av = f * 2.2;
+  const sol = Math.min(f, L('priere') ? L('priere').debut : f) * 2.2; // le paysage s'arrête quand il s'agenouille
   const pres = va(f, L('dort').debut, L('dort').debut + 50) * (1 - va(f, L('route').debut - 10, L('route').debut + 4));
   const repas = f >= L('verset').debut && f < L('route').debut;
   const debutPain = L('pain').debut, mange = f > debutPain - 4 && f < debutPain + L('pain').parle * 0.75;
-  const fondu = Math.max(...['assis', 'route'].map((x) => interpolate(f, [L(x).debut - 9, L(x).debut, L(x).debut + 9], [0, 1, 0], clamp)));
-  const titre = k === 'assez', verset = k === 'verset', toi = k === 'toi', lis = k === 'lis';
+  const fondu = Math.max(...['assis', 'route', 'priere'].map((x) => (L(x) ? interpolate(f, [L(x).debut - 9, L(x).debut, L(x).debut + 9], [0, 1, 0], clamp) : 0)));
+  const titre = k === 'assez', verset = k === 'verset', toi = k === 'toi', lis = k === 'lis', choix = k === 'choix', priere = k === 'priere', amen = k === 'amen';
   const apres = f - L('verset').debut;
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
@@ -85,21 +104,21 @@ export const Personnage: React.FC<StyleProps> = ({lignes, reference}) => {
           {marche1 || k === 'assis' ? <circle cx="760" cy={1110 + f * 0.75} r="92" fill="#ffd9a0" opacity="0.95" /> : null}
           {route ? <><circle cx="700" cy={1330 - va(f, L('route').debut, L('route').debut + 260) * 230} r="250" fill="#ffe7b0" opacity="0.28" /><circle cx="700" cy={1330 - va(f, L('route').debut, L('route').debut + 260) * 230} r="104" fill="#fff0c8" /></> : null}
           <circle cx="290" cy="800" r="46" fill="#f3efe0" opacity={interpolate(nuit, [0.35, 1], [0, 1], clamp)} />
-          {dunes(1230, 46, 240, 0.6, sable[0], marche1 || route ? av * 0.25 : 0)}
-          {dunes(1340, 40, 190, 2.1, sable[1], marche1 || route ? av * 0.6 : 0)}
+          {dunes(1230, 46, 240, 0.6, sable[0], marche1 || route ? sol * 0.25 : 0)}
+          {dunes(1340, 40, 190, 2.1, sable[1], marche1 || route ? sol * 0.6 : 0)}
           {!marche1 && !route ? <g transform="translate(700 1440) scale(1.25)"><Arbre f={f} c={ombre} /></g> : null}
           <circle cx="420" cy="1290" r={lum * (460 + Math.sin(f / 14) * 16)} fill="url(#ange)" />
           {lum > 0 ? <path d="M330 1440 L395 300 L445 300 L510 1440 Z" fill="#fff3cf" opacity={lum * 0.34} style={{filter: 'blur(22px)'}} /> : null}
-          {dunes(1470, 16, 330, 1.2, sable[2], marche1 || route ? av : 0)}
+          {dunes(1470, 16, 330, 1.2, sable[2], marche1 || route ? sol : 0)}
           <g transform="translate(540 1476)">
-            {marche1 ? <Marcheur f={f} c={ombre} courbe={1} /> : route ? <Marcheur f={f} c={ombre} courbe={0.1} /> : null}
+            {priere || amen ? <Genoux c={ombre} /> : marche1 ? <Marcheur f={f} c={ombre} courbe={1} /> : route ? <Marcheur f={f} c={ombre} courbe={0.1} /> : null}
             {!marche1 && !route ? <g transform="translate(-20 0)">{k === 'assis' || mange ? <Assis c={ombre} leve={mange ? 1 : 0} /> : <Couche c={ombre} f={f} />}</g> : null}
             {repas ? <g transform={`translate(-262 14) scale(${0.62 * va(f, L('verset').debut + 6, L('verset').debut + 26)})`}><Repas /></g> : null}
           </g>
         </svg>
       </AbsoluteFill>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 30%, transparent 60%, rgba(0,0,0,0.72) 86%, rgba(0,0,0,0.85) 100%)'}} />
-      <AbsoluteFill style={{background: '#04060f', opacity: (toi || lis ? 0.26 : 0) * va(f, L('toi').debut, L('toi').debut + 20)}} />
+      <AbsoluteFill style={{background: '#04060f', opacity: (toi || lis || choix || priere || amen ? 0.26 : 0) * va(f, L('toi').debut, L('toi').debut + 20)}} />
 
       {titre ? <div style={{position: 'absolute', top: 430, width: '100%', textAlign: 'center', color: '#fff6e6'}}>
         <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 36, letterSpacing: 9, color: '#ffd59a', opacity: va(f, 0, 12)}}>UN JOUR, ÉLIE DIT À DIEU :</div>
@@ -115,7 +134,19 @@ export const Personnage: React.FC<StyleProps> = ({lignes, reference}) => {
         <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 170, marginTop: 24, textShadow: '0 6px 40px rgba(0,0,0,0.7)'}}>{reference.split(':')[0]}</div>
         <div style={{fontFamily: SERIF, fontStyle: 'italic', fontWeight: 600, fontSize: 52, marginTop: 20, color: '#ffe9c6'}}>L'histoire d'Élie</div>
       </div> : null}
-      {!titre && !verset && !toi && !lis ? <div key={i} style={{position: 'absolute', bottom: 330, left: 100, right: 100}}><Mots l={cur} style={{fontFamily: SERIF, fontWeight: 600, fontStyle: 'italic', fontSize: 62, lineHeight: 1.3, color: '#fff8ea', textShadow: '0 3px 24px #000'}} /></div> : null}
+      {choix ? <div style={{position: 'absolute', top: 350, width: '100%'}}>
+        <div style={{textAlign: 'center', fontFamily: SERIF, fontWeight: 600, fontSize: 92, lineHeight: 1.18, color: '#fffaf0', textShadow: '0 6px 40px rgba(0,0,0,0.6)', opacity: va(f, cur.debut, cur.debut + 12)}}>Et ce soir,<br />il te manque quoi ?</div>
+        <div style={{display: 'flex', justifyContent: 'center', gap: 30, marginTop: 64}}>
+          <Carte f={f} t={quand(cur, /repos/)} icone="repos" mot="Du repos" penche={-3} /><Carte f={f} t={quand(cur, /force/)} icone="force" mot="De la force" penche={1.5} /><Carte f={f} t={quand(cur, /quelqu/)} icone="parler" mot="Quelqu'un" penche={3} />
+        </div>
+      </div> : null}
+      {choix ? <div style={{position: 'absolute', bottom: 340, width: '100%', textAlign: 'center', fontFamily: SANS, fontWeight: 600, fontSize: 50, color: '#fff3dc', opacity: va(f, quand(cur, /cris/) - 2, quand(cur, /cris/) + 10)}}>Écris-le en commentaire</div> : null}
+      {priere ? <div style={{position: 'absolute', top: 390, left: 90, right: 90}}><Mots l={cur} fort={/^(force|Seigneur)$/i} couleur="#ffd27d" style={{fontFamily: SERIF, fontWeight: 600, fontSize: 86, lineHeight: 1.27, color: '#fffaf0', textShadow: '0 6px 40px rgba(0,0,0,0.7)'}} /></div> : null}
+      {amen ? <div style={{position: 'absolute', top: 430, width: '100%', textAlign: 'center', color: '#fffaf0'}}>
+        <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 260, lineHeight: 1, textShadow: '0 0 80px #ffcf6a, 0 8px 40px rgba(0,0,0,0.5)', opacity: va(f, cur.debut + cur.avant - 2, cur.debut + cur.avant + 10), transform: `scale(${0.94 + 0.06 * va(f, cur.debut, cur.debut + cur.duree)})`}}>Amen.</div>
+        <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 48, marginTop: 46, color: '#ffe9c6', opacity: va(f, cur.debut + cur.avant + cur.parle + 4, cur.debut + cur.avant + cur.parle + 18)}}>Écris-le si tu as prié avec moi</div>
+      </div> : null}
+      {!titre && !verset && !toi && !lis && !choix && !priere && !amen ? <div key={i} style={{position: 'absolute', bottom: 330, left: 100, right: 100}}><Mots l={cur} style={{fontFamily: SERIF, fontWeight: 600, fontStyle: 'italic', fontSize: 62, lineHeight: 1.3, color: '#fff8ea', textShadow: '0 3px 24px #000'}} /></div> : null}
       <AbsoluteFill style={{background: '#000', opacity: fondu}} />
     </AbsoluteFill>
   );

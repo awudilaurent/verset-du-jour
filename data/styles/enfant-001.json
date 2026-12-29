@@ -63,12 +63,63 @@
    "qui": "henri",
    "voix": "Oui. Toi, tu peux dormir.",
    "pause": 0.9
-  },
-  {
-   "k": "fin",
-   "qui": "henri",
-   "voix": "Et toi aussi, qui m'écoutes.",
-   "pause": 2.6
   }
- ]
+ ],
+ "fins": {
+  "papa": [
+   {
+    "k": "noir",
+    "qui": "enfant",
+    "voix": "Papa ? Et toi, qui te garde ?",
+    "pause": 0.7
+   },
+   {
+    "k": "noir",
+    "qui": "henri",
+    "voix": "Le même que toi.",
+    "pause": 1.0
+   },
+   {
+    "k": "fin",
+    "qui": "henri",
+    "voix": "Et toi qui m'écoutes, il te garde aussi. Écris Amen, et dors bien.",
+    "pause": 2.2,
+    "grand": "Il te garde aussi.",
+    "motif": "amen"
+   }
+  ],
+  "priere": [
+   {
+    "k": "noir",
+    "qui": "enfant",
+    "voix": "Merci, Dieu, de veiller sur nous. Amen !",
+    "pause": 0.5
+   },
+   {
+    "k": "noir",
+    "qui": "henri",
+    "voix": "Amen.",
+    "pause": 0.8
+   },
+   {
+    "k": "fin",
+    "qui": "henri",
+    "voix": "Tu connais quelqu'un qui ne dort pas ? Envoie-lui cette vidéo.",
+    "pause": 2.2,
+    "grand": "Quelqu'un ne dort pas ?",
+    "petit": "Envoie-lui cette vidéo",
+    "motif": "avion"
+   }
+  ],
+  "veille": [
+   {
+    "k": "fin",
+    "qui": "henri",
+    "voix": "Et toi aussi, qui m'écoutes.",
+    "pause": 2.6,
+    "grand": "Dors bien.",
+    "petit": "Lui, il veille. Psaume 121:4"
+   }
+  ]
+ }
 }

@@ -1,5 +1,6 @@
 // Les styles de Shorts (essais/catalogue) : une vidéo écrite et dessinée de bout en bout, à partir de data/styles/<id>.json.
 //   node scripts/style.mjs <id>              → out/style-<id>.mp4
+//   node scripts/style.mjs <id> --fin <nom>  → avec cette fin (sinon les fins alternent selon le jour)
 //   node scripts/style.mjs <id> --images     → une image par scène (contrôle rapide)
 // Rien n'est publié par ce script et il ne touche pas aux vidéos habituelles.
 import fs from 'node:fs';
@@ -15,6 +16,12 @@ const id = process.argv[2];
 const IMAGES = process.argv.includes('--images');
 const doc = JSON.parse(fs.readFileSync(path.join(racine, 'data', 'styles', `${id}.json`), 'utf8'));
 const config = JSON.parse(fs.readFileSync(path.join(racine, 'config.json'), 'utf8'));
+// Plusieurs fins possibles pour la même histoire (doc.fins) : --fin <nom>, sinon elles alternent selon le jour
+const nomsFins = Object.keys(doc.fins ?? {});
+const FIN = process.argv.includes('--fin') ? process.argv[process.argv.indexOf('--fin') + 1] : nomsFins[Math.floor(Date.now() / 864e5) % (nomsFins.length || 1)];
+if (nomsFins.length && !doc.fins[FIN]) throw new Error(`Fin inconnue : ${FIN} (possibles : ${nomsFins.join(', ')})`);
+if (nomsFins.length) { doc.lignes.push(...doc.fins[FIN]); console.log(`🎬 Fin : ${FIN}`); }
+const cle = FIN ? `${id}-${FIN}` : id;
 const pub = path.join(racine, 'public');
 
 // Le verset doit être mot pour mot celui de Louis Segond 1910 (seules la ponctuation et les majuscules peuvent changer)
@@ -36,7 +43,7 @@ const tous = {
 const moteurs = {};
 for (const q of new Set(doc.lignes.map((l) => l.qui))) moteurs[q] = await tous[q]();
 const pauses = {virgule: 0, pointVirgule: 0.4, point: 0.45};
-fs.rmSync(path.join(pub, 'voix', id), {recursive: true, force: true});
+fs.rmSync(path.join(pub, 'voix', cle), {recursive: true, force: true});
 const mots = (segments) => segments.flatMap((s) => {
   const l = s.texte.replace(/\s+([»?!:;])/g, '\u00a0$1').split(/[ \n]+/).filter(Boolean);
   const total = l.reduce((a, m) => a + m.length + 1, 0); let c = 0;
@@ -46,27 +53,27 @@ let lignes = [], total = 0;
 await memeVoix(Object.values(moteurs), async () => {
   lignes = []; total = 0;
   for (const [i, l] of doc.lignes.entries()) {
-    const audio = `voix/${id}/${String(i).padStart(2, '0')}.wav`;
+    const audio = `voix/${cle}/${String(i).padStart(2, '0')}.wav`;
     const {duree, segments} = await piste(moteurs[l.qui], l.voix, path.join(pub, audio), pauses);
     const avant = i ? 3 : 8;
     const n = avant + Math.ceil((duree + (l.pause ?? 0.6)) * FPS);
-    lignes.push({k: l.k, qui: l.qui, texte: l.voix, audio, debut: total, avant, parle: Math.ceil(duree * FPS), duree: n, mots: mots(segments)});
+    lignes.push({k: l.k, qui: l.qui, texte: l.voix, audio, debut: total, avant, parle: Math.ceil(duree * FPS), duree: n, mots: mots(segments), grand: l.grand, petit: l.petit, motif: l.motif});
     total += n;
   }
 });
 console.log(`⏱  ${(total / FPS).toFixed(1)} s`);
-genererMusique(doc.musique ?? 'doux', total / FPS + 1, id, path.join(pub, 'musique', `${id}.wav`));
-const inputProps = {style: doc.style, reference: doc.reference, lignes, total, musique: `musique/${id}.wav`};
+genererMusique(doc.musique ?? 'doux', total / FPS + 1, id, path.join(pub, 'musique', `${cle}.wav`));
+const inputProps = {style: doc.style, reference: doc.reference, lignes, total, musique: `musique/${cle}.wav`};
 const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});
 const browserExecutable = process.env.CHROME_PATH || null;
 const composition = await selectComposition({serveUrl, id: 'Style', inputProps, browserExecutable});
 fs.mkdirSync(path.join(racine, 'out'), {recursive: true});
 if (IMAGES) {
   for (const [i, l] of lignes.entries()) for (const [n, q] of [['a', 0.35], ['b', 0.92]])
-    await renderStill({composition, serveUrl, inputProps, browserExecutable, frame: Math.round(l.debut + l.duree * q), output: path.join(racine, 'out', `im-${id}-${String(i).padStart(2, '0')}${n}.jpg`), imageFormat: 'jpeg', scale: 0.4});
+    await renderStill({composition, serveUrl, inputProps, browserExecutable, frame: Math.round(l.debut + l.duree * q), output: path.join(racine, 'out', `im-${cle}-${String(i).padStart(2, '0')}${n}.jpg`), imageFormat: 'jpeg', scale: 0.4});
   console.log('images prêtes');
 } else {
-  const sortie = path.join(racine, 'out', `style-${id}.mp4`);
+  const sortie = path.join(racine, 'out', `style-${cle}.mp4`);
   await renderMedia({composition, serveUrl, codec: 'h264', outputLocation: sortie, inputProps, browserExecutable, x264Preset: 'veryfast'});
   console.log(`✔ ${sortie}`);
 }

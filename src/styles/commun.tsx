@@ -1,12 +1,14 @@
 import React from 'react';
 import {Easing, interpolate, useCurrentFrame} from 'remotion';
 
-export type Ligne = {k: string; qui: string; texte: string; audio: string; debut: number; avant: number; parle: number; duree: number; mots: {m: string; t: number}[]};
+export type Ligne = {k: string; qui: string; texte: string; audio: string; debut: number; avant: number; parle: number; duree: number; mots: {m: string; t: number}[]; grand?: string; petit?: string; motif?: string};
 export type StyleProps = {style: string; reference: string; lignes: Ligne[]; total: number; musique: string | null};
 export const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 export const va = (f: number, a: number, b: number, de = 0, vers = 1) => interpolate(f, [a, Math.max(a + 1, b)], [de, vers], {...clamp, easing: Easing.inOut(Easing.cubic)});
 export const surgit = (f: number, a: number, d = 12) => interpolate(f, [a, a + d], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.7))});
 export const ligne = (l: Ligne[], k: string) => l.find((x) => x.k === k)!;
+// image où un mot est prononcé
+export const quand = (l: Ligne, mot: RegExp) => l.debut + l.avant + (l.mots.find((x) => mot.test(x.m))?.t ?? 0);
 export const enCours = (l: Ligne[], f: number) => { for (let i = l.length - 1; i >= 0; i--) if (f >= l[i].debut) return i; return 0; };
 
 // Les mots apparaissent quand la voix les dit

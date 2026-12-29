@@ -57,18 +57,56 @@
    "qui": "henri",
    "voix": "Plus tard, il se relève. Et il marchera quarante jours.",
    "pause": 0.9
-  },
-  {
-   "k": "toi",
-   "qui": "henri",
-   "voix": "Si tu es à bout ce soir, commence par là. Mange. Dors. Et parles-en à Dieu, et à quelqu'un.",
-   "pause": 1.0
-  },
-  {
-   "k": "lis",
-   "qui": "henri",
-   "voix": "Lis la suite : premier livre des Rois, chapitre dix-neuf.",
-   "pause": 2.0
   }
- ]
+ ],
+ "fins": {
+  "choix": [
+   {
+    "k": "toi",
+    "qui": "henri",
+    "voix": "Si tu es à bout ce soir, commence par là. Mange. Dors.",
+    "pause": 0.7
+   },
+   {
+    "k": "choix",
+    "qui": "henri",
+    "voix": "Et ce soir, il te manque quoi ? Du repos, de la force, ou quelqu'un à qui parler ? Écris-le.",
+    "pause": 2.2
+   }
+  ],
+  "priere": [
+   {
+    "k": "toi",
+    "qui": "henri",
+    "voix": "Si tu es à bout ce soir, commence par là. Mange. Dors.",
+    "pause": 0.7
+   },
+   {
+    "k": "priere",
+    "qui": "henri",
+    "voix": "Et prie avec moi. Seigneur, je n'en peux plus. Donne-moi la force pour demain.",
+    "pause": 0.5
+   },
+   {
+    "k": "amen",
+    "qui": "henri",
+    "voix": "Amen.",
+    "pause": 2.6
+   }
+  ],
+  "lire": [
+   {
+    "k": "toi",
+    "qui": "henri",
+    "voix": "Si tu es à bout ce soir, commence par là. Mange. Dors. Et parles-en à Dieu, et à quelqu'un.",
+    "pause": 1.0
+   },
+   {
+    "k": "lis",
+    "qui": "henri",
+    "voix": "Lis la suite : premier livre des Rois, chapitre dix-neuf.",
+    "pause": 2.0
+   }
+  ]
+ }
 }
