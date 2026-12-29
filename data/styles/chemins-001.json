@@ -1,0 +1,62 @@
+{
+ "style": "chemins",
+ "reference": "Philippiens 4:6",
+ "titreVideo": "S'inquiéter ou confier ? La même lettre, deux soirs | Philippiens 4:6",
+ "musique": "doux",
+ "verset": {
+  "livre": 50,
+  "chapitre": 4,
+  "n": 6,
+  "texte": "Ne vous inquiétez de rien ; mais en toute chose faites connaître vos besoins à Dieu."
+ },
+ "lignes": [
+  {
+   "k": "debut",
+   "qui": "denise",
+   "voix": "La même lettre. Deux façons de vivre la soirée.",
+   "pause": 0.6
+  },
+  {
+   "k": "gauche",
+   "qui": "denise",
+   "voix": "Ici, tu la relis dix fois. Et tu ne dors plus.",
+   "pause": 0.7
+  },
+  {
+   "k": "droite",
+   "qui": "denise",
+   "voix": "Là, tu la poses. Tu pries. Et demain, tu appelles quelqu'un qui peut t'aider.",
+   "pause": 0.8
+  },
+  {
+   "k": "pareil",
+   "qui": "denise",
+   "voix": "La lettre n'a pas changé. Toi, si.",
+   "pause": 1.0
+  },
+  {
+   "k": "verset",
+   "qui": "denise",
+   "voix": "Ne vous inquiétez de rien ; mais en toute chose faites connaître vos besoins à Dieu.",
+   "pause": 1.3
+  }
+ ],
+ "fins": {
+  "cote": [
+   {
+    "k": "cote",
+    "qui": "denise",
+    "voix": "Ce soir, tu es de quel côté ? Gauche, ou droite ?",
+    "pause": 2.5
+   }
+  ],
+  "passe": [
+   {
+    "k": "passe",
+    "qui": "denise",
+    "voix": "Passe de l'autre côté. Dis-lui simplement : Seigneur, je te confie ça.",
+    "pause": 2.6
+   }
+  ]
+ }
+}

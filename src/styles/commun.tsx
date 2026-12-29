@@ -1,8 +1,8 @@
 import React from 'react';
 import {Easing, interpolate, useCurrentFrame} from 'remotion';
 
-export type Ligne = {k: string; qui: string; texte: string; audio: string; debut: number; avant: number; parle: number; duree: number; mots: {m: string; t: number}[]; grand?: string; petit?: string; motif?: string};
-export type StyleProps = {style: string; reference: string; lignes: Ligne[]; total: number; musique: string | null};
+export type Ligne = {k: string; qui: string; texte: string; audio: string | null; debut: number; avant: number; parle: number; duree: number; mots: {m: string; t: number}[]; grand?: string; petit?: string; motif?: string};
+export type StyleProps = {style: string; reference: string; lignes: Ligne[]; total: number; musique: string | null; volume?: number};
 export const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 export const va = (f: number, a: number, b: number, de = 0, vers = 1) => interpolate(f, [a, Math.max(a + 1, b)], [de, vers], {...clamp, easing: Easing.inOut(Easing.cubic)});
 export const surgit = (f: number, a: number, d = 12) => interpolate(f, [a, a + d], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.7))});

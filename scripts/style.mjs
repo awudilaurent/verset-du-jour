@@ -54,16 +54,17 @@ await memeVoix(Object.values(moteurs), async () => {
   lignes = []; total = 0;
   for (const [i, l] of doc.lignes.entries()) {
     const audio = `voix/${cle}/${String(i).padStart(2, '0')}.wav`;
-    const {duree, segments} = await piste(moteurs[l.qui], l.voix, path.join(pub, audio), pauses);
+    // sans texte : une scène silencieuse (compte à rebours, respiration)
+    const {duree, segments} = l.voix ? await piste(moteurs[l.qui], l.voix, path.join(pub, audio), pauses) : {duree: 0, segments: []};
     const avant = i ? 3 : 8;
-    const n = avant + Math.ceil((duree + (l.pause ?? 0.6)) * FPS);
-    lignes.push({k: l.k, qui: l.qui, texte: l.voix, audio, debut: total, avant, parle: Math.ceil(duree * FPS), duree: n, mots: mots(segments), grand: l.grand, petit: l.petit, motif: l.motif});
+    const n = Math.max(avant + Math.ceil((duree + (l.pause ?? 0.6)) * FPS), Math.round((l.secondes ?? 0) * FPS)); // secondes : durée minimale
+    lignes.push({k: l.k, qui: l.qui, texte: l.voix, audio: l.voix ? audio : null, debut: total, avant, parle: Math.ceil(duree * FPS), duree: n, mots: mots(segments), grand: l.grand, petit: l.petit, motif: l.motif});
     total += n;
   }
 });
 console.log(`⏱  ${(total / FPS).toFixed(1)} s`);
 genererMusique(doc.musique ?? 'doux', total / FPS + 1, id, path.join(pub, 'musique', `${cle}.wav`));
-const inputProps = {style: doc.style, reference: doc.reference, lignes, total, musique: `musique/${cle}.wav`};
+const inputProps = {style: doc.style, reference: doc.reference, lignes, total, volume: doc.volume, musique: `musique/${cle}.wav`};
 const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});
 const browserExecutable = process.env.CHROME_PATH || null;
 const composition = await selectComposition({serveUrl, id: 'Style', inputProps, browserExecutable});

@@ -1,0 +1,87 @@
+{
+ "style": "devinette",
+ "reference": "Luc 19:5",
+ "titreVideo": "Qui suis-je ? 3 indices, un personnage de la Bible | Luc 19:5",
+ "musique": "harpe",
+ "verset": {
+  "livre": 42,
+  "chapitre": 19,
+  "n": 5,
+  "texte": "Zachée, hâte-toi de descendre ; car il faut que je demeure aujourd'hui dans ta maison."
+ },
+ "lignes": [
+  {
+   "k": "titre",
+   "qui": "henri",
+   "voix": "Qui suis-je ? Tu as trois indices.",
+   "pause": 0.5
+  },
+  {
+   "k": "indice1",
+   "qui": "henri",
+   "voix": "Un. Je suis riche, mais on parle mal de moi.",
+   "pause": 0.7
+  },
+  {
+   "k": "indice2",
+   "qui": "henri",
+   "voix": "Deux. Je suis petit. Derrière la foule, je ne vois rien.",
+   "pause": 0.7
+  },
+  {
+   "k": "indice3",
+   "qui": "henri",
+   "voix": "Trois. Alors je grimpe dans un arbre.",
+   "pause": 0.4
+  },
+  {
+   "k": "compte",
+   "qui": "henri",
+   "voix": "",
+   "pause": 0,
+   "secondes": 3.0
+  },
+  {
+   "k": "nom",
+   "qui": "henri",
+   "voix": "Je suis Zachée !",
+   "pause": 0.9
+  },
+  {
+   "k": "appel",
+   "qui": "henri",
+   "voix": "Jésus arrive sous l'arbre. Il lève les yeux, et il me dit :",
+   "pause": 0.2
+  },
+  {
+   "k": "verset",
+   "qui": "henri",
+   "voix": "Zachée, hâte-toi de descendre ; car il faut que je demeure aujourd'hui dans ta maison.",
+   "pause": 1.2
+  },
+  {
+   "k": "toi",
+   "qui": "henri",
+   "voix": "Personne ne voulait de lui. Jésus, lui, connaissait son nom. Il connaît aussi le tien.",
+   "pause": 0.9
+  }
+ ],
+ "fins": {
+  "score": [
+   {
+    "k": "score",
+    "qui": "henri",
+    "voix": "Tu m'avais trouvé à quel indice ? Un, deux, ou trois ?",
+    "pause": 2.4
+   }
+  ],
+  "suivant": [
+   {
+    "k": "suivant",
+    "qui": "henri",
+    "voix": "Et moi ? J'ai passé une nuit entière avec des lions. Écris mon nom.",
+    "pause": 2.6
+   }
+  ]
+ }
+}

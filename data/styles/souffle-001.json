@@ -1,0 +1,91 @@
+{
+ "style": "souffle",
+ "reference": "Psaume 23:1",
+ "titreVideo": "30 secondes pour respirer avec Dieu | Psaume 23:1",
+ "musique": "aube",
+ "volume": 0.24,
+ "verset": {
+  "livre": 19,
+  "chapitre": 23,
+  "n": 1,
+  "texte": "L'Éternel est mon berger : je ne manquerai de rien."
+ },
+ "lignes": [
+  {
+   "k": "intro",
+   "qui": "denise",
+   "voix": "Arrête-toi. Et respire avec moi.",
+   "pause": 0.8
+  },
+  {
+   "k": "verset",
+   "qui": "denise",
+   "voix": "L'Éternel est mon berger : je ne manquerai de rien.",
+   "pause": 1.0
+  },
+  {
+   "k": "insp",
+   "qui": "denise",
+   "voix": "Inspire. L'Éternel est mon berger.",
+   "pause": 0.3,
+   "secondes": 4.4
+  },
+  {
+   "k": "exp",
+   "qui": "denise",
+   "voix": "Expire. Je ne manquerai de rien.",
+   "pause": 0.3,
+   "secondes": 5.2
+  },
+  {
+   "k": "insp",
+   "qui": "denise",
+   "voix": "Inspire.",
+   "pause": 0.3,
+   "secondes": 4.2
+  },
+  {
+   "k": "exp",
+   "qui": "denise",
+   "voix": "Expire.",
+   "pause": 0.3,
+   "secondes": 5.2
+  },
+  {
+   "k": "insp",
+   "qui": "denise",
+   "voix": "",
+   "pause": 0,
+   "secondes": 4.2
+  },
+  {
+   "k": "exp",
+   "qui": "denise",
+   "voix": "",
+   "pause": 0,
+   "secondes": 5.2
+  }
+ ],
+ "fins": {
+  "amen": [
+   {
+    "k": "fin",
+    "qui": "denise",
+    "voix": "Amen.",
+    "pause": 3.2,
+    "grand": "Amen.",
+    "petit": "Reste encore un instant"
+   }
+  ],
+  "soir": [
+   {
+    "k": "fin",
+    "qui": "denise",
+    "voix": "Garde ce souffle avec toi. Et recommence avant de dormir.",
+    "pause": 2.4,
+    "grand": "Recommence ce soir",
+    "petit": "avant de dormir"
+   }
+  ]
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "style": "message",
+ "reference": "1 Pierre 5:7",
+ "titreVideo": "« Tu dors ? » Le message reçu à 23 h 47 | 1 Pierre 5:7",
+ "musique": "piano",
+ "verset": {
+  "livre": 60,
+  "chapitre": 5,
+  "n": 7,
+  "texte": "Déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous."
+ },
+ "lignes": [
+  {
+   "k": "msg",
+   "qui": "denise",
+   "voix": "Tu dors ?",
+   "pause": 0.9
+  },
+  {
+   "k": "msg",
+   "qui": "henri",
+   "voix": "Non.",
+   "pause": 0.6
+  },
+  {
+   "k": "msg",
+   "qui": "denise",
+   "voix": "Encore le travail ?",
+   "pause": 0.6
+  },
+  {
+   "k": "msg",
+   "qui": "henri",
+   "voix": "Oui. Ça tourne dans ma tête.",
+   "pause": 0.9
+  },
+  {
+   "k": "msg",
+   "qui": "denise",
+   "voix": "Je t'envoie quelque chose. Lis-le lentement.",
+   "pause": 0.7
+  },
+  {
+   "k": "verset",
+   "qui": "denise",
+   "voix": "Déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous.",
+   "pause": 1.6
+  },
+  {
+   "k": "msg",
+   "qui": "henri",
+   "voix": "Lui-même ? De moi ?",
+   "pause": 0.6
+  },
+  {
+   "k": "msg",
+   "qui": "denise",
+   "voix": "De toi.",
+   "pause": 1.0
+  },
+  {
+   "k": "msg",
+   "qui": "henri",
+   "voix": "Merci. Je pose le téléphone.",
+   "pause": 1.0
+  }
+ ],
+ "fins": {
+  "envoi": [
+   {
+    "k": "envoi",
+    "qui": "denise",
+    "voix": "Et toi, à qui tu vas l'envoyer, ce soir ?",
+    "pause": 2.4
+   }
+  ],
+  "confie": [
+   {
+    "k": "confie",
+    "qui": "denise",
+    "voix": "Et toi, qu'est-ce qui tourne dans ta tête ? Confie-le-lui. Un seul mot suffit.",
+    "pause": 2.6
+   }
+  ]
+ }
+}
