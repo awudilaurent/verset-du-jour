@@ -1,0 +1,121 @@
+{
+  "id": "personnage-ruth",
+  "format": "personnage",
+  "titreYoutube": "Ruth : le choix d'une fidélité inébranlable | Un personnage de la Bible",
+  "accroche": true,
+  "musique": "harpe",
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "UN PERSONNAGE DE LA BIBLE",
+          "titre": "Ruth",
+          "sous": "L'histoire d'un attachement exemplaire",
+          "voix": "Deux femmes marchant sur un chemin poussiéreux s'arrêtent au milieu de nulle part. Orpa vient d'embrasser Naomi avant de faire demi-tour vers le pays de Moab. Naomi supplie à nouveau Ruth de repartir chez sa mère et vers ses dieux. Le vent sec de la montagne souffle sur leurs vêtements usés par le voyage. Ruth refuse obstinément de faire demi-tour et serre Naomi dans ses bras. Elle choisit de lier toute sa vie à celle d'une femme endeuillée. Toi aussi, tu connais la difficulté de rester fidèle quand l'horizon semble totalement fermé."
+        },
+        {
+          "k": "idee",
+          "grand": "Ruth, la Moabite restée fidèle",
+          "voix": "Ruth est une jeune femme originaire du pays de Moab. Elle devient veuve après dix années de mariage avec Machlon. Elle se retrouve sans enfant, sans protection, aux côtés de sa belle-mère Naomi."
+        }
+      ]
+    },
+    {
+      "nom": "Son histoire",
+      "fond": "vagues",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 1,
+          "titre": "Son histoire",
+          "voix": "Son histoire est racontée dans Ruth, chapitre 1."
+        },
+        {
+          "k": "liste",
+          "titre": "Son histoire",
+          "numeros": true,
+          "items": [
+            {
+              "t": "La perte et le deuil",
+              "s": "Trois hommes meurent en terre étrangère",
+              "voix": "Au temps des juges, la famine frappe durement le pays de Juda. Élimélec quitte Bethléhem avec Naomi et leurs deux fils pour chercher du pain à Moab. Mais la tragédie survient dans ce pays étranger. Élimélec meurt, puis ses fils Machlon et Kiljon meurent aussi. Naomi se retrouve seule, privée de son mari et de ses fils."
+            },
+            {
+              "t": "Le départ et la séparation",
+              "s": "Orpa repart mais Ruth s'attache",
+              "voix": "Naomi apprend que l'Éternel a visité son peuple pour lui donner de la nourriture. Elle se met en route vers Juda et demande à ses deux belles-filles de rentrer chez leurs mères. Orpa baisa sa belle-mère et s'en va, mais Ruth s'attacha à elle. Ruth refuse de repartir et choisit de suivre sa belle-mère."
+            },
+            {
+              "t": "Le retour à Bethléhem",
+              "s": "L'arrivée au début des moissons",
+              "voix": "Toutes les deux font ensemble le voyage jusqu'à leur arrivée à Bethléhem. Toute la ville est émue en les voyant revenir dans la pauvreté. Naomi demande aux femmes de l'appeler Mara, ce qui signifie amertume, car elle rentre les mains vides. Elles arrivent exactement au commencement de la moisson des orges."
+            }
+          ]
+        },
+        {
+          "k": "citation",
+          "texte": "où tu iras j’irai, où tu demeureras je demeurerai",
+          "ref": "Ruth 1:16",
+          "voix": "Cette parole prononcée au verset 16 montre un engagement immense. Ruth renonce à ses origines, à ses coutumes et à ses dieux pour s'attacher à Naomi et au Dieu d'Israël."
+        }
+      ]
+    },
+    {
+      "nom": "Les leçons",
+      "fond": "aurore",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 2,
+          "titre": "Les leçons",
+          "voix": "Ce que Ruth nous apprend."
+        },
+        {
+          "k": "liste",
+          "titre": "Ce que Ruth nous apprend",
+          "numeros": true,
+          "items": [
+            {
+              "t": "Rester présent dans l'épreuve",
+              "voix": "Première leçon : l'amour sincère se prouve dans la présence fidèle auprès de ceux qui traversent l'épreuve."
+            },
+            {
+              "t": "Choisir le Dieu vivant",
+              "voix": "Deuxième leçon : s'attacher à Dieu demande parfois de renoncer à ce qui nous semblait familier ou rassurant."
+            },
+            {
+              "t": "Espérer au temps de la moisson",
+              "voix": "Troisième leçon : Dieu prépare parfois un temps de moisson juste après une longue saison de larmes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "retour",
+          "voix": "Sur cette route désolée entre Moab et Bethléhem, Ruth a fait le choix du cœur. Elle a refusé d'abandonner une femme brisée par le deuil. Si tu te sens fatigué aujourd'hui, sache que Dieu voit tes choix silencieux et t'accompagne chaque jour."
+        },
+        {
+          "k": "question",
+          "texte": "Que t'inspire l'attachement de Ruth envers Naomi ?",
+          "voix": "Que t'inspire l'attachement de Ruth envers Naomi ? Dis-le-nous dans les commentaires sous cette vidéo. Écris Amen si cette parole te parle."
+        },
+        {
+          "k": "fin",
+          "voix": "Abonne-toi pour recevoir chaque jour une parole de vie. À bientôt."
+        }
+      ]
+    }
+  ]
+}
