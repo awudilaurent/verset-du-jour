@@ -33,7 +33,7 @@ const recherches = async (textes, consigne, defaut) => {
 };
 
 // Chaîne chrétienne : pas de photo d'une autre religion ni d'ésotérisme (des moines bouddhistes étaient sortis pour « prier », 22/12)
-const HORS_SUJET = /vector|illustration|clip ?art|cartoon|\bstatue|sculpture|\bbelly|\bnavel|abdomen|stomach|banknote|currency|credit card|subscribe|instagram|facebook|youtube|twitter|tik ?tok|whats ?app|\blogos?\b|\bbanner|website|budd?h|\bmonks?\b|\bbonze|hindu|krishna|shiva|ganesh|mosque|mosqu[ée]e|islam|muslim|quran|koran|ramadan|pagoda|\bzen\b|yoga|chakra|mantra|tarot|witch|occult|astrolog|zodiac|halloween|bikini|lingerie|\bnude/i;
+const HORS_SUJET = /handcuff|prison|\bjail|fantasy|vector|illustration|clip ?art|cartoon|\bstatue|sculpture|\bbelly|\bnavel|abdomen|stomach|banknote|currency|credit card|subscribe|instagram|facebook|youtube|twitter|tik ?tok|whats ?app|\blogos?\b|\bbanner|website|budd?h|\bmonks?\b|\bbonze|hindu|krishna|shiva|ganesh|mosque|mosqu[ée]e|islam|muslim|quran|koran|ramadan|pagoda|\bzen\b|yoga|chakra|mantra|tarot|witch|occult|astrolog|zodiac|halloween|bikini|lingerie|\bnude/i;
 const convient = (...textes) => !HORS_SUJET.test(textes.filter(Boolean).join(' ').replace(/[-_/]/g, ' '));
 
 // Renvoie une liste de photos {id, url, auteur, banque}
