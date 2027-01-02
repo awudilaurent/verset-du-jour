@@ -11,6 +11,7 @@ import {creerMoteur, memeVoix, piste} from './voix.mjs';
 import {genererMusique} from './musique.mjs';
 import {INFOS_COURTS} from './formats-courts.mjs';
 import {motsClesLong} from './seo.mjs';
+import {decouper} from './coupes.mjs';
 
 const racine = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -113,9 +114,28 @@ for (const [si, s] of sections.entries()) {
 // Une photo par moment de la vidéo (un plan, 3 versets lus, ou une liste entière), fondu enchaîné et lent zoom.
 // Pixabay (clé PIXABAY_API_KEY), sinon Pexels, sinon Openverse ; si rien ne marche, on garde les fonds animés.
 let photos = null;
+let coupes = []; // plans qui remplacent l'écran toutes les 5 secondes environ
+const MISES = ['plein', 'gauche', 'cadre', 'bande', 'plein', 'droite', 'loupe'];
+const A_COUPER = ['titre', 'idee', 'citation', 'liste', 'verset', 'priere'];
+const cible = t / FPS > 420 ? 7.5 : 5; // étude de plus de 7 minutes : plans un peu plus longs
 if (!process.env.SANS_PHOTOS) {
   const groupes = [];
   for (const [i, p] of plans.entries()) {
+    // un nouveau plan à la fin d'une phrase ou à une virgule : autre photo, autre mise en page (sauf photos choisies à la main)
+    if (!doc.photosChoisies && A_COUPER.includes(p.vis.k)) {
+      const debuts = decouper(p.mots, p.duree / FPS, cible);
+      const image = (k) => p.debut + DEBUT_VOIX + Math.round(p.mots[k].t * FPS) - 3; // 3 images avant la voix
+      for (const [n, k] of debuts.entries()) {
+        const mots = p.mots.slice(k, debuts[n + 1] ?? p.mots.length);
+        const texte = mots.map((m) => m.m).join(' ');
+        // prière : une phrase sur deux change aussi de mise en page dès son premier mot
+        const entier = !n && p.vis.k === 'priere' && !p.vis.accroche && i % 2 === 1;
+        groupes.push({debut: n ? image(k) : p.debut, k: p.vis.k, n: 9, texte: `${p.vis.accroche ? '[FILM] ' : ''}${p.vis.k === 'liste' && !n ? `${p.vis.titre} : ` : ''}${texte}`,
+          ...(n || entier ? {coupe: {section: p.section, film: !!p.vis.accroche, prie: p.vis.k === 'priere', ref: p.vis.k === 'verset' ? `${p.vis.ref} : ${p.vis.n}` : p.vis.k === 'citation' ? p.vis.ref : null,
+            mots: mots.map((m) => ({m: m.m, t: Math.max(0, m.t - p.mots[k].t) + (n ? 0 : (DEBUT_VOIX - 3) / FPS)})), fin: debuts[n + 1] ? image(debuts[n + 1]) : p.debut + p.duree, suite: !!debuts[n + 1]}} : {})});
+      }
+      continue;
+    }
     const prec = groupes.at(-1);
     const memeListe = prec && p.vis.k === 'liste' && plans[i - 1].vis.k === 'liste' && plans[i - 1].section === p.section && p.vis.actif > 0;
     const memeLecture = prec && p.vis.k === 'verset' && prec.k === 'verset' && prec.n < 3;
@@ -129,6 +149,7 @@ if (!process.env.SANS_PHOTOS) {
       epoqueBible: doc.format === 'personnage',
       consigne: `Vidéo chrétienne ${doc.photos ? `(${doc.photos})` : doc.format === 'etude' ? `d'étude biblique sur ${doc.titreYoutube}` : INFOS_COURTS[doc.format] ? `(${INFOS_COURTS[doc.format].photos}) : ${doc.titreYoutube}` : 'de méditation d’un verset'} : photos paysage belles et lumineuses qui évoquent le texte (paysages de la Bible : désert, collines, mer, berger et moutons, chemin, village ancien, ciel, lumière, mains, prière), sans visage en gros plan, sans texte, sans symbole d’une autre religion, sans alcool (ni bière, ni vin dans un verre moderne), sans objet moderne qui jure avec la Bible (montgolfière, voiture, avion, écran). EXCEPTION : les textes marqués [FILM] racontent une scène comme au cinéma ; donne pour chacun le plan de film qui montre cette phrase (cadre serré sur un objet ou des mains, fenêtre la nuit, personne de dos, rue, lit, cuisine, voiture sous la pluie…) ; personnes et lieux variés, sans insister sur un seul pays ou continent, ambiance de film, sans visage en gros plan ; là, les objets de la vie d'aujourd'hui sont permis, sauf horloge et réveil (pour une heure de la nuit : chambre sombre, fenêtre la nuit, lampe). Si la scène est biblique, reste dans l'époque de la Bible.` + (doc.format === 'personnage' ? ' IMPORTANT, même pour les textes [FILM] : c’est une histoire de la Bible. Aucune personne en habits d’aujourd’hui, aucune rue ni aucun objet moderne. Préfère un lieu ou un détail à une personne : chemin de terre, collines, champ de blé, puits, pain, lampe à huile, mur de pierre, tente, silhouette au loin, mains ridées, étoffe simple.' : '') + (doc.photos ? ' IMPORTANT, même pour les textes [FILM] : le récit se passe au temps de la Bible, rien de moderne (ni rue, ni voiture, ni électricité).' : ''),
     });
+    if (srcs) coupes = groupes.map((g, k) => ({...g.coupe, debut: g.debut, src: srcs[k]})).filter((c) => c.mots && c.src).map((c, k) => ({...c, type: c.film ? 'film' : MISES[k % MISES.length]}));
     if (srcs) photos = groupes.map((g, k) => ({debut: g.debut, src: srcs[k]})).filter((x) => x.src);
   } catch (e) { console.warn(`⚠ photos : ${e.message} (on garde les fonds animés)`); }
 }
@@ -140,7 +161,7 @@ console.log(`🎵 Musique : ${style}`);
 
 // ---------- Rendu ----------
 const inputProps = {plans: plans.map(({section, audio, mots, debut, duree, vis, qui}) => ({section, audio, mots, debut, duree, vis, qui})),
-  sections, musique: `musique/long-${id}.wav`, compte: config.compte, total: t, format: doc.format, photos};
+  sections, musique: `musique/long-${id}.wav`, compte: config.compte, total: t, format: doc.format, photos, coupes};
 const serveUrl = await bundle({entryPoint: path.join(racine, 'src/index.ts')});
 const composition = await selectComposition({serveUrl, id: 'VersetLong', inputProps, browserExecutable: process.env.CHROME_PATH || null});
 fs.mkdirSync(path.join(racine, 'out'), {recursive: true});
@@ -153,7 +174,7 @@ const miniature = `long-${id}.jpg`;
 const titre = plans.find((p) => p.vis.k === 'titre') ?? plans[0];
 let avecMiniature = false;
 try {
-  await renderStill({composition, serveUrl, output: path.join(racine, 'out', miniature), frame: titre.debut + Math.min(titre.duree - 14, 130), inputProps,
+  await renderStill({composition, serveUrl, output: path.join(racine, 'out', miniature), frame: titre.debut + Math.min(titre.duree - 14, 130, coupes.length ? 100 : 130, ...coupes.filter((c) => c.debut > titre.debut).map((c) => c.debut - titre.debut - 2)), inputProps,
     browserExecutable: process.env.CHROME_PATH || null, imageFormat: 'jpeg', jpegQuality: 88});
   avecMiniature = true;
 } catch (e) { console.warn(`⚠ Miniature non créée : ${e.message}`); }

@@ -33,7 +33,7 @@ const recherches = async (textes, consigne, defaut) => {
 };
 
 // Chaîne chrétienne : pas de photo d'une autre religion ni d'ésotérisme (des moines bouddhistes étaient sortis pour « prier », 22/12)
-const HORS_SUJET = /budd?h|\bmonks?\b|\bbonze|hindu|krishna|shiva|ganesh|mosque|mosqu[ée]e|islam|muslim|quran|koran|ramadan|pagoda|\bzen\b|yoga|chakra|mantra|tarot|witch|occult|astrolog|zodiac|halloween|bikini|lingerie|\bnude/i;
+const HORS_SUJET = /handcuff|prison|\bjail|fantasy|vector|illustration|clip ?art|cartoon|\bstatue|sculpture|\bbelly|\bnavel|abdomen|stomach|banknote|currency|credit card|subscribe|instagram|facebook|youtube|twitter|tik ?tok|whats ?app|\blogos?\b|\bbanner|website|budd?h|\bmonks?\b|\bbonze|hindu|krishna|shiva|ganesh|mosque|mosqu[ée]e|islam|muslim|quran|koran|ramadan|pagoda|\bzen\b|yoga|chakra|mantra|tarot|witch|occult|astrolog|zodiac|halloween|bikini|lingerie|\bnude/i;
 const convient = (...textes) => !HORS_SUJET.test(textes.filter(Boolean).join(' ').replace(/[-_/]/g, ' '));
 
 // Renvoie une liste de photos {id, url, auteur, banque}
@@ -163,6 +163,16 @@ export const chercherPhotos = async ({textes, dossierPublic, cle, consigne, defa
     calmes = await imagesCalmes(graine);
     if (!calmes.length) calmes = await chercher(defaut, true).catch(() => []);
     choisies = await regarder(textes, candidats, consigne);
+    // deuxième chance : une recherche plus simple pour les phrases restées sans photo
+    const vides = (choisies ?? []).flatMap((x, k) => (x < 0 || !candidats[k][x] ? [k] : [])).filter((k) => !/^id:/.test(req[k]));
+    if (vides.length) {
+      const autres = await recherches(vides.map((k) => textes[k]), `${consigne} ATTENTION : les premières recherches (${vides.map((k) => req[k]).join(', ')}) n'ont rien donné de bon. Donne pour chacune une recherche DIFFÉRENTE et très simple, 2 mots : un lieu, une lumière, des mains, un objet simple.`, defaut);
+      const l2 = [];
+      for (const q of autres) { l2.push((await chercher(q, true).catch(() => [])).filter((p) => !HORLOGE.test(p.sujet ?? '') && !ANIMAL.test(p.sujet ?? '') && !(epoqueBible && MODERNE.test(p.sujet ?? ''))).slice(0, 10)); await dormir(150); }
+      const c2 = await regarder(vides.map((k) => textes[k]), l2, consigne);
+      if (c2) vides.forEach((k, n) => { if (l2[n][c2[n]]) { candidats[k] = l2[n]; choisies[k] = c2[n]; req[k] = autres[n]; } });
+      console.log(`  🔁 Deuxième recherche pour ${vides.length} phrase(s)`);
+    }
     if (choisies) console.log('  👁  Photos regardées une par une'); else choisies = await trier(textes, candidats);
     console.log(choisies ? `  🎞  Photos triées : ${choisies.filter((x) => x < 0).length} refusée(s) sur ${textes.length}` : '  ⚠ tri des photos impossible : premières photos trouvées');
   }
