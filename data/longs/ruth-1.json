@@ -1,0 +1,241 @@
+{
+  "id": "ruth-1",
+  "format": "etude",
+  "titreYoutube": "Ruth 1 : Revenir les mains vides | Étude biblique en 4 questions",
+  "accroche": true,
+  "sections": [
+    {
+      "nom": "Introduction",
+      "fond": "rayons",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "titre",
+          "surtitre": "ÉTUDE BIBLIQUE",
+          "titre": "Ruth 1",
+          "sous": "De l'amertume à l'espérance",
+          "voix": "Trois veuves se tiennent à la frontière entre Moab et Juda. Les larmes coulent sans retenue au bord du chemin. Après de longs adieux, l'une d'elles choisit de rebrousser chemin vers sa famille. La plus jeune refuse catégoriquement de lâcher la main de sa belle-mère. Elles reprennent la marche vers Bethléhem sans aucune garantie pour leur avenir. Ce choix d'amour transforme une histoire brisée en chemin de rédemption. Plongeons ensemble dans ce premier chapitre du livre de Ruth."
+        },
+        {
+          "k": "liste",
+          "titre": "Les 4 questions",
+          "numeros": true,
+          "items": [
+            {
+              "t": "Qui sont les acteurs ?",
+              "voix": "On va le lire avec quatre questions simples. Un : quels sont les acteurs de ce texte ?"
+            },
+            {
+              "t": "Que fait chacun ?",
+              "voix": "Deux : quelles sont les actions menées par chaque personnage ?"
+            },
+            {
+              "t": "Quels détails particuliers ?",
+              "voix": "Trois : quels sont les détails particuliers ?"
+            },
+            {
+              "t": "Quelles leçons ?",
+              "voix": "Et quatre : quelles leçons ce texte nous enseigne-t-il ?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "La lecture",
+      "fond": "etoiles",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 0,
+          "titre": "La lecture",
+          "voix": "Commençons par lire le texte. Ruth, chapitre 1."
+        },
+        {
+          "k": "lecture",
+          "livre": 8,
+          "chapitre": 1,
+          "nomLivre": "Ruth",
+          "de": 1,
+          "a": 22
+        }
+      ]
+    },
+    {
+      "nom": "Les acteurs",
+      "fond": "vagues",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 1,
+          "titre": "Les acteurs",
+          "voix": "Première question : qui sont les acteurs de ce texte ?"
+        },
+        {
+          "k": "liste",
+          "titre": "Les acteurs",
+          "items": [
+            {
+              "t": "Naomi",
+              "s": "femme éprouvée de retour à Bethléhem",
+              "voix": "Naomi est une femme d'Israël qui a perdu son mari et ses deux fils en terre étrangère."
+            },
+            {
+              "t": "Ruth",
+              "s": "belle-fille moabite fidèle et résolue",
+              "voix": "Ruth est une veuve moabite qui choisit de lier son destin à celui de sa belle-mère et de son Dieu."
+            },
+            {
+              "t": "Orpa",
+              "s": "belle-fille retournant vers son peuple",
+              "voix": "Orpa pleure sur sa belle-mère mais finit par retourner vers sa terre et ses dieux."
+            },
+            {
+              "t": "Les femmes de Bethléhem",
+              "s": "habitantes témoins du retour de Naomi",
+              "voix": "Les femmes de la ville s'étonnent en découvrant Naomi changée par tant d'années de malheur."
+            },
+            {
+              "t": "L'Éternel",
+              "s": "Dieu qui visite son peuple affamé",
+              "voix": "L'Éternel donne à nouveau du pain à Bethléhem et conduit secrètement le destin de ces femmes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Les actions",
+      "fond": "aurore",
+      "palette": "foret",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 2,
+          "titre": "Les actions",
+          "voix": "Deuxième question : que fait chaque personnage ?"
+        },
+        {
+          "k": "liste",
+          "titre": "Qui fait quoi ?",
+          "items": [
+            {
+              "t": "Naomi",
+              "s": "décide de quitter le pays de Moab",
+              "voix": "Apprenant que la famine a pris fin chez elle, Naomi prend la route du retour. Elle pousse avec insistance ses deux belles-filles à rester dans leur patrie."
+            },
+            {
+              "t": "Ruth",
+              "s": "s'attache fermement à sa belle-mère",
+              "voix": "Ruth refuse de quitter Naomi. Elle prononce un serment solennel et lie sa vie à celle du peuple d'Israël jusqu'à la mort."
+            },
+            {
+              "t": "Orpa",
+              "s": "embrasse Naomi et s'en retourne",
+              "voix": "Orpa manifeste son affection par des larmes sincères. Puis elle obéit au conseil de Naomi et repart vers les siens."
+            },
+            {
+              "t": "Les femmes de Bethléhem",
+              "s": "s'émeuvent du sort de Naomi",
+              "voix": "Toute la ville est bouleversée en voyant arriver Naomi. Les femmes s'interrogent à haute voix devant sa détresse visible."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Les détails",
+      "fond": "bokeh",
+      "palette": "nuit",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 3,
+          "titre": "Les détails",
+          "voix": "Troisième question : quels sont les détails particuliers ?"
+        },
+        {
+          "k": "citation",
+          "texte": "l'Éternel avait visité son peuple et lui avait donné du pain",
+          "ref": "Ruth 1:6",
+          "voix": "Dans le chapitre 1, verset 6, ce détail déclenche le départ de Naomi. Dieu n'a pas oublié son peuple dans la détresse. Sa grâce se manifeste d'abord par la fin d'une longue faim."
+        },
+        {
+          "k": "citation",
+          "texte": "Ruth s'attacha à elle",
+          "ref": "Ruth 1:14",
+          "voix": "Le texte du chapitre 1, verset 14 montre une fidélité qui dépasse le devoir ordinaire. Ruth ne suit pas Naomi par obligation légale, mais par un amour loyal et indéfectible."
+        },
+        {
+          "k": "citation",
+          "texte": "Ne m'appelez pas Naomi ; appelez-moi Mara",
+          "ref": "Ruth 1:20",
+          "voix": "Au chapitre 1, verset 20, Naomi exprime sa douleur sans aucun masque. Son nom d'origine signifie douceur, mais elle demande qu'on l'appelle amertume tant son épreuve est lourde."
+        },
+        {
+          "k": "citation",
+          "texte": "au commencement de la moisson des orges",
+          "ref": "Ruth 1:22",
+          "voix": "Cette précision temporelle au chapitre 1, verset 22 conclut le récit sur une note discrète d'espoir. Les deux femmes arrivent au moment exact où la nourriture redevient abondante dans les champs."
+        }
+      ]
+    },
+    {
+      "nom": "Les leçons",
+      "fond": "rayons",
+      "palette": "or",
+      "plans": [
+        {
+          "k": "chapitre",
+          "num": 4,
+          "titre": "Les leçons",
+          "voix": "Quatrième question : quelles leçons ce texte nous enseigne-t-il ?"
+        },
+        {
+          "k": "liste",
+          "titre": "Ce que Ruth 1 nous enseigne",
+          "numeros": true,
+          "items": [
+            {
+              "t": "Dire sa douleur avec vérité",
+              "s": "Dieu accueille nos plaintes sincères",
+              "voix": "Première leçon : Naomi ne cache pas son désespoir ni son sentiment d'abandon. Tu peux déposer devant Dieu ton amertume réelle sans porter de masque religieux."
+            },
+            {
+              "t": "Choisir la loyauté persévérante",
+              "s": "L'amour se prouve dans l'épreuve",
+              "voix": "Deuxième leçon : Ruth décide de rester aux côtés d'une femme brisée qui n'a rien à lui offrir. La foi s'exprime par une fidélité concrète envers ceux qui souffrent."
+            },
+            {
+              "t": "Discerner le temps du renouveau",
+              "s": "La moisson succède à la famine",
+              "voix": "Troisième leçon : Naomi revient les mains vides, mais les champs d'orges commencent à mûrir. Même quand tu penses avoir tout perdu, Dieu prépare déjà de quoi te nourrir."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Et toi ?",
+      "fond": "particules",
+      "palette": "mer",
+      "plans": [
+        {
+          "k": "retour",
+          "voix": "Deux voyageuses poussiéreuses franchissent enfin les portes de Bethléhem. Les mains de Naomi semblent désertes, mais Ruth marche à son côté. La moisson commence, et leur histoire n'est pas terminée."
+        },
+        {
+          "k": "question",
+          "texte": "Que t'inspire l'engagement sans réserve de Ruth ?",
+          "voix": "Que t'inspire l'engagement sans réserve de Ruth ? Partage ta réponse dans les commentaires. Et partage cette étude à quelqu'un qui en a besoin."
+        },
+        {
+          "k": "fin",
+          "voix": "Abonne-toi pour ne rater aucune étude. À bientôt."
+        }
+      ]
+    }
+  ]
+}
