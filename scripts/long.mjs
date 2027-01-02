@@ -128,9 +128,11 @@ if (!process.env.SANS_PHOTOS) {
       for (const [n, k] of debuts.entries()) {
         const mots = p.mots.slice(k, debuts[n + 1] ?? p.mots.length);
         const texte = mots.map((m) => m.m).join(' ');
+        // prière : une phrase sur deux change aussi de mise en page dès son premier mot
+        const entier = !n && p.vis.k === 'priere' && !p.vis.accroche && i % 2 === 1;
         groupes.push({debut: n ? image(k) : p.debut, k: p.vis.k, n: 9, texte: `${p.vis.accroche ? '[FILM] ' : ''}${p.vis.k === 'liste' && !n ? `${p.vis.titre} : ` : ''}${texte}`,
-          ...(n ? {coupe: {section: p.section, film: !!p.vis.accroche, prie: p.vis.k === 'priere', ref: p.vis.k === 'verset' ? `${p.vis.ref} : ${p.vis.n}` : p.vis.k === 'citation' ? p.vis.ref : null,
-            mots: mots.map((m) => ({m: m.m, t: Math.max(0, m.t - p.mots[k].t)})), fin: debuts[n + 1] ? image(debuts[n + 1]) : p.debut + p.duree, suite: !!debuts[n + 1]}} : {})});
+          ...(n || entier ? {coupe: {section: p.section, film: !!p.vis.accroche, prie: p.vis.k === 'priere', ref: p.vis.k === 'verset' ? `${p.vis.ref} : ${p.vis.n}` : p.vis.k === 'citation' ? p.vis.ref : null,
+            mots: mots.map((m) => ({m: m.m, t: Math.max(0, m.t - p.mots[k].t) + (n ? 0 : (DEBUT_VOIX - 3) / FPS)})), fin: debuts[n + 1] ? image(debuts[n + 1]) : p.debut + p.duree, suite: !!debuts[n + 1]}} : {})});
       }
       continue;
     }

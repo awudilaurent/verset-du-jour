@@ -74,7 +74,10 @@ const PlanCoupe: React.FC<{c: Coupe; p: Palette}> = ({c, p}) => {
   const flou = <AbsoluteFill>{image(1.15, 1.2, {filter: 'blur(34px) brightness(0.4)'})}</AbsoluteFill>;
   const ref = c.ref ? <div style={{position: 'absolute', left: 120, top: 112, padding: '8px 22px', borderRadius: 40, border: `2px solid ${p.accent}`, background: 'rgba(0,0,0,0.6)',
     fontFamily: SANS, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: p.accent}}>{c.ref.toUpperCase()}</div> : null;
-  const texte = (taille: number, centre = false) => <Karaoke mots={mots} p={p} taille={taille} centre={centre} italique={c.prie && !c.film} />;
+  // jamais deux textes l'un sur l'autre pendant le fondu : l'ancien s'efface, puis le nouveau arrive
+  const fin = c.fin - c.debut;
+  const lisible = interpolate(f, [6, 14], [0, 1], clamp) * (c.suite ? interpolate(f, [fin - 5, fin + 2], [1, 0], clamp) : 1);
+  const texte = (taille: number, centre = false) => <div style={{opacity: lisible}}><Karaoke mots={mots} p={p} taille={taille} centre={centre} italique={c.prie && !c.film} /></div>;
   let corps: React.ReactNode;
   if (c.type === 'gauche' || c.type === 'droite') { // écran coupé en deux
     const g = c.type === 'gauche';
@@ -362,6 +365,14 @@ export const VersetLong: React.FC<LongProps> = ({plans, sections, musique, compt
   const film = filmA(f);
   // durée du premier plan d'un écran : jusqu'au plan suivant
   const tenue = (pl: PlanLong) => (coupes.find((c) => c.debut > pl.debut && c.debut < pl.debut + pl.duree)?.debut ?? pl.debut + pl.duree) - pl.debut;
+  // l'écran de départ ne montre que ce qu'il dit, et s'efface juste avant le plan suivant
+  const dits = (pl: PlanLong) => { const fin = tenue(pl); return fin < pl.duree ? pl.mots.filter((m) => m.t * 30 + DEBUT_VOIX - 3 < fin - 1) : pl.mots; };
+  const cache = (pl: PlanLong) => {
+    const entier = coupes.find((c) => c.debut === pl.debut);
+    if (entier) return 0;
+    const fin = tenue(pl);
+    return fin < pl.duree ? interpolate(f - pl.debut, [fin - 5, fin + 2], [1, 0], clamp) : 1;
+  };
   const enCours = photos?.length ? plans.find((pl) => f >= pl.debut && f < pl.debut + pl.duree) : undefined;
   const clair = enCours && ['titre', 'idee', 'citation'].includes(enCours.vis.k) ? recul(f - enCours.debut, tenue(enCours)) * interpolate(f, [enCours.debut + enCours.duree - 12, enCours.debut + enCours.duree], [1, 0], clamp) : 0;
   const long = (pl: PlanLong) => (photos?.length ? tenue(pl) : 0); // sans photo, le texte reste au centre
@@ -387,16 +398,16 @@ export const VersetLong: React.FC<LongProps> = ({plans, sections, musique, compt
         return (
           <Sequence key={i} from={pl.debut} durationInFrames={pl.duree}>
             <Sequence from={DEBUT_VOIX}><Audio src={staticFile(pl.audio)} /></Sequence>
-            {v.k === 'titre' ? <Recul duree={long(pl)} echelle={0.5} bas={270}><Titre v={v} p={p} duree={pl.duree} /></Recul>
+            <AbsoluteFill style={{opacity: cache(pl)}}>{v.k === 'titre' ? <Recul duree={long(pl)} echelle={0.5} bas={270}><Titre v={v} p={p} duree={pl.duree} /></Recul>
               : v.k === 'chapitre' ? <Chapitre v={v} p={p} duree={pl.duree} />
-              : v.k === 'verset' ? <Verset v={v} p={p} duree={pl.duree} mots={pl.mots} />
+              : v.k === 'verset' ? <Verset v={v} p={p} duree={pl.duree} mots={dits(pl)} />
               : v.k === 'citation' ? <Recul duree={long(pl)} echelle={0.62} bas={250}><Citation v={v} p={p} duree={pl.duree} /></Recul>
               : v.k === 'idee' ? <Recul duree={long(pl)}><Idee v={v} p={p} duree={pl.duree} /></Recul>
               : v.k === 'liste' ? <Liste v={v} p={p} duree={pl.duree} />
-              : v.k === 'priere' && v.accroche ? <Scene p={p} duree={pl.duree} mots={pl.mots} />
-              : v.k === 'priere' ? <Priere p={p} duree={pl.duree} mots={pl.mots} />
+              : v.k === 'priere' && v.accroche ? <Scene p={p} duree={pl.duree} mots={dits(pl)} />
+              : v.k === 'priere' ? <Priere p={p} duree={pl.duree} mots={dits(pl)} />
               : v.k === 'question' ? <Question v={v} p={p} duree={pl.duree} />
-              : v.k === 'fin' ? <Fin p={p} duree={pl.duree} compte={compte} sansAbonnement={v.sansAbonnement} /> : null}
+              : v.k === 'fin' ? <Fin p={p} duree={pl.duree} compte={compte} sansAbonnement={v.sansAbonnement} /> : null}</AbsoluteFill>
           </Sequence>
         );
       })}
